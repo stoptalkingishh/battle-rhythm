@@ -298,6 +298,37 @@
     return { sessions: sessions, regiments: regiments, added: added };
   }
 
+  /* Seed or refresh built-in preset sessions without touching anything else.
+   * Presets are matched by id. Missing presets are appended unless their id is
+   * in opts.hidden. When opts.refresh is true (the built-in content version
+   * advanced), presets already present are replaced in place; custom sessions,
+   * duplicates with other ids, regiments, and tracker logs are never in this
+   * list and stay untouched. Every added/refreshed preset passes through the
+   * session normalizer so it lands in the exact shape the Builder renders.
+   * Returns { sessions, added, refreshed }. */
+  function mergePresetSessions(existing, presets, opts) {
+    var hidden = (opts && Array.isArray(opts.hidden)) ? opts.hidden : [];
+    var refresh = !!(opts && opts.refresh);
+    var list = Array.isArray(existing) ? existing.slice() : [];
+    var index = {};
+    list.forEach(function (s, i) { if (s && s.id) index[s.id] = i; });
+    var added = 0, refreshed = 0;
+    (Array.isArray(presets) ? presets : []).forEach(function (p) {
+      if (!p || !p.id) return;
+      if (hidden.indexOf(p.id) !== -1) return;
+      var copy = normalizeSession(p);
+      if (!copy || !copy.phases) return;
+      if (Object.prototype.hasOwnProperty.call(index, p.id)) {
+        if (refresh) { list[index[p.id]] = copy; refreshed++; }
+        return;
+      }
+      index[p.id] = list.length;
+      list.push(copy);
+      added++;
+    });
+    return { sessions: list, added: added, refreshed: refreshed };
+  }
+
   return {
     FORMAT: FORMAT,
     VERSION: VERSION,
@@ -307,6 +338,7 @@
     exportPlan: exportPlan,
     parsePlan: parsePlan,
     importPlan: importPlan,
+    mergePresetSessions: mergePresetSessions,
     normalizeSession: normalizeSession,
     normalizeRegiment: normalizeRegiment,
     normalizeSessionList: normalizeSessionList,

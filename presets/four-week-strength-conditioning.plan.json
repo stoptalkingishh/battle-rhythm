@@ -1,0 +1,1806 @@
+{
+  "format": "battle-rhythm-plan",
+  "version": 1,
+  "exportedAt": "2026-12-18T00:00:00.000Z",
+  "tags": [
+    "4-Week Block",
+    "Base",
+    "Week 1",
+    "Strength",
+    "Week 2",
+    "Progression",
+    "Week 3",
+    "Week 4",
+    "Cardio",
+    "Run"
+  ],
+  "sessions": [
+    {
+      "id": "sc4-w1d1",
+      "name": "4-Week S&C — W1 Day 1 (Base)",
+      "duration": 60,
+      "focus": "muscular-strength",
+      "rpe": 7,
+      "format": "session",
+      "circuit": {
+        "rounds": 3,
+        "work": "45 sec",
+        "rest": "30 sec"
+      },
+      "notes": "Base block, Week 1, Day 1. Base block anchors: 67.5% 1RM (Sheet note: Military Press ~65–70%). Run 1x/week on the base block. Warmup: 5–10 min stretch pre-workout. Sheet RPE rule: estimated max × 0.9 (RPE 7) × 0.7 baseline factor. Confirm with the app's percentage calculator so loads are not double-discounted (Battle Rhythm has no built-in %1RM calculator; percentages are kept in item labels).",
+      "tags": [
+        "4-Week Block",
+        "Base",
+        "Week 1",
+        "Strength"
+      ],
+      "safetyConfirmed": true,
+      "phases": {
+        "prep": {
+          "name": "Preparation",
+          "items": [
+            {
+              "id": "w1d1-prep-1",
+              "type": "exercise",
+              "ref": "",
+              "label": "Warmup: 5–10 min stretch pre-workout",
+              "sets": "",
+              "reps": "",
+              "duration": "5–10 min",
+              "rest": "",
+              "machine": "none",
+              "mode": "time",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "activity": {
+          "name": "Activity",
+          "items": [
+            {
+              "id": "w1d1-act-1",
+              "type": "exercise",
+              "ref": "s3-bench-press",
+              "label": "Bench Press — 67.5% 1RM",
+              "sets": "3",
+              "reps": "8",
+              "duration": "",
+              "rest": "",
+              "machine": "barbell",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w1d1-act-2",
+              "type": "exercise",
+              "ref": "atp-fw5-incline-bench",
+              "label": "Incline Dumbbell Bench Press",
+              "sets": "4",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w1d1-act-3",
+              "type": "exercise",
+              "ref": "c2-cable-triceps-pushdown",
+              "label": "Tricep Extensions",
+              "sets": "3",
+              "reps": "12",
+              "duration": "",
+              "rest": "",
+              "machine": "cable",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w1d1-act-4",
+              "type": "exercise",
+              "ref": "c1-cable-face-pull",
+              "label": "Cable Rear Delt Fly",
+              "sets": "3",
+              "reps": "15",
+              "duration": "",
+              "rest": "",
+              "machine": "cable",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "recovery": {
+          "name": "Recovery",
+          "items": []
+        }
+      }
+    },
+    {
+      "id": "sc4-w1d2",
+      "name": "4-Week S&C — W1 Day 2 (Base)",
+      "duration": 60,
+      "focus": "muscular-strength",
+      "rpe": 7,
+      "format": "session",
+      "circuit": {
+        "rounds": 3,
+        "work": "45 sec",
+        "rest": "30 sec"
+      },
+      "notes": "Base block, Week 1, Day 2. Base block anchors: 67.5% 1RM (Sheet note: Military Press ~65–70%). Warmup: 5–10 min stretch pre-workout. Cooldown: 5–10 min post-workout if possible. Sheet RPE rule: estimated max × 0.9 (RPE 7) × 0.7 baseline factor. Confirm with the app's percentage calculator so loads are not double-discounted (Battle Rhythm has no built-in %1RM calculator; percentages are kept in item labels).",
+      "tags": [
+        "4-Week Block",
+        "Base",
+        "Week 1",
+        "Strength"
+      ],
+      "safetyConfirmed": true,
+      "phases": {
+        "prep": {
+          "name": "Preparation",
+          "items": [
+            {
+              "id": "w1d2-prep-1",
+              "type": "exercise",
+              "ref": "",
+              "label": "Warmup: 5–10 min stretch pre-workout",
+              "sets": "",
+              "reps": "",
+              "duration": "5–10 min",
+              "rest": "",
+              "machine": "none",
+              "mode": "time",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "activity": {
+          "name": "Activity",
+          "items": [
+            {
+              "id": "w1d2-act-1",
+              "type": "exercise",
+              "ref": "s2-squat",
+              "label": "Back Squat — 67.5% 1RM",
+              "sets": "3",
+              "reps": "8",
+              "duration": "",
+              "rest": "",
+              "machine": "barbell",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w1d2-act-2",
+              "type": "exercise",
+              "ref": "m3-leg-press",
+              "label": "Leg Press",
+              "sets": "3",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "leg-press",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w1d2-act-3",
+              "type": "exercise",
+              "ref": "atp-stc-forward-lunge",
+              "label": "Lunges (each side)",
+              "sets": "3",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": true,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w1d2-act-4",
+              "type": "exercise",
+              "ref": "m5-seated-leg-curl",
+              "label": "Lying Leg Curl",
+              "sets": "4",
+              "reps": "12",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w1d2-act-5",
+              "type": "exercise",
+              "ref": "atp-st1-incline-calf-raise",
+              "label": "Seated Calf Extension",
+              "sets": "4",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "recovery": {
+          "name": "Recovery",
+          "items": [
+            {
+              "id": "w1d2-rec-1",
+              "type": "exercise",
+              "ref": "",
+              "label": "Cooldown: 5–10 min post-workout cooldown (optional)",
+              "sets": "",
+              "reps": "",
+              "duration": "5–10 min",
+              "rest": "",
+              "machine": "none",
+              "mode": "time",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sc4-w1d3",
+      "name": "4-Week S&C — W1 Day 3 (Base)",
+      "duration": 60,
+      "focus": "muscular-strength",
+      "rpe": 7,
+      "format": "session",
+      "circuit": {
+        "rounds": 3,
+        "work": "45 sec",
+        "rest": "30 sec"
+      },
+      "notes": "Base block, Week 1, Day 3. Base block anchors: 67.5% 1RM (Sheet note: Military Press ~65–70%). Warmup: ~5 min stretch pre-workout. Run 1x/week on the base block. Sheet RPE rule: estimated max × 0.9 (RPE 7) × 0.7 baseline factor. Confirm with the app's percentage calculator so loads are not double-discounted (Battle Rhythm has no built-in %1RM calculator; percentages are kept in item labels).",
+      "tags": [
+        "4-Week Block",
+        "Base",
+        "Week 1",
+        "Strength"
+      ],
+      "safetyConfirmed": true,
+      "phases": {
+        "prep": {
+          "name": "Preparation",
+          "items": [
+            {
+              "id": "w1d3-prep-1",
+              "type": "exercise",
+              "ref": "",
+              "label": "Warmup: ~5 min stretch pre-workout",
+              "sets": "",
+              "reps": "",
+              "duration": "5–10 min",
+              "rest": "",
+              "machine": "none",
+              "mode": "time",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "activity": {
+          "name": "Activity",
+          "items": [
+            {
+              "id": "w1d3-act-1",
+              "type": "exercise",
+              "ref": "s8-overhead-push-press",
+              "label": "Military Press — 67.5% 1RM",
+              "sets": "3",
+              "reps": "8",
+              "duration": "",
+              "rest": "",
+              "machine": "barbell",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w1d3-act-2",
+              "type": "exercise",
+              "ref": "atp-fw9-single-arm-bent-over-row",
+              "label": "Single-Arm Dumbbell Row",
+              "sets": "3",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w1d3-act-3",
+              "type": "exercise",
+              "ref": "atp-fw12-bent-arm-lateral-raise",
+              "label": "Dumbbell Lateral Raise",
+              "sets": "4",
+              "reps": "15",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w1d3-act-4",
+              "type": "exercise",
+              "ref": "atp-fw16-biceps-curl",
+              "label": "Dumbbell Bicep Curl (each side)",
+              "sets": "3",
+              "reps": "15",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": true,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w1d3-act-5",
+              "type": "exercise",
+              "ref": "atp-cd2-supine-bicycle",
+              "label": "Abs",
+              "sets": "3",
+              "reps": "20",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "recovery": {
+          "name": "Recovery",
+          "items": []
+        }
+      }
+    },
+    {
+      "id": "sc4-w2d1",
+      "name": "4-Week S&C — W2 Day 1 (Base)",
+      "duration": 60,
+      "focus": "muscular-strength",
+      "rpe": 7,
+      "format": "session",
+      "circuit": {
+        "rounds": 3,
+        "work": "45 sec",
+        "rest": "30 sec"
+      },
+      "notes": "Base block, Week 2, Day 1. Base block anchors: 67.5% 1RM (Sheet note: Military Press ~65–70%). Run 1x/week on the base block. Warmup: 5–10 min stretch pre-workout. Sheet RPE rule: estimated max × 0.9 (RPE 7) × 0.7 baseline factor. Confirm with the app's percentage calculator so loads are not double-discounted (Battle Rhythm has no built-in %1RM calculator; percentages are kept in item labels).",
+      "tags": [
+        "4-Week Block",
+        "Base",
+        "Week 2",
+        "Strength"
+      ],
+      "safetyConfirmed": true,
+      "phases": {
+        "prep": {
+          "name": "Preparation",
+          "items": [
+            {
+              "id": "w2d1-prep-1",
+              "type": "exercise",
+              "ref": "",
+              "label": "Warmup: 5–10 min stretch pre-workout",
+              "sets": "",
+              "reps": "",
+              "duration": "5–10 min",
+              "rest": "",
+              "machine": "none",
+              "mode": "time",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "activity": {
+          "name": "Activity",
+          "items": [
+            {
+              "id": "w2d1-act-1",
+              "type": "exercise",
+              "ref": "s3-bench-press",
+              "label": "Bench Press — 67.5% 1RM",
+              "sets": "3",
+              "reps": "8",
+              "duration": "",
+              "rest": "",
+              "machine": "barbell",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w2d1-act-2",
+              "type": "exercise",
+              "ref": "atp-fw5-incline-bench",
+              "label": "Incline Dumbbell Bench Press",
+              "sets": "4",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w2d1-act-3",
+              "type": "exercise",
+              "ref": "c2-cable-triceps-pushdown",
+              "label": "Tricep Extensions",
+              "sets": "3",
+              "reps": "12",
+              "duration": "",
+              "rest": "",
+              "machine": "cable",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w2d1-act-4",
+              "type": "exercise",
+              "ref": "c1-cable-face-pull",
+              "label": "Cable Rear Delt Fly",
+              "sets": "3",
+              "reps": "15",
+              "duration": "",
+              "rest": "",
+              "machine": "cable",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "recovery": {
+          "name": "Recovery",
+          "items": []
+        }
+      }
+    },
+    {
+      "id": "sc4-w2d2",
+      "name": "4-Week S&C — W2 Day 2 (Base)",
+      "duration": 60,
+      "focus": "muscular-strength",
+      "rpe": 7,
+      "format": "session",
+      "circuit": {
+        "rounds": 3,
+        "work": "45 sec",
+        "rest": "30 sec"
+      },
+      "notes": "Base block, Week 2, Day 2. Base block anchors: 67.5% 1RM (Sheet note: Military Press ~65–70%). Warmup: 5–10 min stretch pre-workout. Cooldown: 5–10 min post-workout if possible. Sheet RPE rule: estimated max × 0.9 (RPE 7) × 0.7 baseline factor. Confirm with the app's percentage calculator so loads are not double-discounted (Battle Rhythm has no built-in %1RM calculator; percentages are kept in item labels).",
+      "tags": [
+        "4-Week Block",
+        "Base",
+        "Week 2",
+        "Strength"
+      ],
+      "safetyConfirmed": true,
+      "phases": {
+        "prep": {
+          "name": "Preparation",
+          "items": [
+            {
+              "id": "w2d2-prep-1",
+              "type": "exercise",
+              "ref": "",
+              "label": "Warmup: 5–10 min stretch pre-workout",
+              "sets": "",
+              "reps": "",
+              "duration": "5–10 min",
+              "rest": "",
+              "machine": "none",
+              "mode": "time",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "activity": {
+          "name": "Activity",
+          "items": [
+            {
+              "id": "w2d2-act-1",
+              "type": "exercise",
+              "ref": "s2-squat",
+              "label": "Back Squat — 67.5% 1RM",
+              "sets": "3",
+              "reps": "8",
+              "duration": "",
+              "rest": "",
+              "machine": "barbell",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w2d2-act-2",
+              "type": "exercise",
+              "ref": "m3-leg-press",
+              "label": "Leg Press",
+              "sets": "3",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "leg-press",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w2d2-act-3",
+              "type": "exercise",
+              "ref": "atp-stc-forward-lunge",
+              "label": "Lunges (each side)",
+              "sets": "3",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": true,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w2d2-act-4",
+              "type": "exercise",
+              "ref": "m5-seated-leg-curl",
+              "label": "Lying Leg Curl",
+              "sets": "4",
+              "reps": "12",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w2d2-act-5",
+              "type": "exercise",
+              "ref": "atp-st1-incline-calf-raise",
+              "label": "Seated Calf Extension",
+              "sets": "4",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "recovery": {
+          "name": "Recovery",
+          "items": [
+            {
+              "id": "w2d2-rec-1",
+              "type": "exercise",
+              "ref": "",
+              "label": "Cooldown: 5–10 min post-workout cooldown (optional)",
+              "sets": "",
+              "reps": "",
+              "duration": "5–10 min",
+              "rest": "",
+              "machine": "none",
+              "mode": "time",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sc4-w2d3",
+      "name": "4-Week S&C — W2 Day 3 (Base)",
+      "duration": 60,
+      "focus": "muscular-strength",
+      "rpe": 7,
+      "format": "session",
+      "circuit": {
+        "rounds": 3,
+        "work": "45 sec",
+        "rest": "30 sec"
+      },
+      "notes": "Base block, Week 2, Day 3. Base block anchors: 67.5% 1RM (Sheet note: Military Press ~65–70%). Warmup: ~5 min stretch pre-workout. Run 1x/week on the base block. Sheet RPE rule: estimated max × 0.9 (RPE 7) × 0.7 baseline factor. Confirm with the app's percentage calculator so loads are not double-discounted (Battle Rhythm has no built-in %1RM calculator; percentages are kept in item labels).",
+      "tags": [
+        "4-Week Block",
+        "Base",
+        "Week 2",
+        "Strength"
+      ],
+      "safetyConfirmed": true,
+      "phases": {
+        "prep": {
+          "name": "Preparation",
+          "items": [
+            {
+              "id": "w2d3-prep-1",
+              "type": "exercise",
+              "ref": "",
+              "label": "Warmup: ~5 min stretch pre-workout",
+              "sets": "",
+              "reps": "",
+              "duration": "5–10 min",
+              "rest": "",
+              "machine": "none",
+              "mode": "time",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "activity": {
+          "name": "Activity",
+          "items": [
+            {
+              "id": "w2d3-act-1",
+              "type": "exercise",
+              "ref": "s8-overhead-push-press",
+              "label": "Military Press — 67.5% 1RM",
+              "sets": "3",
+              "reps": "8",
+              "duration": "",
+              "rest": "",
+              "machine": "barbell",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w2d3-act-2",
+              "type": "exercise",
+              "ref": "atp-fw9-single-arm-bent-over-row",
+              "label": "Single-Arm Dumbbell Row",
+              "sets": "3",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w2d3-act-3",
+              "type": "exercise",
+              "ref": "atp-fw12-bent-arm-lateral-raise",
+              "label": "Dumbbell Lateral Raise",
+              "sets": "4",
+              "reps": "15",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w2d3-act-4",
+              "type": "exercise",
+              "ref": "atp-fw16-biceps-curl",
+              "label": "Dumbbell Bicep Curl (each side)",
+              "sets": "3",
+              "reps": "15",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": true,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w2d3-act-5",
+              "type": "exercise",
+              "ref": "atp-cd2-supine-bicycle",
+              "label": "Abs",
+              "sets": "3",
+              "reps": "20",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "recovery": {
+          "name": "Recovery",
+          "items": []
+        }
+      }
+    },
+    {
+      "id": "sc4-w3d1",
+      "name": "4-Week S&C — W3 Day 1 (Progression)",
+      "duration": 60,
+      "focus": "muscular-strength",
+      "rpe": 7,
+      "format": "session",
+      "circuit": {
+        "rounds": 3,
+        "work": "45 sec",
+        "rest": "30 sec"
+      },
+      "notes": "Progression block, Week 3, Day 1. Progression block anchors: 72.5% 1RM (Military Press 70%). Sheet RPE rule: estimated max × 0.9 (RPE 7) × 0.7 baseline factor. Confirm with the app's percentage calculator so loads are not double-discounted (Battle Rhythm has no built-in %1RM calculator; percentages are kept in item labels).",
+      "tags": [
+        "4-Week Block",
+        "Progression",
+        "Week 3",
+        "Strength"
+      ],
+      "safetyConfirmed": true,
+      "phases": {
+        "prep": {
+          "name": "Preparation",
+          "items": []
+        },
+        "activity": {
+          "name": "Activity",
+          "items": [
+            {
+              "id": "w3d1-act-1",
+              "type": "exercise",
+              "ref": "s3-bench-press",
+              "label": "Bench Press — 72.5% 1RM",
+              "sets": "3",
+              "reps": "6",
+              "duration": "",
+              "rest": "",
+              "machine": "barbell",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w3d1-act-2",
+              "type": "exercise",
+              "ref": "atp-fw5-incline-bench",
+              "label": "Incline Barbell Bench Press",
+              "sets": "4",
+              "reps": "8",
+              "duration": "",
+              "rest": "",
+              "machine": "barbell",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w3d1-act-3",
+              "type": "exercise",
+              "ref": "c2-cable-triceps-pushdown",
+              "label": "Tricep Extensions",
+              "sets": "3",
+              "reps": "12",
+              "duration": "",
+              "rest": "",
+              "machine": "cable",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w3d1-act-4",
+              "type": "exercise",
+              "ref": "atp-fw12-bent-arm-lateral-raise",
+              "label": "Incline Bench Rear Delt Fly",
+              "sets": "3",
+              "reps": "15",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "recovery": {
+          "name": "Recovery",
+          "items": []
+        }
+      }
+    },
+    {
+      "id": "sc4-w3d2",
+      "name": "4-Week S&C — W3 Day 2 (Progression)",
+      "duration": 60,
+      "focus": "muscular-strength",
+      "rpe": 7,
+      "format": "session",
+      "circuit": {
+        "rounds": 3,
+        "work": "45 sec",
+        "rest": "30 sec"
+      },
+      "notes": "Progression block, Week 3, Day 2. Progression block anchors: 72.5% 1RM (Military Press 70%). Sheet RPE rule: estimated max × 0.9 (RPE 7) × 0.7 baseline factor. Confirm with the app's percentage calculator so loads are not double-discounted (Battle Rhythm has no built-in %1RM calculator; percentages are kept in item labels).",
+      "tags": [
+        "4-Week Block",
+        "Progression",
+        "Week 3",
+        "Strength"
+      ],
+      "safetyConfirmed": true,
+      "phases": {
+        "prep": {
+          "name": "Preparation",
+          "items": []
+        },
+        "activity": {
+          "name": "Activity",
+          "items": [
+            {
+              "id": "w3d2-act-1",
+              "type": "exercise",
+              "ref": "s2-squat",
+              "label": "Back Squat — 72.5% 1RM",
+              "sets": "3",
+              "reps": "6",
+              "duration": "",
+              "rest": "",
+              "machine": "barbell",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w3d2-act-2",
+              "type": "exercise",
+              "ref": "m3-leg-press",
+              "label": "Leg Press",
+              "sets": "3",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "leg-press",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w3d2-act-3",
+              "type": "exercise",
+              "ref": "atp-stc-forward-lunge",
+              "label": "Lunges (each side)",
+              "sets": "3",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": true,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w3d2-act-4",
+              "type": "exercise",
+              "ref": "m4-leg-extension",
+              "label": "Leg Extension",
+              "sets": "3",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w3d2-act-5",
+              "type": "exercise",
+              "ref": "m5-seated-leg-curl",
+              "label": "Lying Leg Curls",
+              "sets": "4",
+              "reps": "12",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "recovery": {
+          "name": "Recovery",
+          "items": []
+        }
+      }
+    },
+    {
+      "id": "sc4-w3d3",
+      "name": "4-Week S&C — W3 Day 3 (Progression)",
+      "duration": 60,
+      "focus": "muscular-strength",
+      "rpe": 7,
+      "format": "session",
+      "circuit": {
+        "rounds": 3,
+        "work": "45 sec",
+        "rest": "30 sec"
+      },
+      "notes": "Progression block, Week 3, Day 3. Progression block anchors: 72.5% 1RM (Military Press 70%). Sheet RPE rule: estimated max × 0.9 (RPE 7) × 0.7 baseline factor. Confirm with the app's percentage calculator so loads are not double-discounted (Battle Rhythm has no built-in %1RM calculator; percentages are kept in item labels).",
+      "tags": [
+        "4-Week Block",
+        "Progression",
+        "Week 3",
+        "Strength"
+      ],
+      "safetyConfirmed": true,
+      "phases": {
+        "prep": {
+          "name": "Preparation",
+          "items": []
+        },
+        "activity": {
+          "name": "Activity",
+          "items": [
+            {
+              "id": "w3d3-act-1",
+              "type": "exercise",
+              "ref": "s8-overhead-push-press",
+              "label": "Military Press — 70% 1RM",
+              "sets": "3",
+              "reps": "6",
+              "duration": "",
+              "rest": "",
+              "machine": "barbell",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w3d3-act-2",
+              "type": "exercise",
+              "ref": "m2-seated-cable-row",
+              "label": "Cable Row",
+              "sets": "3",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "cable",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w3d3-act-3",
+              "type": "exercise",
+              "ref": "atp-fw12-bent-arm-lateral-raise",
+              "label": "Dumbbell Lateral Raise",
+              "sets": "4",
+              "reps": "15",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w3d3-act-4",
+              "type": "exercise",
+              "ref": "atp-fw16-biceps-curl",
+              "label": "Hammer Curl (each side)",
+              "sets": "3",
+              "reps": "15",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": true,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w3d3-act-5",
+              "type": "exercise",
+              "ref": "atp-cd2-supine-bicycle",
+              "label": "Abs",
+              "sets": "3",
+              "reps": "20",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "recovery": {
+          "name": "Recovery",
+          "items": []
+        }
+      }
+    },
+    {
+      "id": "sc4-w4d1",
+      "name": "4-Week S&C — W4 Day 1 (Progression)",
+      "duration": 60,
+      "focus": "muscular-strength",
+      "rpe": 7,
+      "format": "session",
+      "circuit": {
+        "rounds": 3,
+        "work": "45 sec",
+        "rest": "30 sec"
+      },
+      "notes": "Progression block, Week 4, Day 1. Anchors bumped per sheet: 72.5% → 75% (Military Press 70% → 72.5%). Sheet RPE rule: estimated max × 0.9 (RPE 7) × 0.7 baseline factor. Confirm with the app's percentage calculator so loads are not double-discounted (Battle Rhythm has no built-in %1RM calculator; percentages are kept in item labels).",
+      "tags": [
+        "4-Week Block",
+        "Progression",
+        "Week 4",
+        "Strength"
+      ],
+      "safetyConfirmed": true,
+      "phases": {
+        "prep": {
+          "name": "Preparation",
+          "items": []
+        },
+        "activity": {
+          "name": "Activity",
+          "items": [
+            {
+              "id": "w4d1-act-1",
+              "type": "exercise",
+              "ref": "s3-bench-press",
+              "label": "Bench Press — 75% 1RM",
+              "sets": "3",
+              "reps": "6",
+              "duration": "",
+              "rest": "",
+              "machine": "barbell",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w4d1-act-2",
+              "type": "exercise",
+              "ref": "atp-fw5-incline-bench",
+              "label": "Incline Barbell Bench Press",
+              "sets": "4",
+              "reps": "8",
+              "duration": "",
+              "rest": "",
+              "machine": "barbell",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w4d1-act-3",
+              "type": "exercise",
+              "ref": "c2-cable-triceps-pushdown",
+              "label": "Tricep Extensions",
+              "sets": "3",
+              "reps": "12",
+              "duration": "",
+              "rest": "",
+              "machine": "cable",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w4d1-act-4",
+              "type": "exercise",
+              "ref": "atp-fw12-bent-arm-lateral-raise",
+              "label": "Incline Bench Rear Delt Fly",
+              "sets": "3",
+              "reps": "15",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "recovery": {
+          "name": "Recovery",
+          "items": []
+        }
+      }
+    },
+    {
+      "id": "sc4-w4d2",
+      "name": "4-Week S&C — W4 Day 2 (Progression)",
+      "duration": 60,
+      "focus": "muscular-strength",
+      "rpe": 7,
+      "format": "session",
+      "circuit": {
+        "rounds": 3,
+        "work": "45 sec",
+        "rest": "30 sec"
+      },
+      "notes": "Progression block, Week 4, Day 2. Anchors bumped per sheet: 72.5% → 75%. Sheet RPE rule: estimated max × 0.9 (RPE 7) × 0.7 baseline factor. Confirm with the app's percentage calculator so loads are not double-discounted (Battle Rhythm has no built-in %1RM calculator; percentages are kept in item labels).",
+      "tags": [
+        "4-Week Block",
+        "Progression",
+        "Week 4",
+        "Strength"
+      ],
+      "safetyConfirmed": true,
+      "phases": {
+        "prep": {
+          "name": "Preparation",
+          "items": []
+        },
+        "activity": {
+          "name": "Activity",
+          "items": [
+            {
+              "id": "w4d2-act-1",
+              "type": "exercise",
+              "ref": "s2-squat",
+              "label": "Back Squat — 75% 1RM",
+              "sets": "3",
+              "reps": "6",
+              "duration": "",
+              "rest": "",
+              "machine": "barbell",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w4d2-act-2",
+              "type": "exercise",
+              "ref": "m3-leg-press",
+              "label": "Leg Press",
+              "sets": "3",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "leg-press",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w4d2-act-3",
+              "type": "exercise",
+              "ref": "atp-stc-forward-lunge",
+              "label": "Lunges (each side)",
+              "sets": "3",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": true,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w4d2-act-4",
+              "type": "exercise",
+              "ref": "m4-leg-extension",
+              "label": "Leg Extension",
+              "sets": "3",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w4d2-act-5",
+              "type": "exercise",
+              "ref": "m5-seated-leg-curl",
+              "label": "Lying Leg Curls",
+              "sets": "4",
+              "reps": "12",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "recovery": {
+          "name": "Recovery",
+          "items": []
+        }
+      }
+    },
+    {
+      "id": "sc4-w4d3",
+      "name": "4-Week S&C — W4 Day 3 (Progression)",
+      "duration": 60,
+      "focus": "muscular-strength",
+      "rpe": 7,
+      "format": "session",
+      "circuit": {
+        "rounds": 3,
+        "work": "45 sec",
+        "rest": "30 sec"
+      },
+      "notes": "Progression block, Week 4, Day 3. Anchors bumped per sheet: Military Press 70% → 72.5%. Sheet RPE rule: estimated max × 0.9 (RPE 7) × 0.7 baseline factor. Confirm with the app's percentage calculator so loads are not double-discounted (Battle Rhythm has no built-in %1RM calculator; percentages are kept in item labels).",
+      "tags": [
+        "4-Week Block",
+        "Progression",
+        "Week 4",
+        "Strength"
+      ],
+      "safetyConfirmed": true,
+      "phases": {
+        "prep": {
+          "name": "Preparation",
+          "items": []
+        },
+        "activity": {
+          "name": "Activity",
+          "items": [
+            {
+              "id": "w4d3-act-1",
+              "type": "exercise",
+              "ref": "s8-overhead-push-press",
+              "label": "Military Press — 72.5% 1RM",
+              "sets": "3",
+              "reps": "6",
+              "duration": "",
+              "rest": "",
+              "machine": "barbell",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w4d3-act-2",
+              "type": "exercise",
+              "ref": "m2-seated-cable-row",
+              "label": "Cable Row",
+              "sets": "3",
+              "reps": "10",
+              "duration": "",
+              "rest": "",
+              "machine": "cable",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w4d3-act-3",
+              "type": "exercise",
+              "ref": "atp-fw12-bent-arm-lateral-raise",
+              "label": "Dumbbell Lateral Raise",
+              "sets": "4",
+              "reps": "15",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w4d3-act-4",
+              "type": "exercise",
+              "ref": "atp-fw16-biceps-curl",
+              "label": "Hammer Curl (each side)",
+              "sets": "3",
+              "reps": "15",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": true,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            },
+            {
+              "id": "w4d3-act-5",
+              "type": "exercise",
+              "ref": "atp-cd2-supine-bicycle",
+              "label": "Abs",
+              "sets": "3",
+              "reps": "20",
+              "duration": "",
+              "rest": "",
+              "machine": "none",
+              "mode": "reps",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "recovery": {
+          "name": "Recovery",
+          "items": []
+        }
+      }
+    },
+    {
+      "id": "sc4-run-base",
+      "name": "4-Week S&C — Run (1x/week, Base)",
+      "duration": 35,
+      "focus": "aerobic-endurance",
+      "rpe": 5,
+      "format": "session",
+      "circuit": {
+        "rounds": 3,
+        "work": "45 sec",
+        "rest": "30 sec"
+      },
+      "notes": "Run 1x/week during the base block (Weeks 1–2). The handwritten sheet does not specify distance, duration, or pace; keep it an easy aerobic run and adjust to unit conditions. The progression sheet (Weeks 3–4) does not list a conditioning session.",
+      "tags": [
+        "4-Week Block",
+        "Base",
+        "Cardio",
+        "Run"
+      ],
+      "safetyConfirmed": true,
+      "phases": {
+        "prep": {
+          "name": "Preparation",
+          "items": [
+            {
+              "id": "run-prep-1",
+              "type": "exercise",
+              "ref": "",
+              "label": "Warmup: 5–10 min easy walk/jog and dynamic stretch",
+              "sets": "",
+              "reps": "",
+              "duration": "5–10 min",
+              "rest": "",
+              "machine": "none",
+              "mode": "time",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "activity": {
+          "name": "Activity",
+          "items": [
+            {
+              "id": "run-act-1",
+              "type": "exercise",
+              "ref": "a6-sustained-run",
+              "label": "Run — 1x/week (easy aerobic)",
+              "sets": "",
+              "reps": "",
+              "duration": "30 min",
+              "rest": "",
+              "machine": "none",
+              "mode": "time",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": true,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        },
+        "recovery": {
+          "name": "Recovery",
+          "items": [
+            {
+              "id": "run-rec-1",
+              "type": "exercise",
+              "ref": "",
+              "label": "Cooldown: easy walk and stretch",
+              "sets": "",
+              "reps": "",
+              "duration": "5 min",
+              "rest": "",
+              "machine": "none",
+              "mode": "time",
+              "warmup": false,
+              "perside": false,
+              "bodyweight": false,
+              "superset": "",
+              "effort": ""
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "regiments": [
+    {
+      "id": "sc4-w1",
+      "name": "4-Week S&C — Week 1 (Base)",
+      "period": "Base",
+      "days": [
+        {
+          "name": "Mon",
+          "sessions": [
+            "sc4-w1d1"
+          ]
+        },
+        {
+          "name": "Tue",
+          "sessions": []
+        },
+        {
+          "name": "Wed",
+          "sessions": [
+            "sc4-w1d2"
+          ]
+        },
+        {
+          "name": "Thu",
+          "sessions": []
+        },
+        {
+          "name": "Fri",
+          "sessions": [
+            "sc4-w1d3"
+          ]
+        },
+        {
+          "name": "Sat",
+          "sessions": [
+            "sc4-run-base"
+          ]
+        },
+        {
+          "name": "Sun",
+          "sessions": []
+        }
+      ]
+    },
+    {
+      "id": "sc4-w2",
+      "name": "4-Week S&C — Week 2 (Base)",
+      "period": "Base",
+      "days": [
+        {
+          "name": "Mon",
+          "sessions": [
+            "sc4-w2d1"
+          ]
+        },
+        {
+          "name": "Tue",
+          "sessions": []
+        },
+        {
+          "name": "Wed",
+          "sessions": [
+            "sc4-w2d2"
+          ]
+        },
+        {
+          "name": "Thu",
+          "sessions": []
+        },
+        {
+          "name": "Fri",
+          "sessions": [
+            "sc4-w2d3"
+          ]
+        },
+        {
+          "name": "Sat",
+          "sessions": [
+            "sc4-run-base"
+          ]
+        },
+        {
+          "name": "Sun",
+          "sessions": []
+        }
+      ]
+    },
+    {
+      "id": "sc4-w3",
+      "name": "4-Week S&C — Week 3 (Progression)",
+      "period": "Build",
+      "days": [
+        {
+          "name": "Mon",
+          "sessions": [
+            "sc4-w3d1"
+          ]
+        },
+        {
+          "name": "Tue",
+          "sessions": []
+        },
+        {
+          "name": "Wed",
+          "sessions": [
+            "sc4-w3d2"
+          ]
+        },
+        {
+          "name": "Thu",
+          "sessions": []
+        },
+        {
+          "name": "Fri",
+          "sessions": [
+            "sc4-w3d3"
+          ]
+        },
+        {
+          "name": "Sat",
+          "sessions": []
+        },
+        {
+          "name": "Sun",
+          "sessions": []
+        }
+      ]
+    },
+    {
+      "id": "sc4-w4",
+      "name": "4-Week S&C — Week 4 (Progression)",
+      "period": "Build",
+      "days": [
+        {
+          "name": "Mon",
+          "sessions": [
+            "sc4-w4d1"
+          ]
+        },
+        {
+          "name": "Tue",
+          "sessions": []
+        },
+        {
+          "name": "Wed",
+          "sessions": [
+            "sc4-w4d2"
+          ]
+        },
+        {
+          "name": "Thu",
+          "sessions": []
+        },
+        {
+          "name": "Fri",
+          "sessions": [
+            "sc4-w4d3"
+          ]
+        },
+        {
+          "name": "Sat",
+          "sessions": []
+        },
+        {
+          "name": "Sun",
+          "sessions": []
+        }
+      ]
+    }
+  ]
+}
