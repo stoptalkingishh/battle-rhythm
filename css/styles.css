@@ -1923,3 +1923,222 @@ textarea {
   color: var(--text);
   overflow-wrap: break-word;
 }
+
+/* ==================== FIELD PARITY (focus runner, plate math, lane card) ==================== */
+
+.focus-runner {
+  margin-top: 6px;
+  padding: 18px;
+  border: 1px solid var(--gold-dim);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+}
+
+.focus-runner-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.focus-kicker {
+  margin: 0;
+  color: var(--gold);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.focus-title {
+  margin: 3px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.focus-progress-text {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.focus-target {
+  margin: 12px 0 0;
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.focus-last {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.focus-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.focus-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.focus-runner .log-form {
+  margin-top: 14px;
+}
+
+.plate-output {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+  font-size: 0.84rem;
+}
+
+.plate-output p {
+  margin: 0 0 8px;
+}
+
+.plate-main strong {
+  color: var(--gold);
+}
+
+.plate-error {
+  color: var(--danger);
+}
+
+.plate-warn {
+  color: var(--warn);
+  font-size: 0.78rem;
+}
+
+.plate-ramp-title {
+  margin: 12px 0 4px !important;
+  color: var(--gold);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.plate-ramp {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.plate-ramp li {
+  margin: 3px 0;
+}
+
+.update-notice {
+  bottom: 84px;
+}
+
+#print-area {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body > * {
+    display: none !important;
+  }
+
+  body > #print-area {
+    display: block !important;
+    padding: 0;
+    margin: 0;
+  }
+
+  .lane-card {
+    max-width: 7.5in;
+    margin: 0 auto;
+    color: #000;
+    background: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.35;
+  }
+
+  .lane-card-kicker {
+    margin: 0 0 4px;
+    font-size: 8pt;
+    letter-spacing: 0.12em;
+  }
+
+  .lane-card-title {
+    margin: 0 0 4px;
+    font-size: 20pt;
+    line-height: 1.1;
+  }
+
+  .lane-card-meta {
+    margin: 0 0 10px;
+    font-size: 9pt;
+  }
+
+  .lane-card-notes {
+    margin: 0 0 10px;
+    font-size: 9.5pt;
+    white-space: pre-line;
+  }
+
+  .lane-card-phase {
+    margin: 12px 0 6px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid #000;
+    font-size: 11pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .lane-card-item {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 7px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lane-card-box {
+    font-family: "Courier New", monospace;
+    font-size: 11pt;
+  }
+
+  .lane-card-item-name {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .lane-card-item-target,
+  .lane-card-item-actual {
+    margin: 1px 0 0;
+    font-size: 9.5pt;
+  }
+
+  .lane-card-safety,
+  .lane-card-sign {
+    margin: 12px 0 0;
+    font-size: 8.5pt;
+  }
+}

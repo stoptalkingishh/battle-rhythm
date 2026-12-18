@@ -40,6 +40,9 @@
   var DRIVE_STATUS = window.BR_DRIVE_STATUS || null;
   var REGANA = window.BR_REGIMENT_ANALYTICS || null;
   var I18N = window.BR_I18N || null;
+  /* Field-parity helpers (PWA, focus runner, plate maths, lane card). */
+  var FOCUS = window.BR_FOCUS_SESSION || null;
+  var PLATE = window.BR_PLATE_MATH || null;
   /* -- localization (#20) ------------------------------------------------
    * The lookup seam. t() falls back to the English catalog key-by-key and
    * finally to the key itself, so a missing translation degrades to English or
@@ -92,7 +95,9 @@
     regimentAnalytics: "",   /* id of the regiment shown in Progress > Block analytics */
     groupFilter: null,
     editingGroup: null,
-    date: todayStr()
+    date: todayStr(),
+    /* null = full checklist; { index } = one-step-at-a-time focus runner. */
+    focus: null
   };
 
   var STOPWATCH = { elapsed: 0, startedAt: 0, frame: null, laps: [], running: false };
@@ -1802,26 +1807,54 @@
     activeTimers = [];
 
     host.innerHTML = "";
+    var actions = el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;" });
+    if (FOCUS) {
+      actions.appendChild(el("button", {
+        class: "btn " + (STATE.focus ? "btn-gold" : "btn-ghost") + " btn-sm",
+        type: "button",
+        text: STATE.focus ? "Exit focus" : "Focus mode",
+        "aria-pressed": String(!!STATE.focus),
+        onclick: function () {
+          STATE.focus = STATE.focus ? null : { index: 0 };
+          renderTrackerActive();
+        }
+      }));
+    }
+    if (PLATE) {
+      actions.appendChild(el("button", {
+        class: "btn btn-ghost btn-sm",
+        type: "button",
+        text: "Plate math",
+        onclick: function () { openPlateModal(); }
+      }));
+    }
+    actions.appendChild(el("button", {
+      class: "btn btn-ghost btn-sm",
+      type: "button",
+      text: "Print lane card",
+      onclick: function () { printLaneCard(s, date, entry); }
+    }));
+    actions.appendChild(el("button", {
+      class: "btn " + (entry.complete ? "btn-gold" : "btn-ghost") + " btn-sm",
+      text: entry.complete ? "Completed" : "Mark Complete",
+      onclick: function () {
+        var saved = ensureLogEntry(date, s);
+        saved.entry.complete = !saved.entry.complete;
+        if (saved.entry.complete) {
+          saved.entry.completedAt = new Date().toISOString();
+          if (!saved.entry.startedAt) saved.entry.startedAt = new Date().toISOString();
+        }
+        saveLogs(saved.logs);
+        renderTrackerActive();
+        renderTrackerLog();
+      }
+    }));
     var header = el("div", { style: "display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px;" }, [
       el("div", {}, [
         el("h3", { class: "card-title", text: s.name }),
         el("p", { class: "card-muted", style: "margin:0;font-size:.8rem;", text: s.duration + " min | RPE " + s.rpe + " | " + componentLabel(s.focus) + (TS_OK && TS.entrySummary(entry) ? " | " + TS.entrySummary(entry) : "") })
       ]),
-      el("button", {
-        class: "btn " + (entry.complete ? "btn-gold" : "btn-ghost") + " btn-sm",
-        text: entry.complete ? "Completed" : "Mark Complete",
-        onclick: function () {
-          var saved = ensureLogEntry(date, s);
-          saved.entry.complete = !saved.entry.complete;
-          if (saved.entry.complete) {
-            saved.entry.completedAt = new Date().toISOString();
-            if (!saved.entry.startedAt) saved.entry.startedAt = new Date().toISOString();
-          }
-          saveLogs(saved.logs);
-          renderTrackerActive();
-          renderTrackerLog();
-        }
-      })
+      actions
     ]);
     host.appendChild(header);
     var totals = sessionTotals(entry);
@@ -1833,6 +1866,13 @@
       ]));
     }
     if (s.notes) host.appendChild(el("p", { class: "card-muted", style: "font-size:.82rem;margin:0 0 12px;white-space:pre-line;", text: s.notes }));
+
+    /* Focus mode replaces the checklist with one step at a time, but keeps the
+     * same snapshot/results entry underneath so both views see the same data. */
+    if (STATE.focus && FOCUS) {
+      host.appendChild(buildFocusRunner(s, date, entry));
+      return;
+    }
 
     /* ---- session-level result logging (actual RPE, elapsed time, notes) ---- */
     host.appendChild(buildSessionResultForm(entry, date, s));
@@ -1891,6 +1931,101 @@
         el("button", { class: "btn btn-ghost btn-sm", text: "Copy to Notes", onclick: function () { openCopyModal(trackedSessionPlainText(s, date, ensureLogEntry(date, s).entry)); } })
       ])
     ]));
+  }
+
+  /* One-exercise-at-a-time runner. Reuses the existing result form, timers and
+   * tracker entry; the pure ordering lives in js/data/focus-session.js. */
+  function buildFocusRunner(s, date, entry) {
+    var all = FOCUS.steps(s);
+    var box = el("div", { class: "focus-runner" });
+    if (!all.length) {
+      box.appendChild(el("p", { class: "card-muted", text: "This session has no items to run." }));
+      return box;
+    }
+
+    var idx = FOCUS.clamp(STATE.focus.index, all.length);
+    STATE.focus.index = idx;
+    var step = all[idx];
+    var item = step.item;
+    var res = entry.results && entry.results[item.id];
+    var done = !!(res && res.done);
+    var prog = FOCUS.progress(s, entry);
+
+    box.appendChild(el("div", { class: "focus-runner-head" }, [
+      el("div", {}, [
+        el("p", { class: "focus-kicker", text: step.phaseLabel + " · Step " + (idx + 1) + " of " + all.length }),
+        el("h3", { class: "focus-title", text: item.label })
+      ]),
+      el("span", { class: "focus-progress-text", text: prog.done + "/" + prog.total + " done" })
+    ]));
+    box.appendChild(el("div", { class: "progress", role: "progressbar", "aria-label": "Session completion", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(prog.pct) }, [
+      el("div", { class: "progress-bar", style: "width:" + prog.pct + "%;" })
+    ]));
+    box.appendChild(el("p", { class: "focus-target", text: itemText(item) || "Complete the planned work." }));
+
+    var last = lastPerformance(item.id);
+    if (last) box.appendChild(el("p", { class: "focus-last", text: last }));
+
+    var doneBtn = el("button", {
+      class: "btn " + (done ? "btn-gold" : "btn-ghost") + " btn-sm",
+      type: "button",
+      text: done ? "Done — tap to undo" : "Mark done",
+      "aria-pressed": String(done)
+    });
+    doneBtn.addEventListener("click", function () {
+      var saved = ensureLogEntry(date, s);
+      var r = saved.entry.results[item.id];
+      if (!r) { r = saved.entry.results[item.id] = TS_OK ? TS.newResult(item) : { done: false, actual: {} }; }
+      r.done = !r.done;
+      if (!saved.entry.startedAt) saved.entry.startedAt = new Date().toISOString();
+      saveLogs(saved.logs);
+      renderTrackerActive();
+      renderTrackerLog();
+    });
+    box.appendChild(el("div", { class: "focus-actions" }, [doneBtn]));
+
+    var form = buildResultForm(item, res, date, s, function () {
+      STATE.focus.index = FOCUS.nextIndex(idx, all.length);
+      renderTrackerActive();
+      renderTrackerLog();
+    });
+    form.classList.remove("hidden");
+    box.appendChild(form);
+    buildItemTimers(item, box, s);
+
+    var navRow = el("div", { class: "focus-nav" });
+    var prev = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "← Previous", disabled: idx === 0 });
+    prev.addEventListener("click", function () {
+      STATE.focus.index = FOCUS.prevIndex(idx, all.length);
+      renderTrackerActive();
+    });
+    var next = el("button", { class: "btn btn-gold btn-sm", type: "button", text: idx === all.length - 1 ? "Finish" : "Next →" });
+    next.addEventListener("click", function () {
+      if (idx === all.length - 1) STATE.focus = null;
+      else STATE.focus.index = FOCUS.nextIndex(idx, all.length);
+      renderTrackerActive();
+      renderTrackerLog();
+    });
+    navRow.appendChild(prev);
+    navRow.appendChild(next);
+    box.appendChild(navRow);
+    return box;
+  }
+
+  /* Most recent completed working set for an item, for the focus runner's
+   * "Last" line. Uses the same normalized history the Progress view reads. */
+  function lastPerformance(itemId) {
+    if (!ADAPT || !SET_H || typeof SET_H.lastEntryFor !== "function") return "";
+    var last = SET_H.lastEntryFor(ADAPT.workoutsFromLogs(getLogs()), itemId);
+    if (!last) return "";
+    var sets = (last.sets || []).filter(function (x) { return !SET_H.isWarmupRow(x); });
+    if (!sets.length) return "";
+    var first = sets[0];
+    var value = "";
+    if (first.sec) value = SET_H.fmtSec(first.sec);
+    else if (first.w || first.r) value = (first.w ? first.w + " x " : "") + (first.r ? first.r + " reps" : "");
+    if (!value) return "";
+    return "Last" + (last.d ? " (" + fmtDate(last.d) + ")" : "") + ": " + value;
   }
 
   /* Attach bounded guided-workout timers to a tracker item when the plan
@@ -1996,7 +2131,7 @@
     return { weight: p.weight || w, reps: p.reps || r };
   }
 
-  function buildResultForm(item, res, date, s) {
+  function buildResultForm(item, res, date, s, onSaved) {
     var kind = TS_OK ? TS.resultKind(item) : "generic";
     var a = (res && res.actual) || {};
     var form = el("div", { class: "log-form hidden" });
@@ -2087,7 +2222,8 @@
       if (!saved.entry.startedAt) saved.entry.startedAt = new Date().toISOString();
       saveLogs(saved.logs);
       toast("Saved result for " + item.label);
-      renderTrackerActive();
+      if (onSaved) onSaved(r);
+      else renderTrackerActive();
     });
     var clearBtn = el("button", { class: "btn btn-danger btn-sm", type: "button", text: "Clear" });
     clearBtn.addEventListener("click", function () {
@@ -2126,6 +2262,7 @@
         fmtDate(en.date) + " | " + doneCount + "/" + total + " items" + (en.e.complete ? " | complete" : ""),
         [
           el("button", { class: "btn btn-ghost btn-sm", text: "Copy", onclick: function () { openCopyModal(trackedSessionPlainText(en.s, en.date, en.e)); } }),
+          el("button", { class: "btn btn-ghost btn-sm", text: "Print", onclick: function () { printLaneCard(en.s, en.date, en.e); } }),
           el("button", { class: "btn btn-danger btn-sm", text: "x", title: "Delete", onclick: function () {
             var l = getLogs();
             if (l[en.date]) delete l[en.date].sessions[en.s.id];
@@ -2135,6 +2272,139 @@
         ]
       ));
     });
+  }
+
+  /* ==================== FIELD PARITY HELPERS ==================== */
+
+  /* Plate / warm-up modal. Pure arithmetic lives in js/data/plate-math.js. */
+  function plateUnit() {
+    var sel = $("#plate-unit");
+    return sel && sel.value === "kg" ? "kg" : "lb";
+  }
+
+  function fillPlateBars(keep) {
+    var sel = $("#plate-bar");
+    if (!sel || !PLATE) return;
+    var prev = keep || sel.value;
+    sel.innerHTML = "";
+    PLATE.bars(plateUnit()).forEach(function (b) {
+      sel.appendChild(el("option", { value: String(b.weight), text: b.label }));
+    });
+    var found = Array.prototype.slice.call(sel.options).some(function (o) { return o.value === prev; });
+    if (found) sel.value = prev;
+  }
+
+  function plateInventory() {
+    var input = $("#plate-inventory");
+    var raw = input ? input.value : "";
+    var parts = raw.split(/[,\s;]+/).map(function (x) { return parseFloat(x); })
+      .filter(function (n) { return isFinite(n) && n > 0; });
+    return parts.length ? parts : PLATE.defaultPlates(plateUnit());
+  }
+
+  function renderPlateMath() {
+    var out = $("#plate-output");
+    if (!out || !PLATE) return;
+    out.innerHTML = "";
+    var unit = plateUnit();
+    var target = parseFloat($("#plate-target").value);
+    var bar = parseFloat($("#plate-bar").value) || PLATE.defaultBarWeight(unit);
+    var inventory = plateInventory();
+
+    if (!isFinite(target) || target <= 0) {
+      out.appendChild(el("p", { class: "card-muted", style: "margin:0;", text: "Enter a target weight to see plates per side and a warm-up ramp." }));
+      return;
+    }
+
+    var load = PLATE.platesPerSide(target, { unit: unit, barWeight: bar, inventory: inventory });
+    if (load.error) {
+      out.appendChild(el("p", { class: "plate-error", text: load.error }));
+      return;
+    }
+
+    if (load.perSide.length) {
+      out.appendChild(el("p", { class: "plate-main" }, [
+        el("strong", { text: load.loaded + " " + unit }),
+        el("span", { text: " → " + load.perSideText + " " + unit + " per side" })
+      ]));
+    } else {
+      out.appendChild(el("p", { class: "plate-main", text: load.loaded + " " + unit + " — bar only." }));
+    }
+    if (load.remainder) {
+      var dir = load.remainder > 0 ? "short" : "over";
+      out.appendChild(el("p", { class: "plate-warn", text: "Closest loadable with this inventory is " + load.loaded + " " + unit + " (" + Math.abs(load.remainder) + " " + unit + " " + dir + ")." }));
+    }
+
+    var ramp = PLATE.warmupRamp(target, { unit: unit, barWeight: bar, inventory: inventory });
+    if (ramp.length) {
+      out.appendChild(el("p", { class: "plate-ramp-title", text: "Warm-up ramp" }));
+      var list = el("ul", { class: "plate-ramp" });
+      ramp.forEach(function (step) {
+        var pct = Math.round(step.pct * 100);
+        list.appendChild(el("li", { text: pct + "% — " + step.weight + " " + unit + " × " + step.reps + " (" + step.perSideText + " per side)" }));
+      });
+      out.appendChild(list);
+    }
+  }
+
+  function openPlateModal(prefillWeight) {
+    if (!PLATE) { toast("Plate math module not loaded"); return; }
+    var modal = $("#plate-modal");
+    if (!modal) return;
+    var target = $("#plate-target");
+    if (target && prefillWeight && !target.value) target.value = String(prefillWeight);
+    var inv = $("#plate-inventory");
+    if (inv && !inv.value) inv.value = PLATE.defaultPlates(plateUnit()).join(", ");
+    fillPlateBars();
+    renderPlateMath();
+    modal.classList.remove("hidden");
+    if (target) target.focus();
+  }
+
+  /* Printable lane card: a phone-free plan a leader can carry to the lane.
+   * Built into the hidden #print-area, then handed to the browser's print
+   * dialog; @media print in css/styles.css hides everything else. */
+  function printLaneCard(s, date, entry) {
+    var host = $("#print-area");
+    if (!host || !s) return;
+    host.innerHTML = "";
+    var card = el("div", { class: "lane-card" });
+    card.appendChild(el("p", { class: "lane-card-kicker", text: "BATTLE RHYTHM - TRAINING LANE CARD" }));
+    card.appendChild(el("h1", { class: "lane-card-title", text: s.name }));
+    card.appendChild(el("p", { class: "lane-card-meta", text: fmtDate(date) + "  |  " + s.duration + " min  |  RPE " + s.rpe + "  |  " + componentLabel(s.focus) }));
+    if (s.notes) card.appendChild(el("p", { class: "lane-card-notes", text: s.notes }));
+
+    PHASE_ORDER.forEach(function (key) {
+      var phase = s.phases && s.phases[key];
+      if (!phase || !Array.isArray(phase.items) || !phase.items.length) return;
+      card.appendChild(el("h2", { class: "lane-card-phase", text: phase.name || PHASE_LABEL[key] }));
+      phase.items.forEach(function (item) {
+        var res = entry && entry.results && entry.results[item.id];
+        var done = !!(res && res.done);
+        var row = el("div", { class: "lane-card-item" });
+        row.appendChild(el("span", { class: "lane-card-box", text: done ? "[x]" : "[ ]" }));
+        var body = el("div", {});
+        body.appendChild(el("p", { class: "lane-card-item-name", text: item.label }));
+        var target = itemText(item);
+        if (target) body.appendChild(el("p", { class: "lane-card-item-target", text: target }));
+        var actualTxt = TS_OK && res ? TS.actualSummary(res) : "";
+        if (actualTxt) body.appendChild(el("p", { class: "lane-card-item-actual", text: "Actual: " + actualTxt }));
+        row.appendChild(body);
+        card.appendChild(row);
+      });
+    });
+
+    if (entry) {
+      var meta = [];
+      if (entry.rpeActual) meta.push("RPE actual: " + entry.rpeActual);
+      if (entry.durationActual) meta.push("Elapsed: " + entry.durationActual);
+      if (entry.notes) meta.push("Notes: " + entry.notes);
+      if (meta.length) card.appendChild(el("p", { class: "lane-card-meta", text: meta.join("  |  ") }));
+    }
+    card.appendChild(el("p", { class: "lane-card-safety", text: "Safety: apply risk management (ATP 5-19); respect profiles (DA 3349/DD 689) and environmental guidance (TB MED 507/508)." }));
+    card.appendChild(el("p", { class: "lane-card-sign", text: "Leader: ____________________    Date: ____________    Notes: ________________________________" }));
+    host.appendChild(card);
+    window.print();
   }
 
   /* ==================== DOCTRINE ==================== */
@@ -2946,7 +3216,26 @@
     $("#aft-result-cancel").addEventListener("click", resetAftResultForm);
 
     $("#track-date").addEventListener("change", function () { STATE.date = this.value; saveTrackerActive(); renderTrackerActive(); renderTrackerLog(); });
-    $("#track-session").addEventListener("change", function () { saveTrackerActive(); renderTrackerActive(); });
+    $("#track-session").addEventListener("change", function () { STATE.focus = null; saveTrackerActive(); renderTrackerActive(); });
+
+    /* Plate / warm-up modal bindings (guarded: the modal is optional markup). */
+    var plateClose = $("#plate-modal-close");
+    if (plateClose) plateClose.addEventListener("click", function () { $("#plate-modal").classList.add("hidden"); });
+    var plateDone = $("#plate-modal-done");
+    if (plateDone) plateDone.addEventListener("click", function () { $("#plate-modal").classList.add("hidden"); });
+    var plateUnitSel = $("#plate-unit");
+    if (plateUnitSel) plateUnitSel.addEventListener("change", function () {
+      var inv = $("#plate-inventory");
+      if (inv) inv.value = PLATE ? PLATE.defaultPlates(plateUnit()).join(", ") : "";
+      fillPlateBars();
+      renderPlateMath();
+    });
+    ["plate-bar", "plate-target", "plate-inventory"].forEach(function (id) {
+      var node = $("#" + id);
+      if (!node) return;
+      node.addEventListener("input", renderPlateMath);
+      node.addEventListener("change", renderPlateMath);
+    });
     $("#stopwatch-start").addEventListener("click", startStopwatch);
     $("#stopwatch-lap").addEventListener("click", lapStopwatch);
     $("#stopwatch-reset").addEventListener("click", resetStopwatch);
@@ -3106,6 +3395,53 @@
     if (saved) I18N.setLocale(saved);
   }
 
+  /* Offline shell (PWA). The service worker precaches the app shell and
+   * runtime-caches same-origin plates; Google Drive stays network-only. Skipped
+   * on loopback so the E2E harness and local dev do not race a fresh cache
+   * unless ?sw=1 is passed deliberately. */
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    var local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    var force = /[?&]sw=1(?:&|$)/.test(location.search);
+    if (local && !force) return;
+    if (location.protocol !== "https:" && !local) return;
+    navigator.serviceWorker.register("sw.js").then(function (reg) {
+      function watch(worker) {
+        if (!worker) return;
+        worker.addEventListener("statechange", function () {
+          if (worker.state === "installed" && navigator.serviceWorker.controller) showUpdateNotice(reg);
+        });
+      }
+      if (reg.waiting) showUpdateNotice(reg);
+      watch(reg.installing);
+      reg.addEventListener("updatefound", function () { watch(reg.installing); });
+    }).catch(function () { /* offline shell is best-effort */ });
+  }
+
+  function showUpdateNotice(registration) {
+    if ($("#update-notice")) return;
+    var reloading = false;
+    function reload() {
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    }
+    var btn = el("button", { class: "btn btn-gold btn-sm", type: "button", text: "Reload" });
+    btn.addEventListener("click", function () {
+      if (registration && registration.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
+      if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("controllerchange", reload, { once: true });
+      setTimeout(reload, 1500);
+    });
+    document.body.appendChild(el("div", {
+      id: "update-notice",
+      class: "capability-notice update-notice",
+      role: "status"
+    }, [
+      el("span", { class: "capability-notice-text", text: "A new Battle Rhythm version is ready." }),
+      btn
+    ]));
+  }
+
   function init() {
     initI18n();
     startCapabilities();
@@ -3113,6 +3449,7 @@
     bindEvents();
     nav(initialView());
     if (window.BRCloud) startCloud();
+    registerServiceWorker();
   }
 
   function startCloud() {

@@ -12,6 +12,10 @@ Runs entirely client-side on GitHub Pages. No build step, no backend — session
 - **Training Programs** — 10 goal-driven multi-week plans, including Foundation Strength & Conditioning, AFT / 2-Mile Run Prep, Speed & Anaerobic Development, Reconditioning & Profile-Aware Week, Maximal Strength & Durability, and Army school preparation blocks for selection foundations, Ranger/RASP, Airborne/Air Assault/Pathfinder, mountain/cold-weather, and jungle/hot-weather courses, plus standalone extras. Open a program to review each week, load one week into the Home weekly plan, or add all weeks to Regiments; adding is idempotent and preserves your edits.
 - **Regiments** — group saved sessions across the training week and tag a periodization phase (base / build / peak / recovery).
 - **Tracker** — check off exercises, mark sessions complete, review your training log, and see a **live session summary** (sets / reps / volume) as you log results. Strength results are logged **per set** with an optional **warm-up** mark that keeps them out of volume, 1RM and progression. When you open an empty strength result, it's **pre-filled to your next working weight** from the automatic progression (down to the planned set count).
+- **Focus mode** — run a tracked session one exercise at a time with a progress bar, previous/next controls, last-time numbers, the same result form and inline rest/set timers. The underlying tracker entry is unchanged, so you can switch between focus and the full checklist at any point.
+- **Plate & warm-up math** — a Tracker helper that shows plates per side for lb/kg bars (including the 60 lb MDL hex bar), honours an edited plate inventory, reports the closest loadable weight when the tree has gaps, and builds a 25% / 40% / 50% warm-up ramp.
+- **Printable lane card** — print a session (planned or tracked) as a clean check-off card for the lane, with phases, targets, logged actuals, notes and the safety line; navigation and forms are hidden by print styles.
+- **Offline / installable (PWA)** — `manifest.webmanifest` and a service worker (`sw.js`) precache the app shell and runtime-cache same-origin plates, so the app opens and runs without a network connection. Google Drive calls stay network-only. On loopback the worker is skipped unless the URL carries `?sw=1`.
 - **Screen stays awake** — starting the stopwatch requests the Screen Wake Lock, so the display doesn't sleep mid-session; it's released when you reset the stopwatch.
 - **Body weight** — log daily weigh-ins on the Home tab with a trend chart, a goal line, and gain/loss colored by whether it moves toward your goal.
 - **Weekly plan & reschedule** — assign a saved session to each weekday on the Home tab and move a session to another day without touching the rest of the week.
@@ -60,8 +64,12 @@ Both values are public browser-side identifiers, readable by anyone who views th
 
 ```text
 index.html                        App shell, nav, modals; cache-busted script tags
-css/styles.css                    All styles
+manifest.webmanifest              PWA metadata (standalone, icons, theme)
+sw.js                             Offline shell: precache app shell, runtime-cache plates
+css/styles.css                    All styles (including print lane-card layout)
 js/app.js                         Views, state, localStorage, builder/tracker logic
+js/data/plate-math.js             Pure per-side plate loading + warm-up ramp maths
+js/data/focus-session.js          Pure focus-runner step order/progress
 js/config.js                      Google client ID + API key (committed empty; written at deploy time)
 js/drive.js                       OAuth Authorization Code + PKCE auth, Drive v3 storage layer (reads/writes expose modifiedTime)
 js/cloud.js                       Hybrid sync: durable outbox, retry/online replay, reconcile-before-overwrite
