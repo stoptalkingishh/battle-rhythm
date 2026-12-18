@@ -1,9 +1,14 @@
 "use strict";
 
 (function () {
-  var EX = (window.BR_EXERCISES || []).concat(window.BR_ATP_EXERCISES || []);
+  var EXTRA = window.BR_EXERCISE_EXTRAS || null;
+  var EXTRA_EXERCISES = (EXTRA && Array.isArray(EXTRA.exercises)) ? EXTRA.exercises : [];
+  var EX = (window.BR_EXERCISES || []).concat(window.BR_ATP_EXERCISES || []).concat(EXTRA_EXERCISES);
   var DOC = window.BR_DOCTRINE || {};
-  var GUIDES = window.BR_MOVEMENT_GUIDES || {};
+  var GUIDES = {};
+  [window.BR_MOVEMENT_GUIDES || {}, (EXTRA && EXTRA.guides) || {}].forEach(function (map) {
+    Object.keys(map).forEach(function (id) { GUIDES[id] = map[id]; });
+  });
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -43,6 +48,15 @@
   /* Field-parity helpers (PWA, focus runner, plate maths, lane card). */
   var FOCUS = window.BR_FOCUS_SESSION || null;
   var PLATE = window.BR_PLATE_MATH || null;
+  /* Remaining parity modules: set types, PR records, calculators, importers,
+   * body-map builder, training cycles and the local coach. */
+  var SET_TYPES = window.BR_SET_TYPES || null;
+  var PR_RECORDS = window.BR_PR_RECORDS || null;
+  var CALCS = window.BR_CALCULATORS || null;
+  var IMPORTERS = window.BR_IMPORTERS || null;
+  var BODY_BUILDER = window.BR_BODY_BUILDER || null;
+  var CYCLES = window.BR_TRAINING_CYCLES || null;
+  var COACH = window.BR_LOCAL_COACH || null;
   /* -- localization (#20) ------------------------------------------------
    * The lookup seam. t() falls back to the English catalog key-by-key and
    * finally to the key itself, so a missing translation degrades to English or
@@ -99,6 +113,13 @@
     /* null = full checklist; { index } = one-step-at-a-time focus runner. */
     focus: null
   };
+
+  /* Body-map builder selection and rotation planner drafts (session-local). */
+  var BODY_MAP = { view: "front", selected: [] };
+  var ROTATION = { name: "", selected: {}, weeks: 4, deloadEvery: 4, includeWeekends: false, taper: false };
+  var CALC_CURRENT = "one-rm";
+  var CALC_VALUES = {};
+  var installPromptEvent = null;
 
   var STOPWATCH = { elapsed: 0, startedAt: 0, frame: null, laps: [], running: false };
 
@@ -287,7 +308,13 @@
     };
   }
 
-  function itemText(item) { return TEXT.itemText(item); }
+  function itemText(item) {
+    var base = TEXT.itemText(item);
+    if (item && item.setType && item.setType !== "normal" && SET_TYPES) {
+      return (base ? base + ", " : "") + "set: " + SET_TYPES.labelOf(item.setType);
+    }
+    return base;
+  }
   function exercisePlainText(ex) { return TEXT.exercisePlainText(ex, textCtx()); }
   function drillPlainText(drill) { return TEXT.drillPlainText(drill); }
   function sessionPlainText(s, dateLabel) {
@@ -469,6 +496,7 @@
     renderBodyWeight();
     renderWeeklyPlan();
     renderNotifications();
+    renderCoachPanel($("#home-coach"), historyWorkouts());
     renderHomeInner();
   }
 
@@ -555,12 +583,14 @@
       return [
         el("button", { class: "btn btn-ghost btn-sm", text: "View", onclick: function () { STATE.session = s; STATE.sessionReadOnly = true; nav("builder"); } }),
         el("button", { class: "btn btn-ghost btn-sm", text: "Duplicate", onclick: function () { STATE.session = duplicateSession(s); STATE.sessionReadOnly = false; nav("builder"); } }),
-        el("button", { class: "btn btn-ghost btn-sm", text: "Copy", onclick: function () { openCopyModal(sessionPlainText(s)); } })
+        el("button", { class: "btn btn-ghost btn-sm", text: "Copy", onclick: function () { openCopyModal(sessionPlainText(s)); } }),
+        el("button", { class: "btn btn-ghost btn-sm", text: "Share", onclick: function () { shareSession(s); } })
       ];
     }
     return [
       el("button", { class: "btn btn-ghost btn-sm", text: "Edit", onclick: function () { STATE.session = s; STATE.sessionReadOnly = false; nav("builder"); } }),
       el("button", { class: "btn btn-ghost btn-sm", text: "Copy", onclick: function () { openCopyModal(sessionPlainText(s)); } }),
+      el("button", { class: "btn btn-ghost btn-sm", text: "Share", onclick: function () { shareSession(s); } }),
       el("button", { class: "btn btn-danger btn-sm", text: "x", title: "Delete", "aria-label": "Delete " + s.name, onclick: function () {
         saveSessions(getSessions().filter(function (x) { return x.id !== s.id; }));
         saveRegiments(getRegiments().map(function (regiment) {
@@ -1171,7 +1201,10 @@
         itemField(item, "duration", "Duration", readOnly),
         itemField(item, "rest", "Rest", readOnly)
       ];
-      if (item.type === "exercise") gridFields.push(machineField(item, readOnly));
+      if (item.type === "exercise") {
+        gridFields.push(machineField(item, readOnly));
+        gridFields.push(setTypeField(item, readOnly));
+      }
       var actions = el("div", { style: "display:flex;align-items:center;gap:6px;" });
       if (item.type === "exercise") {
         if (exerciseById(item.ref)) {
@@ -1371,8 +1404,10 @@
     fillRpeSelect();
     fillPeriodSelect();
     renderPrograms();
+    renderBodyMapBuilder();
     renderSessionEditor();
     renderSessionsList();
+    renderRotationPlanner();
     renderRegimentEditor();
     renderRegimentsList();
   }
@@ -1828,6 +1863,14 @@
         onclick: function () { openPlateModal(); }
       }));
     }
+    if (CALCS) {
+      actions.appendChild(el("button", {
+        class: "btn btn-ghost btn-sm",
+        type: "button",
+        text: "Calculators",
+        onclick: function () { openCalculatorModal(); }
+      }));
+    }
     actions.appendChild(el("button", {
       class: "btn btn-ghost btn-sm",
       type: "button",
@@ -2062,13 +2105,15 @@
       var a = r.actual || {};
       if (Array.isArray(a.sets) && a.sets.length) {
         a.sets.forEach(function (x) {
-          if (x && x.warmup) return; /* warm-up sets still count as a set, just not toward reps/volume */
-          var w = Number(x && x.weight) || 0;
-          var rp = Number(x && x.reps) || 0;
+          if (!x) return;
+          var type = setTypeOf(x);
+          t.sets += 1; /* warm-up sets still count as a set, just not toward reps/volume */
+          var w = Number(x.weight) || 0;
+          var rp = Number(x.reps) || 0;
+          if (type === "warmup" || !setTypeCountsVolume(x)) return;
           if (w > 0) t.volume += w * rp;
           t.reps += rp;
         });
-        t.sets += a.sets.length;
       } else {
         var w = Number(a.weight) || 0;
         var rp = Number(a.reps) || 0;
@@ -2149,31 +2194,34 @@
         var rIn = textInput(row.reps, "Reps");
         wIn.addEventListener("input", function () { row.weight = wIn.value; });
         rIn.addEventListener("input", function () { row.reps = rIn.value; });
-        var warm = el("label", { style: "font-size:.72rem;color:var(--text-muted);display:flex;align-items:center;gap:5px;" }, [
-          el("input", { type: "checkbox", checked: !!row.warmup }),
-          el("span", { text: "Warm-up" })
-        ]);
-        warm.querySelector("input").addEventListener("change", function () { row.warmup = warm.querySelector("input").checked; });
-        var remove = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "\u00d7" });
+        var type = row.type || (row.warmup ? "warmup" : "normal");
+        var typeSel = setTypeSelect(type, "Set type", function (value) {
+          row.type = value;
+          row.warmup = value === "warmup";
+        });
+        var remove = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "\u00d7", "aria-label": "Remove set" });
         remove.addEventListener("click", function () { rows.splice(rows.indexOf(row), 1); renderRows(); });
-        rowsHost.appendChild(el("div", { style: "display:flex;gap:8px;align-items:end;flex-wrap:wrap;" }, [fieldBox("Weight", wIn), fieldBox("Reps", rIn), warm, remove]));
+        rowsHost.appendChild(el("div", { style: "display:flex;gap:8px;align-items:end;flex-wrap:wrap;" }, [fieldBox("Weight", wIn), fieldBox("Reps", rIn), fieldBox("Set type", typeSel), remove]));
       });
       var add = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "+ Set" });
-      add.addEventListener("click", function () { rows.push({ weight: "", reps: "", warmup: false }); renderRows(); });
+      add.addEventListener("click", function () { rows.push({ weight: "", reps: "", warmup: false, type: "normal" }); renderRows(); });
       rowsHost.appendChild(el("div", { style: "margin-top:6px;" }, [add]));
     }
 
     if (kind === "strength") {
       if (Array.isArray(a.sets) && a.sets.length) {
-        rows = a.sets.map(function (x) { return { weight: String(x ? (x.weight || "") : ""), reps: String(x ? (x.reps || "") : ""), warmup: !!(x && x.warmup) }; });
+        rows = a.sets.map(function (x) {
+          var type = setTypeOf(x);
+          return { weight: String(x ? (x.weight || "") : ""), reps: String(x ? (x.reps || "") : ""), warmup: type === "warmup", type: type };
+        });
       } else {
         var sug = (a.weight || a.reps) ? null : suggestedStrengthSet(item.id);
         if (sug) {
           var n = Math.max(1, Number(item.sets) || 1);
           rows = [];
-          for (var k = 0; k < n; k++) rows.push({ weight: String(sug.weight), reps: String(sug.reps), warmup: false });
+          for (var k = 0; k < n; k++) rows.push({ weight: String(sug.weight), reps: String(sug.reps), warmup: false, type: "normal" });
         } else {
-          rows = [{ weight: a.weight || "", reps: a.reps || "", warmup: false }];
+          rows = [{ weight: a.weight || "", reps: a.reps || "", warmup: false, type: "normal" }];
         }
       }
       rowsHost = el("div", {});
@@ -2206,7 +2254,12 @@
       var act = r.actual || (r.actual = {});
       if (kind === "strength") {
         var out = rows.filter(function (row) { return String(row.weight || "").trim() || String(row.reps || "").trim(); })
-          .map(function (row) { return { weight: String(row.weight || "").trim(), reps: String(row.reps || "").trim(), warmup: !!row.warmup }; });
+          .map(function (row) {
+            var type = row.type || (row.warmup ? "warmup" : "normal");
+            var savedSet = { weight: String(row.weight || "").trim(), reps: String(row.reps || "").trim(), warmup: type === "warmup" };
+            if (type !== "normal") savedSet.type = type;
+            return savedSet;
+          });
         act.sets = out;
         var first = out.find(function (x) { return !x.warmup; }) || out[0];
         if (first) { act.weight = first.weight; act.reps = first.reps; }
@@ -2611,17 +2664,12 @@
 
   function progressData() {
     if (!ONE_RM || !ADAPT || !SET_H) return { workouts: [], ids: [] };
-    var logs = getLogs();
-    var raw = ADAPT.workoutsFromLogs(logs);
     /* Log results are keyed by the tracker item uid, which is unique per
      * session, so the raw entries carry opaque ids that match no exercise and
-     * split one exercise's history across sessions. Relabel them with the ref
-     * from the session snapshot taken when the entry was created. */
-    var sessions = getSessions();
-    var keyed = ADAPT.keyWorkoutsByRef(raw, function (itemId) {
-      var snap = snapshotItemRef(logs, sessions, itemId);
-      return snap;
-    });
+     * split one exercise's history across sessions. historyWorkouts() relabels
+     * them with the ref from the session snapshot taken when the entry was
+     * created. */
+    var keyed = historyWorkouts();
     return { workouts: keyed, ids: ADAPT.exercisesWithSetsIn(keyed) };
   }
 
@@ -2792,6 +2840,9 @@
 
   function renderProgress() {
     renderRegimentAnalytics();
+    var baseWorkouts = historyWorkouts();
+    renderPRRecords(baseWorkouts);
+    renderCoachPanel($("#progress-coach"), baseWorkouts);
     if (!ONE_RM || !ADAPT || !SET_H || !CHART) {
       var emptyEl = $("#progress-empty");
       if (emptyEl) emptyEl.textContent = "Progress modules not loaded.";
@@ -2870,6 +2921,530 @@
       rows++;
     });
     empty.textContent = rows ? "" : "No logged history for this exercise yet.";
+  }
+
+  /* ==================== REMAINING PARITY FEATURES ==================== */
+
+  function setTypeOptions() {
+    if (SET_TYPES) return SET_TYPES.TYPES.map(function (t) { return [t.id, t.label]; });
+    return [["normal", "Working"], ["warmup", "Warm-up"], ["drop", "Drop set"], ["amrap", "AMRAP"], ["failure", "Failure"], ["backoff", "Back-off"]];
+  }
+  function setTypeOf(row) {
+    if (SET_TYPES) return SET_TYPES.typeOf(row);
+    return row && row.warmup ? "warmup" : "normal";
+  }
+  function setTypeCountsVolume(row) {
+    if (SET_TYPES) return SET_TYPES.countsVolume(row);
+    return setTypeOf(row) !== "warmup";
+  }
+  function setTypeSelect(current, label, onChange, readOnly) {
+    var sel = el("select", { class: "select", "aria-label": label, disabled: !!readOnly, style: "min-width:90px;" });
+    setTypeOptions().forEach(function (o) {
+      var opt = el("option", { value: o[0], text: o[1] });
+      if (o[0] === current) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener("change", function () { onChange(sel.value); });
+    return sel;
+  }
+  function setTypeField(item, readOnly) {
+    var current = SET_TYPES ? SET_TYPES.normalizeType(item.setType) : (item.setType || "normal");
+    var sel = setTypeSelect(current, "Set type for " + item.label, function (value) {
+      item.setType = value;
+      item.warmup = value === "warmup";
+    }, readOnly);
+    return el("label", { style: "display:flex;flex-direction:column;gap:3px;font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);" }, [
+      document.createTextNode("Set type"), sel
+    ]);
+  }
+
+  /* Normalized, ref-keyed history used by Progress, PR records and the coach. */
+  function historyWorkouts() {
+    if (!ADAPT || !SET_H) return [];
+    var logs = getLogs();
+    var raw = ADAPT.workoutsFromLogs(logs);
+    var sessions = getSessions();
+    return ADAPT.keyWorkoutsByRef(raw, function (itemId) {
+      return snapshotItemRef(logs, sessions, itemId);
+    });
+  }
+
+  /* ---- per-rep-range PR records (Progress) ---- */
+  function displayExerciseId(id) {
+    var ex = exerciseIndex()[id];
+    if (ex) return ex.name;
+    return String(id || "").replace(/^imported:/, "").replace(/-/g, " ");
+  }
+
+  function renderPRRecords(workouts) {
+    var host = $("#progress-prs");
+    if (!host) return;
+    host.innerHTML = "";
+    if (!PR_RECORDS) { host.appendChild(el("p", { class: "card-muted", text: "PR records module not loaded." })); return; }
+    var groups = PR_RECORDS.allRecords(workouts || []);
+    if (!groups.length) {
+      host.appendChild(el("p", { class: "card-muted", style: "margin:0;", text: "No completed working sets yet. Log weight-and-rep sets in the Tracker and your best set for each rep range will appear here." }));
+      return;
+    }
+    var table = el("table", { class: "table" }, [
+      el("thead", {}, [el("tr", {}, ["Exercise"].concat(PR_RECORDS.BUCKETS.map(function (b) { return b.label; })).map(function (h) { return el("th", { text: h }); }))]),
+      el("tbody", {}, groups.map(function (group) {
+        var by = {};
+        group.records.forEach(function (r) { by[r.bucket] = r; });
+        return el("tr", {}, [displayExerciseId(group.id)].concat(PR_RECORDS.BUCKETS.map(function (b) {
+          var rec = by[b.id];
+          return rec ? rec.weight + " \u00d7 " + rec.reps + (rec.date ? " (" + rec.date + ")" : "") : "\u2014";
+        })).map(function (cell, idx) { return idx === 0 ? el("td", { text: cell }) : el("td", { text: cell }); }));
+      }))
+    ]);
+    host.appendChild(el("div", { class: "table-wrap" }, [table]));
+  }
+
+  /* ---- local deterministic coach (Home + Progress) ---- */
+  function coachInputWorkouts(workouts) {
+    var exIndex = exerciseIndex();
+    return (workouts || []).map(function (w) {
+      return {
+        d: w.d, t: w.t,
+        entries: (w.entries || []).map(function (e) {
+          var ex = exIndex[e.id];
+          var mg = [];
+          if (ex && MUSC && MUSC.musclesOf) {
+            var m = MUSC.musclesOf(ex);
+            mg = (m.primary || []).concat(m.secondary || []);
+          }
+          return { id: e.id, sets: e.sets, muscleGroups: mg };
+        })
+      };
+    });
+  }
+
+  function renderCoachPanel(host, workouts) {
+    if (!host) return;
+    host.innerHTML = "";
+    if (!COACH) { host.appendChild(el("p", { class: "card-muted", style: "margin:0;", text: "Local coach module not loaded." })); return; }
+    var tips = COACH.buildTips({ workouts: coachInputWorkouts(workouts), bodyweight: loadBW() }, { today: todayStr() });
+    if (!tips || !tips.length) { host.appendChild(el("p", { class: "card-muted", style: "margin:0;", text: "Nothing needs attention right now." })); return; }
+    var list = el("div", { class: "list" });
+    tips.slice(0, 5).forEach(function (tip) {
+      var color = tip.level === "warn" ? "var(--warn)" : tip.level === "good" ? "var(--ok)" : "var(--gold)";
+      list.appendChild(el("div", { class: "list-item", style: "display:flex;gap:10px;align-items:flex-start;" }, [
+        el("span", { style: "width:8px;height:8px;border-radius:50%;background:" + color + ";margin-top:7px;flex:0 0 auto;" }),
+        el("div", { class: "content" }, [
+          el("h4", { style: "margin:0;", text: tip.title }),
+          el("p", { class: "card-muted", style: "margin:2px 0 0;font-size:.8rem;", text: tip.detail }),
+          tip.why ? el("p", { class: "card-muted", style: "margin:2px 0 0;font-size:.7rem;", text: "Why: " + tip.why }) : null
+        ])
+      ]));
+    });
+    host.appendChild(list);
+  }
+
+  /* ---- calculator center ---- */
+  function renderCalcHint() {
+    var out = $("#calc-result");
+    if (!out) return;
+    out.innerHTML = "";
+    out.appendChild(el("p", { class: "card-muted", style: "margin:0;", text: "Enter values and press Calculate to see the result." }));
+  }
+
+  function renderCalcResult() {
+    var out = $("#calc-result");
+    if (!out || !CALCS) return;
+    out.innerHTML = "";
+    var r = CALCS.compute(CALC_CURRENT, CALC_VALUES);
+    if (!r) return;
+    if (r.error) { out.appendChild(el("p", { class: "plate-error", text: r.primary })); return; }
+    out.appendChild(el("p", { class: "plate-main" }, [el("strong", { text: r.primary })]));
+    if (r.detail) out.appendChild(el("p", { class: "card-muted", style: "margin:4px 0;font-size:.8rem;", text: r.detail }));
+    if (r.lines && r.lines.length) {
+      var ul = el("ul", { class: "plate-ramp" });
+      r.lines.forEach(function (line) { ul.appendChild(el("li", { text: String(line) })); });
+      out.appendChild(ul);
+    }
+  }
+
+  function calcFieldInput(field, value) {
+    if (field.type === "select") {
+      var sel = el("select", { class: "select", id: "calc-field-" + field.id, "aria-label": field.label });
+      (field.options || []).forEach(function (o) {
+        var opt = el("option", { value: o.value, text: o.label });
+        if (String(value) === String(o.value)) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", function () { CALC_VALUES[field.id] = sel.value; renderCalcResult(); });
+      return sel;
+    }
+    var input = el("input", {
+      class: "input", id: "calc-field-" + field.id, type: field.type === "number" ? "number" : "text",
+      placeholder: field.placeholder || "", value: value == null ? "" : String(value), "aria-label": field.label
+    });
+    if (field.type === "number") input.setAttribute("step", "any");
+    if (field.min != null) input.setAttribute("min", String(field.min));
+    if (field.max != null) input.setAttribute("max", String(field.max));
+    input.addEventListener("input", function () { CALC_VALUES[field.id] = input.value; renderCalcResult(); });
+    return input;
+  }
+
+  function renderCalcFields() {
+    var host = $("#calc-fields");
+    if (!host || !CALCS) return;
+    host.innerHTML = "";
+    var calc = CALCS.byId(CALC_CURRENT);
+    if (!calc) return;
+    $("#calc-blurb").textContent = calc.blurb || "";
+    CALC_VALUES = {};
+    calc.fields.forEach(function (f) {
+      var value = f.default != null ? f.default : "";
+      CALC_VALUES[f.id] = value;
+      host.appendChild(el("div", { class: "field" }, [
+        el("label", { class: "field-label", for: "calc-field-" + f.id, text: f.label }),
+        calcFieldInput(f, value)
+      ]));
+    });
+    renderCalcHint();
+  }
+
+  function openCalculatorModal(pick) {
+    if (!CALCS) { toast("Calculators module not loaded."); return; }
+    var modal = $("#calc-modal");
+    if (!modal) return;
+    var sel = $("#calc-pick");
+    sel.innerHTML = "";
+    CALCS.CALCULATORS.forEach(function (c) { sel.appendChild(el("option", { value: c.id, text: c.name })); });
+    if (pick && CALCS.byId(pick)) CALC_CURRENT = pick;
+    else if (!CALCS.byId(CALC_CURRENT)) CALC_CURRENT = CALCS.CALCULATORS[0].id;
+    sel.value = CALC_CURRENT;
+    renderCalcFields();
+    modal.classList.remove("hidden");
+    sel.focus();
+  }
+
+  /* ---- CSV/JSON import (workouts + custom exercises) ---- */
+  function exerciseIdByName(name) {
+    var key = String(name || "").trim().toLowerCase();
+    if (!key) return "";
+    var hit = allExercises().filter(function (e) { return String(e.name || "").trim().toLowerCase() === key; })[0];
+    return hit ? hit.id : "";
+  }
+
+  function setImportStatus(statusId, text, isError) {
+    var node = statusId ? $("#" + statusId) : null;
+    if (node) {
+      node.textContent = text || "";
+      node.style.color = isError ? "var(--warn)" : "";
+    }
+    if (text) toast(text);
+  }
+
+  function runWorkoutImportFile(file, statusId) {
+    if (!file || !IMPORTERS) { setImportStatus(statusId, "Importer module not loaded.", true); return; }
+    if (file.size > IMPORTERS.MAX_FILE_BYTES) { setImportStatus(statusId, "That file is too large (limit 2 MB).", true); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = IMPORTERS.parseWorkoutFile(String(reader.result));
+        var out = IMPORTERS.workoutsToLogs(parsed.workouts, getLogs(), { exerciseIdFor: exerciseIdByName });
+        if (out.added) saveLogs(out.logs);
+        var warn = parsed.warnings && parsed.warnings.length ? " " + parsed.warnings.join(" ") : "";
+        var msg;
+        if (out.added) msg = "Imported " + out.added + " workout(s)" + (out.skipped ? ", " + out.skipped + " duplicate(s) skipped" : "") + ".";
+        else if (out.skipped) msg = "No new workouts imported (" + out.skipped + " duplicate(s) skipped).";
+        else msg = "No usable workouts found.";
+        setImportStatus(statusId, msg + warn, !out.added && !out.skipped);
+        if (out.added) {
+          if (STATE.view === "tracker") renderTracker();
+          else if (STATE.view === "progress") renderProgress();
+          else if (STATE.view === "home") renderHome();
+        }
+      } catch (err) {
+        setImportStatus(statusId, "Import failed: " + (err && err.message ? err.message : "could not read file"), true);
+      }
+    };
+    reader.onerror = function () { setImportStatus(statusId, "Could not read that file.", true); };
+    reader.readAsText(file);
+  }
+
+  function runExerciseImportFile(file, statusId) {
+    if (!file || !IMPORTERS || !CUST) { setImportStatus(statusId, "Importer module not loaded.", true); return; }
+    if (file.size > IMPORTERS.MAX_FILE_BYTES) { setImportStatus(statusId, "That file is too large (limit 2 MB).", true); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = IMPORTERS.parseExerciseFile(String(reader.result));
+        if (!parsed.exercises.length) {
+          setImportStatus(statusId, (parsed.warnings && parsed.warnings.join(" ")) || "No exercises found.", true);
+          return;
+        }
+        var list = getCustom();
+        var names = {};
+        list.forEach(function (c) { names[String(c.name || "").toLowerCase()] = true; });
+        var added = 0, skipped = 0;
+        parsed.exercises.forEach(function (rec) {
+          var key = String(rec.name || "").toLowerCase();
+          if (names[key]) { skipped++; return; }
+          var res = CUST.upsert(list, rec);
+          if (res.changed) { list = res.list; names[key] = true; added++; }
+        });
+        if (added) saveCustom(list);
+        var warn = parsed.warnings && parsed.warnings.length ? " " + parsed.warnings.join(" ") : "";
+        var msg = added
+          ? "Imported " + added + " custom exercise(s)" + (skipped ? ", " + skipped + " skipped" : "") + "."
+          : "No new exercises imported" + (skipped ? " (" + skipped + " already exist)" : "") + ".";
+        setImportStatus(statusId, msg + warn, !added);
+        if (added) {
+          var eqSel = $("#filter-equipment");
+          if (eqSel) delete eqSel.dataset.filled;
+          renderCustomExercises();
+          renderLibrary();
+        }
+      } catch (err) {
+        setImportStatus(statusId, "Import failed: " + (err && err.message ? err.message : "could not read file"), true);
+      }
+    };
+    reader.onerror = function () { setImportStatus(statusId, "Could not read that file.", true); };
+    reader.readAsText(file);
+  }
+
+  /* ---- body-map tap-to-build ---- */
+  function buildSessionFromBodyMap(picks) {
+    if (!BODY_BUILDER || !picks || !picks.length) return;
+    var s = blankSession();
+    s.name = "Body-map session (" + picks.length + " exercises)";
+    s.phases.activity.items = BODY_BUILDER.buildItems(picks, uid);
+    STATE.session = s;
+    STATE.sessionReadOnly = false;
+    renderBuilder();
+    var editor = $("#session-editor");
+    if (editor && editor.scrollIntoView) editor.scrollIntoView({ behavior: "smooth", block: "start" });
+    toast("Built a session draft from " + picks.length + " exercises");
+  }
+
+  function renderBodyMapBuilder() {
+    var host = $("#body-map-builder");
+    if (!host) return;
+    host.innerHTML = "";
+    if (!BODY_BUILDER || !MUSC) {
+      host.appendChild(el("p", { class: "card-muted", text: "Body-map builder module not loaded." }));
+      return;
+    }
+    var toolbar = el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;" });
+    ["front", "back"].forEach(function (view) {
+      toolbar.appendChild(el("button", {
+        class: "chip" + (BODY_MAP.view === view ? " active" : ""), type: "button",
+        "aria-pressed": String(BODY_MAP.view === view), text: view === "front" ? "Front" : "Back",
+        onclick: function () { BODY_MAP.view = view; renderBodyMapBuilder(); }
+      }));
+    });
+    if (BODY_MAP.selected.length) {
+      toolbar.appendChild(el("button", {
+        class: "btn btn-ghost btn-sm", type: "button", text: "Clear selection",
+        onclick: function () { BODY_MAP.selected = BODY_BUILDER.clearSelection(); renderBodyMapBuilder(); }
+      }));
+    }
+    host.appendChild(toolbar);
+
+    var layout = el("div", { style: "display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;" });
+    var fig = el("div", { style: "position:relative;width:180px;height:360px;flex:0 0 auto;", role: "group", "aria-label": "Muscle regions, " + BODY_MAP.view + " view" });
+    fig.innerHTML = '<svg width="180" height="360" viewBox="0 0 100 200" aria-hidden="true"><path d="' + BODY_BUILDER.SILHOUETTE[BODY_MAP.view] + '" fill="#222a34" stroke="#3a4656" stroke-width="1"/></svg>';
+    BODY_BUILDER.regionsForView(BODY_MAP.view).forEach(function (region) {
+      var active = region.muscles.length > 0 && region.muscles.every(function (m) { return BODY_MAP.selected.indexOf(m) !== -1; });
+      var btn = el("button", {
+        type: "button", "aria-label": region.label, "aria-pressed": String(active), title: region.label,
+        text: region.label, class: "body-map-region" + (active ? " active" : "")
+      });
+      btn.style.cssText = "position:absolute;left:" + region.x + "%;top:" + (region.y / 2) + "%;width:" + region.w + "%;height:" + (region.h / 2) + "%;" +
+        "background:" + (active ? "rgba(212,166,68,.45)" : "transparent") + ";border:1px dashed rgba(212,166,68," + (active ? ".95" : ".4") + ");" +
+        "border-radius:6px;color:var(--text);font-size:.5rem;line-height:1.05;padding:1px;overflow:hidden;cursor:pointer;";
+      btn.addEventListener("click", function () {
+        BODY_MAP.selected = BODY_BUILDER.toggleRegion(BODY_MAP.selected, region.id);
+        renderBodyMapBuilder();
+      });
+      fig.appendChild(btn);
+    });
+    layout.appendChild(fig);
+
+    var panel = el("div", { style: "flex:1;min-width:220px;" });
+    var selectedLabels = BODY_MAP.selected.map(function (id) { return MUSC.labelOf(id); });
+    panel.appendChild(el("p", { class: "card-muted", style: "margin:0 0 6px;font-size:.78rem;", text: selectedLabels.length ? "Selected: " + selectedLabels.join(", ") : "Tap a region to pick target muscles." }));
+    if (BODY_MAP.selected.length) {
+      var chips = el("div", { class: "tag-row", style: "margin-bottom:8px;" });
+      BODY_MAP.selected.forEach(function (id) {
+        chips.appendChild(el("button", {
+          class: "tags", type: "button", title: "Remove " + MUSC.labelOf(id), text: MUSC.labelOf(id) + " \u00d7",
+          onclick: function () { BODY_MAP.selected = BODY_MAP.selected.filter(function (x) { return x !== id; }); renderBodyMapBuilder(); }
+        }));
+      });
+      panel.appendChild(chips);
+    }
+    var matches = BODY_MAP.selected.length ? BODY_BUILDER.matchingExercises(allExercises(), BODY_MAP.selected, 12) : [];
+    if (!BODY_MAP.selected.length) {
+      panel.appendChild(el("p", { class: "card-muted", style: "font-size:.8rem;", text: "Matching exercises from the library will appear here." }));
+    } else if (!matches.length) {
+      panel.appendChild(el("p", { class: "card-muted", style: "font-size:.8rem;", text: "No library exercises match those muscles yet." }));
+    } else {
+      panel.appendChild(el("p", { class: "card-muted", style: "margin:0 0 6px;font-size:.78rem;", text: matches.length + " matching exercise(s)" }));
+      var list = el("div", { class: "list" });
+      matches.slice(0, 8).forEach(function (m) {
+        var ex = m.exercise;
+        list.appendChild(el("div", { class: "list-item", style: "display:flex;justify-content:space-between;gap:8px;align-items:center;" }, [
+          el("div", { class: "content" }, [
+            el("h4", { style: "margin:0;font-size:.9rem;", text: ex.name }),
+            el("p", { class: "card-muted", style: "margin:0;font-size:.72rem;", text: (ex.equipment || "No equipment") + " \u00b7 matches " + m.hits.map(function (h) { return MUSC.labelOf(h); }).join(", ") })
+          ]),
+          el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Guide", "aria-label": "Preview " + ex.name, onclick: function () { openExerciseModal(ex.id); } })
+        ]));
+      });
+      panel.appendChild(list);
+      var picks = matches.slice(0, 6).map(function (m) { return m.exercise; });
+      var build = el("button", { class: "btn btn-gold btn-sm", type: "button", style: "margin-top:8px;", text: "Build session from " + picks.length + " match" + (picks.length === 1 ? "" : "es") });
+      build.addEventListener("click", function () { buildSessionFromBodyMap(picks); });
+      panel.appendChild(build);
+    }
+    layout.appendChild(panel);
+    host.appendChild(layout);
+  }
+
+  /* ---- rotations / deload planner ---- */
+  function createRotationFromPlanner(ids, opts) {
+    if (!CYCLES || !ids || !ids.length) return;
+    var baseName = String(ROTATION.name || "").trim() || "Rotation";
+    var res = CYCLES.materialize(baseName, ids, getSessions(), opts);
+    var existing = getSessions();
+    var known = {};
+    existing.forEach(function (s) { known[s.id] = true; });
+    var fresh = res.sessions.filter(function (s) { return !known[s.id]; });
+    if (fresh.length) saveSessions(existing.concat(fresh));
+    var regs = getRegiments();
+    var regKnown = {};
+    regs.forEach(function (r) { regKnown[r.id] = true; });
+    var newRegs = res.regiments.filter(function (r) { return !regKnown[r.id]; });
+    if (newRegs.length) saveRegiments(regs.concat(newRegs));
+    if (newRegs.length) {
+      toast("Created " + newRegs.length + " week regiment(s)" + (fresh.length ? " and " + fresh.length + " deload session(s)" : ""));
+    } else {
+      toast("Those rotation weeks are already in Regiments");
+    }
+    renderBuilder();
+  }
+
+  function renderRotationPlanner() {
+    var host = $("#rotation-planner");
+    if (!host) return;
+    host.innerHTML = "";
+    if (!CYCLES) { host.appendChild(el("p", { class: "card-muted", text: "Training-cycles module not loaded." })); return; }
+    host.appendChild(el("h3", { class: "card-title", style: "font-size:1rem;", text: "Rotations & deload planner" }));
+    host.appendChild(el("p", { class: "card-muted", style: "margin:0 0 10px;font-size:.8rem;", text: "Cycle saved sessions across weeks and turn every Nth week into a deload (about half the working sets, lower RPE). Creates ordinary regiments you can edit and plan." }));
+
+    var controls = el("div", { style: "display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px;" });
+    var nameIn = el("input", { class: "input", type: "text", value: ROTATION.name, placeholder: "Rotation name (e.g. Strength Build)", style: "max-width:240px;", "aria-label": "Rotation name" });
+    nameIn.addEventListener("input", function () { ROTATION.name = nameIn.value; });
+    controls.appendChild(nameIn);
+    var weeksIn = el("input", { class: "input", type: "number", min: "1", max: "52", value: String(ROTATION.weeks), style: "max-width:78px;", "aria-label": "Rotation weeks" });
+    weeksIn.addEventListener("input", function () { ROTATION.weeks = Math.max(1, Math.min(52, parseInt(weeksIn.value, 10) || 4)); });
+    weeksIn.addEventListener("change", function () { renderRotationPlanner(); });
+    controls.appendChild(el("label", { style: "font-size:.74rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;" }, [el("span", { text: "Weeks" }), weeksIn]));
+    var deloadIn = el("input", { class: "input", type: "number", min: "0", max: "12", value: String(ROTATION.deloadEvery), style: "max-width:68px;", "aria-label": "Deload every N weeks (0 = off)" });
+    deloadIn.addEventListener("input", function () { ROTATION.deloadEvery = Math.max(0, Math.min(12, parseInt(deloadIn.value, 10) || 0)); });
+    deloadIn.addEventListener("change", function () { renderRotationPlanner(); });
+    controls.appendChild(el("label", { style: "font-size:.74rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;" }, [el("span", { text: "Deload every" }), deloadIn, el("span", { text: "weeks (0 = off)" })]));
+    var weekendBox = el("input", { type: "checkbox", checked: !!ROTATION.includeWeekends, "aria-label": "Include weekends" });
+    weekendBox.addEventListener("change", function () { ROTATION.includeWeekends = weekendBox.checked; renderRotationPlanner(); });
+    controls.appendChild(el("label", { style: "font-size:.74rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;" }, [weekendBox, el("span", { text: "Include weekends" })]));
+    var taperBox = el("input", { type: "checkbox", checked: !!ROTATION.taper, "aria-label": "Taper final week" });
+    taperBox.addEventListener("change", function () { ROTATION.taper = taperBox.checked; renderRotationPlanner(); });
+    controls.appendChild(el("label", { style: "font-size:.74rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;" }, [taperBox, el("span", { text: "Taper final week" })]));
+    host.appendChild(controls);
+
+    var sessions = getSessions();
+    var chips = el("div", { class: "chip-row", style: "margin:4px 0 10px;" });
+    if (!sessions.length) chips.appendChild(el("p", { class: "card-muted", style: "margin:0;font-size:.8rem;", text: "Save a session first, then pick it for the rotation." }));
+    sessions.forEach(function (s) {
+      var on = !!ROTATION.selected[s.id];
+      chips.appendChild(el("button", {
+        class: "chip" + (on ? " active" : ""), type: "button", "aria-pressed": String(on), text: s.name,
+        onclick: function () { if (ROTATION.selected[s.id]) delete ROTATION.selected[s.id]; else ROTATION.selected[s.id] = true; renderRotationPlanner(); }
+      }));
+    });
+    host.appendChild(chips);
+
+    var ids = sessions.filter(function (s) { return ROTATION.selected[s.id]; }).map(function (s) { return s.id; });
+    var opts = { weeks: ROTATION.weeks, deloadEvery: ROTATION.deloadEvery, includeWeekends: ROTATION.includeWeekends, taper: ROTATION.taper };
+    var preview = CYCLES.rotation(ids, opts);
+    if (preview.length) {
+      var box = el("div", { class: "plate-output", style: "margin:8px 0;" });
+      preview.slice(0, 6).forEach(function (wk) {
+        var dayText = wk.days.filter(function (d) { return d.sessions.length; }).map(function (d) {
+          return d.name + ": " + d.sessions.map(function (id) { return sessionName(id); }).join(", ");
+        }).join("  |  ");
+        box.appendChild(el("p", { style: "margin:2px 0;font-size:.78rem;", text: "Week " + wk.week + " (" + wk.phase + (wk.deload ? ", deload" : "") + "): " + dayText }));
+      });
+      if (preview.length > 6) box.appendChild(el("p", { class: "card-muted", style: "margin:2px 0;font-size:.74rem;", text: "+" + (preview.length - 6) + " more week(s)" }));
+      host.appendChild(box);
+    }
+    var create = el("button", {
+      class: "btn btn-gold btn-sm", type: "button", disabled: !ids.length,
+      text: ids.length ? "Create rotation (" + ids.length + " session(s), " + opts.weeks + " week(s))" : "Pick sessions to rotate"
+    });
+    create.addEventListener("click", function () { createRotationFromPlanner(ids, opts); });
+    host.appendChild(create);
+  }
+
+  /* ---- install prompt + Web Share (with copy fallback) ---- */
+  function updateInstallButtons() {
+    var show = !!installPromptEvent;
+    ["#install-app-btn", "#settings-install-btn"].forEach(function (sel) {
+      var node = $(sel);
+      if (node) node.classList.toggle("hidden", !show);
+    });
+  }
+  function initInstallPrompt() {
+    window.addEventListener("beforeinstallprompt", function (event) {
+      event.preventDefault();
+      installPromptEvent = event;
+      updateInstallButtons();
+    });
+    window.addEventListener("appinstalled", function () {
+      installPromptEvent = null;
+      updateInstallButtons();
+      toast("Battle Rhythm installed");
+    });
+    updateInstallButtons();
+  }
+  function promptInstall() {
+    if (!installPromptEvent) { toast("Use your browser menu's Install app / Add to Home Screen option."); return; }
+    var ev = installPromptEvent;
+    installPromptEvent = null;
+    updateInstallButtons();
+    try {
+      ev.prompt();
+      if (ev.userChoice && ev.userChoice.then) {
+        ev.userChoice.then(function (choice) {
+          toast(choice && choice.outcome === "accepted" ? "Installing Battle Rhythm" : "Install dismissed");
+        });
+      }
+    } catch (e) { toast("Install prompt unavailable"); }
+  }
+  function fallbackShare(title, text, url) {
+    openCopyModal((title ? title + "\n\n" : "") + text + (url ? "\n\n" + url : ""));
+  }
+  function shareText(title, text, url) {
+    if (navigator.share) {
+      try {
+        return navigator.share({ title: title, text: text, url: url }).then(function () { toast("Shared"); }, function (err) {
+          if (err && err.name === "AbortError") return;
+          fallbackShare(title, text, url);
+        });
+      } catch (e) { fallbackShare(title, text, url); return; }
+    }
+    fallbackShare(title, text, url);
+  }
+  function shareSession(s) {
+    if (!s) return;
+    shareText(s.name, sessionPlainText(s), location.origin + location.pathname + "#builder");
+  }
+  function shareApp() {
+    shareText("Battle Rhythm", "H2F workout planning and tracking for Army units \u2014 works offline.", location.origin + location.pathname);
   }
 
   /* ==================== INIT / EVENTS ==================== */
@@ -3093,6 +3668,42 @@
       reader.onerror = function () { toast("Could not read that file."); dimport.value = ""; };
       reader.readAsText(file);
     });
+
+    /* ---- remaining parity: imports, calculators, install/share ---- */
+    function wireFileInput(id, handler, statusId) {
+      var input = $("#" + id);
+      if (!input) return;
+      input.addEventListener("change", function (event) {
+        var file = event.target.files && event.target.files[0];
+        if (!file) return;
+        handler(file, statusId);
+        input.value = "";
+      });
+    }
+    wireFileInput("tracker-import-workout", runWorkoutImportFile, "tracker-import-status");
+    wireFileInput("settings-import-workout", runWorkoutImportFile, "settings-import-status");
+    wireFileInput("library-import-exercises", runExerciseImportFile, "library-import-status");
+    wireFileInput("settings-import-exercises", runExerciseImportFile, "settings-import-status");
+
+    var calcOpen = $("#calc-open-btn");
+    if (calcOpen) calcOpen.addEventListener("click", function () { openCalculatorModal(); });
+    var calcProgress = $("#calc-open-progress");
+    if (calcProgress) calcProgress.addEventListener("click", function () { openCalculatorModal(); });
+    var calcClose = $("#calc-modal-close");
+    if (calcClose) calcClose.addEventListener("click", function () { $("#calc-modal").classList.add("hidden"); });
+    var calcDone = $("#calc-close");
+    if (calcDone) calcDone.addEventListener("click", function () { $("#calc-modal").classList.add("hidden"); });
+    var calcPick = $("#calc-pick");
+    if (calcPick) calcPick.addEventListener("change", function () { CALC_CURRENT = calcPick.value; renderCalcFields(); });
+    var calcRun = $("#calc-run");
+    if (calcRun) calcRun.addEventListener("click", function () { renderCalcResult(); });
+
+    var installBtn = $("#install-app-btn");
+    if (installBtn) installBtn.addEventListener("click", promptInstall);
+    var settingsInstall = $("#settings-install-btn");
+    if (settingsInstall) settingsInstall.addEventListener("click", promptInstall);
+    var settingsShare = $("#settings-share-btn");
+    if (settingsShare) settingsShare.addEventListener("click", shareApp);
 
     var cexAdd = $("#cex-add");
     if (cexAdd && CUST) cexAdd.addEventListener("click", function () {
@@ -3382,7 +3993,10 @@
    * plain JSON-shaped JS with no metadata convention to learn. */
   var CATALOGS = [
     ["en", "BR_LOCALE_EN"],
-    ["es", "BR_LOCALE_ES"]
+    ["es", "BR_LOCALE_ES"],
+    ["fr", "BR_LOCALE_FR"],
+    ["de", "BR_LOCALE_DE"],
+    ["pt", "BR_LOCALE_PT"]
   ];
 
   function initI18n() {
@@ -3446,6 +4060,7 @@
     initI18n();
     startCapabilities();
     seedPresets();
+    initInstallPrompt();
     bindEvents();
     nav(initialView());
     if (window.BRCloud) startCloud();

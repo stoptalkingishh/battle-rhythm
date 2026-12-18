@@ -39,6 +39,7 @@
   var CAPABILITIES = [
     { global: "BR_EXERCISES", module: "js/data/exercises.js", required: true },
     { global: "BR_ATP_EXERCISES", module: "js/data/exercises-atp.js", required: true },
+    { global: "BR_EXERCISE_EXTRAS", module: "js/data/exercise-extras.js", required: false },
     { global: "BR_DOCTRINE", module: "js/data/doctrine.js", required: true },
     { global: "BR_MOVEMENT_GUIDES", module: "js/data/movement-guides.js", required: false },
     { global: "BR_MUSCLE_MAPS", module: "js/data/muscle-maps.js", required: false },
@@ -62,9 +63,14 @@
     { global: "BRCloud", module: "js/cloud.js", required: false },
     { global: "BRTimer", module: "js/timer.js", required: false },
     { global: "BR_SET_HISTORY", module: "js/data/set-history.js", required: false },
+    { global: "BR_SET_TYPES", module: "js/data/set-types.js", required: false },
+    { global: "BR_PR_RECORDS", module: "js/data/pr-records.js", required: false },
+    { global: "BR_LOCAL_COACH", module: "js/data/local-coach.js", required: false },
+    { global: "BR_CALCULATORS", module: "js/data/calculators.js", required: false },
     { global: "BR_PROGRESSION", module: "js/data/progression.js", required: false },
     { global: "BR_ONE_RM", module: "js/data/onerm.js", required: false },
     { global: "BR_MUSCLE_GROUPS", module: "js/data/muscle-groups.js", required: false },
+    { global: "BR_BODY_BUILDER", module: "js/data/body-map-builder.js", required: false },
     { global: "BR_HISTORY_ADAPTER", module: "js/data/history-adapter.js", required: false },
     { global: "BR_WAKELOCK", module: "js/data/wakelock.js", required: false },
     { global: "BR_HEATMAP", module: "js/data/heatmap.js", required: false },
@@ -76,7 +82,9 @@
     { global: "BR_REGIMENT_ANALYTICS", module: "js/data/regiment-analytics.js", required: false },
     { global: "BR_FREESTYLE_PREFILL", module: "js/data/freestyle-prefill.js", required: false },
     { global: "BR_CUSTOM", module: "js/data/custom-exercises.js", required: false },
+    { global: "BR_IMPORTERS", module: "js/data/importers.js", required: false },
     { global: "BR_NOTIFICATIONS", module: "js/data/notifications.js", required: false },
+    { global: "BR_TRAINING_CYCLES", module: "js/data/training-cycles.js", required: false },
     { global: "BRChart", module: "js/chart.js", required: false },
     { global: "BR_DOM_ATTRS", module: "js/data/dom-attrs.js", required: false },
     { global: "BR_FILTERS", module: "js/data/filters.js", required: true },
@@ -93,7 +101,10 @@
      * listed so a 404 is visible in the notice. */
     { global: "BR_I18N", module: "js/data/i18n.js", required: false },
     { global: "BR_LOCALE_EN", module: "js/data/locale-en.js", required: false },
-    { global: "BR_LOCALE_ES", module: "js/data/locale-es.js", required: false }
+    { global: "BR_LOCALE_ES", module: "js/data/locale-es.js", required: false },
+    { global: "BR_LOCALE_FR", module: "js/data/locale-fr.js", required: false },
+    { global: "BR_LOCALE_DE", module: "js/data/locale-de.js", required: false },
+    { global: "BR_LOCALE_PT", module: "js/data/locale-pt.js", required: false }
   ];
 
   /* null/undefined only. An empty array or object means the file loaded and

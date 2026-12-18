@@ -6,16 +6,19 @@ Runs entirely client-side on GitHub Pages. No build step, no backend — session
 
 ## Features
 
-- **Exercise Library** — 80 exercises and activities from FM 7-22 / ATP 7-22.02 across all six H2F components, each with a component tag, form cues, programming, safety notes, AFT-event mapping, and doctrine citation. Every exercise has a visual plate: an AI-generated anatomy illustration where approved, otherwise a generated SVG technical card.
+- **Exercise Library** — 243 exercises and activities from FM 7-22 / ATP 7-22.02 across all six H2F components, each with a component tag, form cues, programming, safety notes, AFT-event mapping, and doctrine citation, plus **24 field-library extras** (goblet squat, RDL, carries, accessories) with movement guides. Every doctrine exercise has a visual plate: an AI-generated anatomy illustration where approved, otherwise a generated SVG technical card.
 - **Session Builder** — compose a training session using the doctrinal **preparation → activity → recovery** structure; add exercises and drills, set sets/reps/rest, target RPE and focus component, and pair adjacent exercises into **supersets**. Preview any exercise or drill in a guide modal from the builder before adding it.
 - **Built-in workouts** — 32 complete, locked preset sessions: the original 20 H2F/FT sessions, plus maximal-strength and strength-endurance blocks, progressive ruck marches, selection test rehearsals, and school-preparation sessions for Ranger/RASP, Airborne/Air Assault/Pathfinder, mountain/cold-weather, and jungle/hot-weather courses. Every session has prep, prescribed activity (sets, reps, rest, load, effort, per-side/superset flags), recovery, and goal/scaling/alternate/safety notes grounded in `research/army-school-prep-references.md`. Presets refresh in place when their content version advances without touching custom sessions, duplicates, regiments, or tracker logs.
 - **Training Programs** — 10 goal-driven multi-week plans, including Foundation Strength & Conditioning, AFT / 2-Mile Run Prep, Speed & Anaerobic Development, Reconditioning & Profile-Aware Week, Maximal Strength & Durability, and Army school preparation blocks for selection foundations, Ranger/RASP, Airborne/Air Assault/Pathfinder, mountain/cold-weather, and jungle/hot-weather courses, plus standalone extras. Open a program to review each week, load one week into the Home weekly plan, or add all weeks to Regiments; adding is idempotent and preserves your edits.
 - **Regiments** — group saved sessions across the training week and tag a periodization phase (base / build / peak / recovery).
+- **Rotations & deload planner** — pick saved sessions, set the week count and deload cadence (including optional weekends/taper), and materialize ordinary week regiments. Deload weeks copy the movements at about half the working sets and lower RPE.
+- **Body-map builder** — tap front/back muscle regions to find matching exercises, then build a session draft from the matches.
 - **Tracker** — check off exercises, mark sessions complete, review your training log, and see a **live session summary** (sets / reps / volume) as you log results. Strength results are logged **per set** with an optional **warm-up** mark that keeps them out of volume, 1RM and progression. When you open an empty strength result, it's **pre-filled to your next working weight** from the automatic progression (down to the planned set count).
 - **Focus mode** — run a tracked session one exercise at a time with a progress bar, previous/next controls, last-time numbers, the same result form and inline rest/set timers. The underlying tracker entry is unchanged, so you can switch between focus and the full checklist at any point.
 - **Plate & warm-up math** — a Tracker helper that shows plates per side for lb/kg bars (including the 60 lb MDL hex bar), honours an edited plate inventory, reports the closest loadable weight when the tree has gaps, and builds a 25% / 40% / 50% warm-up ramp.
 - **Printable lane card** — print a session (planned or tracked) as a clean check-off card for the lane, with phases, targets, logged actuals, notes and the safety line; navigation and forms are hidden by print styles.
-- **Offline / installable (PWA)** — `manifest.webmanifest` and a service worker (`sw.js`) precache the app shell and runtime-cache same-origin plates, so the app opens and runs without a network connection. Google Drive calls stay network-only. On loopback the worker is skipped unless the URL carries `?sw=1`.
+- **Offline / installable (PWA)** — `manifest.webmanifest` and a service worker (`sw.js`) precache the app shell and runtime-cache same-origin plates, so the app opens and runs without a network connection. Google Drive calls stay network-only. When the browser offers install, Home and Settings show an **Install app** button. On loopback the worker is skipped unless the URL carries `?sw=1`.
+- **Share** — session actions and Settings use the Web Share API where supported, with a copy-to-clipboard dialog fallback.
 - **Screen stays awake** — starting the stopwatch requests the Screen Wake Lock, so the display doesn't sleep mid-session; it's released when you reset the stopwatch.
 - **Body weight** — log daily weigh-ins on the Home tab with a trend chart, a goal line, and gain/loss colored by whether it moves toward your goal.
 - **Weekly plan & reschedule** — assign a saved session to each weekday on the Home tab and move a session to another day without touching the rest of the week.
@@ -23,7 +26,11 @@ Runs entirely client-side on GitHub Pages. No build step, no backend — session
 - **Copy to Notes** — generate a clean text summary of any exercise, session, or regiment and copy it straight into your notes app (Apple Notes, Google Keep, etc.).
 - **Doctrine tab** — the Army Fitness Test (AFT) five events, session structure, drills, load/HR zones, periodization, weekly splits, sample templates, training strategies, safety & compliance, and all sources.
 - **Personal AFT history** — record dated event results and personal notes in your own Drive-synced data. These records are not official scores or medical readiness determinations.
-- **Progress** — a per-exercise estimated 1RM chart (Epley/Brzycki/Lombardi) built from what you log in the Tracker, plus a rep/set/volume history table, all-time best estimate, a **12-month activity heatmap**, an automatic next-set suggestion, and a **body-readiness panel** showing how fresh each muscle group is from your recent training. Exercise cards also show the muscle groups each lift targets.
+- **Progress** — a per-exercise estimated 1RM chart (Epley/Brzycki/Lombardi) built from what you log in the Tracker, plus a rep/set/volume history table, all-time best estimate, **per-rep-range personal records** (1, 2-3, 4-6, 7-10, 11-15, 16+), a **12-month activity heatmap**, an automatic next-set suggestion, a **body-readiness panel** showing how fresh each muscle group is from your recent training, and a **local coach check-in** with rules-based training tips. Exercise cards also show the muscle groups each lift targets.
+- **Set types & smart volume** — log each set as working, warm-up, drop, AMRAP, failure, or back-off. Warm-up sets count as performed sets but stay out of working volume, 1RM, PRs, and recovery; all other types count as real training work.
+- **Calculators** — twelve offline calculators in the topbar/Progress/Tracker: 1RM estimator, percent of 1RM, plate loader, warm-up ramp, volume/tonnage, RPE/RIR converter, run pace, goal split time, Army body-fat tape estimate, BMI, daily hydration, and unit conversion.
+- **Import history & exercises** — import a workout CSV (Strong, Hevy, FitNotes, or generic Date/Exercise/Weight/Reps) from Settings or the Tracker as completed tracker entries; duplicate workouts are skipped. Import custom exercises from CSV or JSON from Settings or the Library.
+- **Extra languages** — the weekly-plan/language selector includes English, Spanish, French, German, and Portuguese catalogs (with per-key English fallback).
 
 ## Current doctrine
 
@@ -70,6 +77,16 @@ css/styles.css                    All styles (including print lane-card layout)
 js/app.js                         Views, state, localStorage, builder/tracker logic
 js/data/plate-math.js             Pure per-side plate loading + warm-up ramp maths
 js/data/focus-session.js          Pure focus-runner step order/progress
+js/data/set-types.js              Working/warm-up/drop/AMRAP/failure/back-off set policy
+js/data/pr-records.js             Per-rep-range PR aggregation
+js/data/importers.js              CSV/JSON workout-history and custom-exercise import
+js/data/calculators.js            Twelve declarative offline calculators
+js/data/body-map-builder.js       Tap-to-select muscle regions + matching exercises
+js/data/training-cycles.js        Rotation weeks + deload session copies
+js/data/local-coach.js            Deterministic local coaching rules
+js/data/exercise-extras.js        Field-library exercises + movement guides
+js/data/locale-*.js               English/Spanish/French/German/Portuguese catalogs
+docs/parity-and-self-hosting.md   Parity matrix, architecture limits, self-hosting
 js/config.js                      Google client ID + API key (committed empty; written at deploy time)
 js/drive.js                       OAuth Authorization Code + PKCE auth, Drive v3 storage layer (reads/writes expose modifiedTime)
 js/cloud.js                       Hybrid sync: durable outbox, retry/online replay, reconcile-before-overwrite
@@ -136,7 +153,7 @@ Code is MIT licensed (see [`LICENSE`](LICENSE)). The imagery above carries its o
 - **Tests:** pure logic lives in dependency-free modules (no browser globals) and is unit-tested with Node's built-in `node:test` — no installs, no build step. Coverage spans the sync queue/merge/reconcile math in `js/sync-core.js`, 1RM estimation, the activity heatmap, body-weight tracking, supersets, plan sharing, notifications, the screen wake lock, and a DOM-shimmed timer test. `tests/data-integrity.test.js` additionally checks cross-references in the data blobs (unique ids, no collisions between the two exercise libraries, valid components, no dangling plate or figure references):
 
   ```bash
-  npm test          # runs every tests/*.test.js (22 files, 219 tests)
+  npm test          # runs every tests/*.test.js with Node's test runner
   npm run check     # node --check over every file in js/ and tests/
   ```
 - **Exercise data:** edit `js/data/exercises.js`, `js/data/movement-guides.js`, and add a manifest entry to `assets/plates/workout-cards.json`, then regenerate the SVG cards and `js/data/workout-cards.js`:
@@ -147,12 +164,18 @@ Code is MIT licensed (see [`LICENSE`](LICENSE)). The imagery above carries its o
 
 - **AI plates:** generate images from `assets/plates/REMAINING-PROMPTS.md`, save as `<id>.webp` under `assets/plates/ai/`, and run `node scripts/import-ai-plates.mjs` (see `AI-ASSET-INTAKE.md`).
 
-## Run locally
+## Run locally / self-host
 
 ```bash
 python3 -m http.server 8123
 # open http://localhost:8123
 ```
+
+Battle Rhythm is a static site with no build step: clone the repo and serve the
+root from GitHub Pages or any static host. See
+[`docs/parity-and-self-hosting.md`](docs/parity-and-self-hosting.md) for the
+parity matrix, architecture-limited features, and deployment/cache-version
+steps.
 
 ## Disclaimer
 

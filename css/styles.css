@@ -2054,6 +2054,15 @@ textarea {
   display: none;
 }
 
+/* Body-map builder hotspots: keyboard and pointer feedback on the figure. */
+.body-map-region:hover,
+.body-map-region:focus-visible {
+  background: rgba(212, 166, 68, 0.25) !important;
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+  z-index: 2;
+}
+
 @media print {
   body {
     background: #fff !important;

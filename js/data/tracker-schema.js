@@ -92,6 +92,8 @@
     else it.superset = typeof it.superset === "string" ? it.superset : "";
     if (!("effort" in it)) it.effort = "";
     else it.effort = typeof it.effort === "string" ? it.effort : "";
+    if (!("setType" in it)) it.setType = "normal";
+    else it.setType = typeof it.setType === "string" && it.setType ? it.setType : "normal";
     return it;
   }
 
@@ -157,6 +159,7 @@
     (Array.isArray(a.sets) ? a.sets : []).forEach(function (set) {
       if (!isObj(set)) return;
       var p = [];
+      if (set.type && set.type !== "normal" && set.type !== "warmup") p.push(String(set.type).toUpperCase());
       if (String(set.reps || "").trim()) p.push(String(set.reps).trim() + " reps");
       if (String(set.weight || "").trim()) p.push(String(set.weight).trim());
       if (String(set.rest || "").trim()) p.push("rest " + String(set.rest).trim());

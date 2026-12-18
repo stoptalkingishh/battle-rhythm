@@ -35,7 +35,9 @@
   }
   function isTimed(cfg) { return modeOf(cfg) === "time"; }
 
-  function isWarmupRow(s) { return !!(s && (s.warmup || s.phase === "warmup")); }
+  function isWarmupRow(s) {
+    return !!(s && (s.warmup || s.type === "warmup" || s.phase === "warmup"));
+  }
 
   /* Bodyweight exercises carry no load of their own, so `w` means ADDED weight.
    * A per-side exercise logs the total; the split is derived for display only. */
@@ -181,9 +183,14 @@
       var w = Number(set && set.weight) || 0;
       var r = Number(set && set.reps) || 0;
       var warm = !!(set && set.warmup);
-      if (set && set.duration) sets.push({ sec: Number(set.duration) || 0, done: true, warmup: warm });
-      else if (set && set.distance) sets.push({ min: Number(set.distance) || 0, speed: 0, done: true, warmup: warm });
-      else sets.push({ w: w, r: r, done: true, warmup: warm });
+      var explicitType = !!(set && typeof set.type === "string" && set.type);
+      if (explicitType && set.type === "warmup") warm = true;
+      var row;
+      if (set && set.duration) row = { sec: Number(set.duration) || 0, done: true, warmup: warm };
+      else if (set && set.distance) row = { min: Number(set.distance) || 0, speed: 0, done: true, warmup: warm };
+      else row = { w: w, r: r, done: true, warmup: warm };
+      if (explicitType && (set.type !== "normal" || warm)) row.type = set.type;
+      sets.push(row);
     });
     var scalarW = Number(actual.weight) || 0;
     var scalarR = Number(actual.reps) || 0;

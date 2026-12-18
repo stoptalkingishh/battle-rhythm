@@ -117,7 +117,8 @@
       perside: !!it.perside,
       bodyweight: !!it.bodyweight,
       superset: str(it.superset, MAX_REF),
-      effort: str(it.effort, MAX_TEXT)
+      effort: str(it.effort, MAX_TEXT),
+      setType: str(it.setType, 20) || "normal"
     };
   }
 
