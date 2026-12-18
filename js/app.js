@@ -23,6 +23,7 @@
   var WLOCK = window.BR_WAKELOCK || null;
   var HEAT = window.BR_HEATMAP || null;
   var PLAN = window.BR_PLAN_SHARE || null;
+  var PROGRAMS = window.BR_PRESET_PROGRAMS || null;
   var REC = window.BR_RECOVERY || null;
   var BW = window.BR_BODYWEIGHT || null;
   var SS = window.BR_SUPERSETS || null;
@@ -802,18 +803,29 @@
   function seedPresets() {
     var presets = window.BR_PRESET_WORKOUTS || [];
     if (!presets.length) return;
+    var version = window.BR_PRESET_WORKOUTS_VERSION || 1;
+    var stored = Number(load("br_presets_version", 0)) || 0;
     var hidden = load("br_presets_hidden", []);
     var existing = getSessions();
-    var ids = {};
-    existing.forEach(function (s) { ids[s.id] = true; });
-    var added = false;
-    presets.forEach(function (p) {
-      if (ids[p.id] || hidden.indexOf(p.id) !== -1) return;
-      existing.push(JSON.parse(JSON.stringify(p)));
-      ids[p.id] = true;
-      added = true;
-    });
-    if (added) saveSessions(existing);
+    /* Presets are locked in the Builder, so refreshing a seeded copy in place
+     * is safe: custom sessions, duplicates, regiments, and tracker logs (which
+     * keep their own snapshot) are not in this merge and stay untouched. */
+    var res = PLAN && PLAN.mergePresetSessions
+      ? PLAN.mergePresetSessions(existing, presets, { hidden: hidden, refresh: stored < version })
+      : null;
+    if (!res) {
+      var ids = {};
+      existing.forEach(function (s) { ids[s.id] = true; });
+      res = { sessions: existing.slice(), added: 0, refreshed: 0 };
+      presets.forEach(function (p) {
+        if (ids[p.id] || hidden.indexOf(p.id) !== -1) return;
+        res.sessions.push(JSON.parse(JSON.stringify(p)));
+        ids[p.id] = true;
+        res.added++;
+      });
+    }
+    if (res.added || res.refreshed) saveSessions(res.sessions);
+    if (stored !== version) store("br_presets_version", version);
   }
   function getRegiments() {
     var list = load(KEYS.regiments, []);
@@ -1186,12 +1198,21 @@
           renderSessionEditor();
         } }));
       }
+      var metaBits = [];
+      if (item.perside) metaBits.push("Per side");
+      if (item.superset) metaBits.push("Superset " + item.superset);
+      if (item.effort) metaBits.push(item.effort);
+      if (item.bodyweight) metaBits.push("Bodyweight");
+      var meta = metaBits.length
+        ? el("div", { class: "tag-row", style: "margin-top:8px;" }, metaBits.map(function (m) { return tag(m); }))
+        : null;
       var block = el("div", { class: "phase-item" }, [
         el("div", { class: "phase-item-row" }, [
           el("p", { class: "phase-item-name", text: item.label }),
           actions
         ]),
-        el("div", { class: "phase-item-grid" }, gridFields)
+        el("div", { class: "phase-item-grid" }, gridFields),
+        meta
       ]);
       wrap.appendChild(block);
     });
@@ -1344,10 +1365,167 @@
     fillFocusSelect();
     fillRpeSelect();
     fillPeriodSelect();
+    renderPrograms();
     renderSessionEditor();
     renderSessionsList();
     renderRegimentEditor();
     renderRegimentsList();
+  }
+
+  /* ==================== TRAINING PROGRAMS ==================== */
+
+  /* Curated multi-week programs (preset-programs.js) are descriptive; adding
+   * one materializes ordinary saved regiments, one per week, with deterministic
+   * ids. That reuses the existing Regiments UI, weekly plan, analytics and
+   * Drive sync without a new persisted entity or storage key. */
+  function renderPrograms() {
+    var host = $("#programs-list");
+    if (!host) return;
+    host.innerHTML = "";
+    var standaloneHost = $("#standalone-list");
+    if (standaloneHost) standaloneHost.innerHTML = "";
+    if (!PROGRAMS || !PROGRAMS.PROGRAMS || !PROGRAMS.PROGRAMS.length) {
+      host.appendChild(el("p", { class: "card-muted", text: "Programs module not loaded." }));
+      return;
+    }
+    var regs = getRegiments();
+    var regIds = {};
+    regs.forEach(function (r) { regIds[r.id] = true; });
+    PROGRAMS.PROGRAMS.forEach(function (p) {
+      var weeks = PROGRAMS.regimentsFor ? PROGRAMS.regimentsFor(p) : [];
+      var inRegs = weeks.length > 0 && weeks.every(function (r) { return regIds[r.id]; });
+      var tagRow = el("div", { class: "tag-row", style: "margin-bottom:8px;" }, [
+        tag(p.weekCount + " weeks"),
+        tag(p.daysPerWeek + " days/week")
+      ]);
+      if (inRegs) tagRow.appendChild(el("span", { class: "tags tag-preset", text: "In Regiments" }));
+      host.appendChild(el("div", { class: "card card-accent" }, [
+        tagRow,
+        el("h3", { class: "card-title", text: p.name }),
+        el("p", { class: "card-muted", style: "margin-bottom:8px;", text: p.goal }),
+        el("p", { class: "card-muted", style: "font-size:.78rem;margin-bottom:8px;", text: "For: " + p.who }),
+        el("div", { class: "tag-row" }, (p.tags || []).slice(0, 4).map(function (t) { return tag(t); })),
+        el("div", { class: "exercise-card-actions" }, [
+          el("button", { class: "btn btn-gold btn-sm", text: "Open program", onclick: function () { openProgramModal(p.id); } }),
+          el("button", { class: "btn btn-ghost btn-sm", text: "Copy", onclick: function () { openCopyModal(PROGRAMS.text(p, sessionName)); } })
+        ])
+      ]));
+    });
+
+    if (!standaloneHost) return;
+    var sessions = getSessions();
+    (PROGRAMS.STANDALONE || []).forEach(function (entry) {
+      var s = sessions.filter(function (x) { return x.id === entry.sessionRef; })[0];
+      if (!s) return;
+      standaloneHost.appendChild(el("div", { class: "card" }, [
+        el("div", { class: "tag-row", style: "margin-bottom:8px;" }, [
+          el("span", { class: "tags tag-preset", text: "Standalone" }),
+          tag(s.duration + " min")
+        ]),
+        el("h3", { class: "card-title", style: "font-size:1.05rem;", text: s.name }),
+        el("p", { class: "card-muted", style: "margin-bottom:8px;", text: entry.why }),
+        el("div", { class: "exercise-card-actions" }, [
+          el("button", { class: "btn btn-ghost btn-sm", text: "View session", onclick: function () {
+            STATE.session = s; STATE.sessionReadOnly = true; renderBuilder();
+            var editor = $("#session-editor");
+            if (editor && editor.scrollIntoView) editor.scrollIntoView({ behavior: "smooth", block: "start" });
+          } }),
+          el("button", { class: "btn btn-ghost btn-sm", text: "Copy", onclick: function () { openCopyModal(sessionPlainText(s)); } })
+        ])
+      ]));
+    });
+  }
+
+  function programDetailLine(label, value) {
+    if (!value) return null;
+    return el("p", { class: "card-muted", style: "margin:0 0 10px;" }, [
+      el("strong", { style: "color:var(--text);", text: label + ": " }),
+      document.createTextNode(value)
+    ]);
+  }
+
+  function openProgramModal(id) {
+    if (!PROGRAMS) return;
+    var p = PROGRAMS.programById(id);
+    if (!p) return;
+    rememberModalFocus();
+    $("#program-modal-title").textContent = p.name;
+    var tags = $("#program-modal-tags");
+    tags.innerHTML = "";
+    [p.weekCount + " weeks", p.daysPerWeek + " days/week"].forEach(function (t) { tags.appendChild(tag(t)); });
+    (p.components || []).forEach(function (c) { tags.appendChild(tag(componentLabel(c))); });
+
+    var body = $("#program-modal-body");
+    body.innerHTML = "";
+    [programDetailLine("Goal", p.goal), programDetailLine("For", p.who),
+      programDetailLine("Equipment", p.equipment), programDetailLine("Progression", p.progression),
+      programDetailLine("Scaling", p.scaling), programDetailLine("Safety", p.safety)]
+      .forEach(function (node) { if (node) body.appendChild(node); });
+
+    body.appendChild(el("div", { class: "divider", style: "margin:14px 0;" }));
+    body.appendChild(el("h4", { style: "font-family:var(--font-display);text-transform:uppercase;letter-spacing:.06em;font-size:.85rem;color:var(--gold);margin:0 0 10px;", text: "Weekly schedule" }));
+
+    (p.schedule || []).forEach(function (week) {
+      var kids = [
+        el("div", { class: "regiment-day-head" }, [
+          el("h4", { class: "phase-item-name", style: "margin:0;font-size:.88rem;", text: "Week " + week.week + " \u00b7 " + week.period + (week.focus ? " \u2014 " + week.focus : "") }),
+          el("button", { class: "btn btn-ghost btn-sm", text: "Plan week", title: "Load Week " + week.week + " into the Home weekly plan", onclick: function () { planProgramWeek(p, week.week); } })
+        ])
+      ];
+      if (week.notes) kids.push(el("p", { class: "card-muted", style: "margin:0 0 8px;font-size:.8rem;", text: week.notes }));
+      (week.days || []).forEach(function (d) {
+        kids.push(el("div", { style: "display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--border);" }, [
+          el("strong", { style: "font-size:.78rem;min-width:40px;", text: d.day }),
+          el("span", { style: "flex:1;text-align:right;font-size:.86rem;", text: sessionName(d.sessionRef) }),
+          d.cue ? el("span", { class: "card-muted", style: "font-size:.74rem;flex-basis:100%;text-align:right;", text: d.cue }) : null
+        ]));
+      });
+      body.appendChild(el("div", { class: "regiment-day" }, kids));
+    });
+
+    var addBtn = $("#program-modal-add");
+    var regIds = {};
+    getRegiments().forEach(function (r) { regIds[r.id] = true; });
+    var allThere = (PROGRAMS.regimentsFor(p) || []).length > 0 && PROGRAMS.regimentsFor(p).every(function (r) { return regIds[r.id]; });
+    addBtn.textContent = allThere ? "Weeks already in Regiments" : "Add all weeks to Regiments";
+    addBtn.onclick = function () { addProgramToRegiments(p); };
+    $("#program-modal-copy").onclick = function () { openCopyModal(PROGRAMS.text(p, sessionName)); };
+    $("#program-modal").classList.remove("hidden");
+    $("#program-modal-close").focus();
+  }
+
+  function addProgramToRegiments(program) {
+    if (!PROGRAMS || !PROGRAMS.mergeRegiments) return;
+    var res = PROGRAMS.mergeRegiments(getRegiments(), program);
+    if (!res.added) {
+      toast("All " + res.skipped + " week regiment(s) are already in Regiments");
+      return;
+    }
+    saveRegiments(res.regiments);
+    toast(res.skipped
+      ? "Added " + res.added + " week regiment(s); " + res.skipped + " existing left unchanged"
+      : "Added " + res.added + " week regiment(s) to Regiments");
+    renderBuilder();
+    var p = PROGRAMS.programById(program.id);
+    if (p) {
+      var addBtn = $("#program-modal-add");
+      if (addBtn) addBtn.textContent = "Weeks already in Regiments";
+    }
+  }
+
+  function planProgramWeek(program, weekNumber) {
+    if (!PROGRAMS || !PROGRAMS.weekRegiment) return;
+    var reg = PROGRAMS.weekRegiment(program, weekNumber);
+    if (!reg) { toast("Could not build that week."); return; }
+    var all = getRegiments();
+    var existing = all.filter(function (r) { return r.id === reg.id; })[0];
+    if (!existing) {
+      all.push(reg);
+      saveRegiments(all);
+      existing = reg;
+    }
+    generateWeekFromRegiment(existing);
+    renderBuilder();
   }
 
   /* ==================== REGIMENTS ==================== */
@@ -1654,7 +1832,7 @@
         totals.volume ? el("span", { text: "volume " + totals.volume }) : null
       ]));
     }
-    if (s.notes) host.appendChild(el("p", { class: "card-muted", style: "font-size:.82rem;margin:0 0 12px;", text: s.notes }));
+    if (s.notes) host.appendChild(el("p", { class: "card-muted", style: "font-size:.82rem;margin:0 0 12px;white-space:pre-line;", text: s.notes }));
 
     /* ---- session-level result logging (actual RPE, elapsed time, notes) ---- */
     host.appendChild(buildSessionResultForm(entry, date, s));
@@ -2779,6 +2957,11 @@
     });
     $("#copy-modal-close").addEventListener("click", closeCopyModal);
     $("#copy-btn").addEventListener("click", function () { doCopy(copyModalText); });
+    var programClose = $("#program-modal-close");
+    if (programClose) programClose.addEventListener("click", function () {
+      $("#program-modal").classList.add("hidden");
+      if (lastModalFocus && lastModalFocus.focus) lastModalFocus.focus();
+    });
 
     /* settings + groups bindings */
     $("#settings-btn").addEventListener("click", function () { openSettings(); });

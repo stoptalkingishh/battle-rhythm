@@ -50,6 +50,8 @@
     { global: "BR_ATPF", module: "js/data/atp-figures.js", required: false },
     { global: "BRExerciseCoach", module: "js/exercise-coach.js", required: false },
     { global: "BR_PRESET_WORKOUTS", module: "js/data/preset-workouts.js", required: false },
+    { global: "BR_PRESET_WORKOUTS_VERSION", module: "js/data/preset-workouts.js", required: false },
+    { global: "BR_PRESET_PROGRAMS", module: "js/data/preset-programs.js", required: false },
     { global: "BRAFTResults", module: "js/data/aft-results.js", required: true },
     { global: "BRTrackerSchema", module: "js/data/tracker-schema.js", required: false },
     { global: "BRTimerCore", module: "js/data/timer-core.js", required: false },
