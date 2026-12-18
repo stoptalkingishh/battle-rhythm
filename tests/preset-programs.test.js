@@ -31,7 +31,11 @@ const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 test("program catalog has unique ids, valid metadata, and doctrine periods", () => {
   assert.ok(PROG.PROGRAMS.length >= 3, "expected the core program catalog");
-  assert.equal(PROG.PROGRAMS.length, 4);
+  assert.equal(PROG.PROGRAMS.length, 10);
+  const names = PROG.PROGRAMS.map((p) => p.name);
+  ["Maximal Strength & Durability", "Army School Prep: Selection Foundation", "Ranger & RASP Prep",
+    "Airborne, Air Assault & Pathfinder Prep", "Mountain & Cold-Weather Course Prep",
+    "Jungle & Hot-Weather Course Prep"].forEach((name) => assert.ok(names.includes(name), `missing program ${name}`));
   const ids = PROG.PROGRAMS.map((p) => p.id);
   assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [], "duplicate program ids");
   assert.deepEqual(PROG.WEEKDAY_ORDER, WEEKDAYS);
@@ -137,7 +141,7 @@ test("mergeRegiments is additive, idempotent, and never overwrites existing regi
     const all = PROG.mergeRegiments([], p).regiments;
     const doc = PLAN.exportPlan(presets, all);
     assert.equal(doc.regiments.length, p.weekCount);
-    assert.equal(doc.sessions.length, 20);
+    assert.equal(doc.sessions.length, presets.length);
   });
 });
 

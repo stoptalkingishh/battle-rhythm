@@ -45,10 +45,10 @@ function eachItem(fn) {
   });
 }
 
-test("all 20 presets are present with stable ids, version, and valid session metadata", () => {
-  assert.equal(presets.length, 20);
+test("all 32 presets are present with stable ids, version, and valid session metadata", () => {
+  assert.equal(presets.length, 32);
   assert.equal(typeof presetsVersion, "number");
-  assert.ok(presetsVersion >= 2, "content version is bumped for in-place preset refresh");
+  assert.ok(presetsVersion >= 3, "content version is bumped for in-place preset refresh");
   const ids = presets.map((p) => p.id);
   assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [], "duplicate preset ids");
   const problems = [];
@@ -193,9 +193,9 @@ test("mergePresetSessions seeds new presets, refreshes built-ins on version bump
   // First seed of this build: missing presets are added, old seeded copy is not
   // refreshed until the version bump signal is given, hidden preset is skipped.
   const first = PLAN.mergePresetSessions(existing, presets, { hidden, refresh: false });
-  assert.equal(first.added, 18);
+  assert.equal(first.added, 30);
   assert.equal(first.refreshed, 0);
-  assert.equal(first.sessions.length, 20);
+  assert.equal(first.sessions.length, 32);
   assert.deepEqual(first.sessions[0], custom, "custom session untouched");
   assert.equal(first.sessions[1].notes, "old flat version", "existing preset unchanged without refresh");
   assert.equal(first.sessions.some((s) => s.id === "pw-19-combatives"), false, "hidden preset not seeded");
@@ -205,7 +205,7 @@ test("mergePresetSessions seeds new presets, refreshes built-ins on version bump
   // all other additions are unaffected.
   const second = PLAN.mergePresetSessions(existing, presets, { hidden, refresh: true });
   assert.equal(second.refreshed, 1);
-  assert.equal(second.added, 18);
+  assert.equal(second.added, 30);
   assert.equal(second.sessions[0].id, "custom-session");
   assert.deepEqual(second.sessions[0], custom, "custom session untouched on refresh");
   assert.match(second.sessions[1].notes, /Goal:/, "seeded preset refreshed from new content");

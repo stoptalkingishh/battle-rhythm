@@ -263,6 +263,390 @@
           ]
         }
       ]
+    },
+    {
+      id: "prog-max-strength",
+      name: "Maximal Strength & Durability",
+      goal: "Build maximal squat, hinge, press, and pull strength with joint-friendly volume and enough aerobic work to stay ready for AFT events.",
+      who: "Soldiers with 2-3 months of consistent lifting who want a focused strength block; not for first-time lifters.",
+      weekCount: 4,
+      daysPerWeek: 4,
+      components: ["muscular-strength", "muscular-endurance", "mobility-stability"],
+      equipment: "Barbell and rack, bench, pull-up bar, dumbbells, open road or bike",
+      tags: ["Strength", "Maximal Strength", "Barbell", "4 Weeks"],
+      progression: "Weeks 1-2 build technique at RPE 7-8 with 2-3 reps in reserve; Weeks 3-4 keep volume moderate, add load only when bar speed stays crisp, and finish with a strength-endurance circuit instead of a 1RM test.",
+      scaling: "Cut main lifts to 3 sets or 3x3 at the same effort; substitute goblet squat, dumbbell bench, and band or assisted pull-ups. Keep a recovery day between heavy lower-body days and long rucks or distance runs.",
+      safety: "Use a spotter and collars for bench, brace on every deadlift, and stop for sharp joint pain or form breakdown. Do not stack heavy lower-body days with distance runs or long rucks. Follow profile guidance and confirm school gates with the school/ATRRS.",
+      schedule: [
+        {
+          week: 1,
+          period: "Base",
+          focus: "Technique and baseline loads",
+          notes: "Record working loads; every rep should look the same. Add load only if all sets were clean.",
+          days: [
+            { day: "Mon", sessionRef: "pw-21-max-strength-a", cue: "Squat and bench at RPE 7-8; leave 2-3 reps in reserve." },
+            { day: "Wed", sessionRef: "pw-17-gym-strength", cue: "Accessory and machine strength day; keep effort steady." },
+            { day: "Fri", sessionRef: "pw-22-max-strength-b", cue: "Deadlift and press heavy but crisp; reset each deadlift rep." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Walk, mobility, and easy breathing." }
+          ]
+        },
+        {
+          week: 2,
+          period: "Base",
+          focus: "Repeat and add a small load",
+          notes: "Add 5 lb to squat, bench, or deadlift only if bar speed stayed consistent in Week 1.",
+          days: [
+            { day: "Mon", sessionRef: "pw-21-max-strength-a", cue: "Same working sets; small load increase only if earned." },
+            { day: "Wed", sessionRef: "pw-2-zone2-cardio", cue: "Easy aerobic maintenance, conversational pace." },
+            { day: "Fri", sessionRef: "pw-22-max-strength-b", cue: "Keep 2-3 reps in reserve on deadlift and press." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Recovery day before the build weeks." }
+          ]
+        },
+        {
+          week: 3,
+          period: "Build",
+          focus: "Heavier low-rep quality",
+          notes: "Keep volume moderate and prioritize bar speed; stop the set if form changes.",
+          days: [
+            { day: "Mon", sessionRef: "pw-21-max-strength-a", cue: "Squat and bench at RPE 8 max; no grinding reps." },
+            { day: "Wed", sessionRef: "pw-3-lower-strength", cue: "Sustainable lower-body work; avoid max attempts." },
+            { day: "Fri", sessionRef: "pw-22-max-strength-b", cue: "Deadlift at RPE 8 max; crisp setup every rep." },
+            { day: "Sat", sessionRef: "pw-2-zone2-cardio", cue: "Easy aerobic flush, no intervals." }
+          ]
+        },
+        {
+          week: 4,
+          period: "Build",
+          focus: "Consolidate with a strength-endurance check",
+          notes: "Keep lifts at RPE 7-8 and record any clean load PRs. The circuit checks work capacity without testing a 1RM.",
+          days: [
+            { day: "Mon", sessionRef: "pw-21-max-strength-a", cue: "Quality sets; record your best clean load." },
+            { day: "Wed", sessionRef: "pw-23-strength-endurance", cue: "Steady circuit effort; stop 1-2 reps before form breaks." },
+            { day: "Fri", sessionRef: "pw-22-max-strength-b", cue: "Deadlift and press at RPE 7-8; finish with carries." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Close the block with easy movement." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "prog-school-selection",
+      name: "Army School Prep: Selection Foundation",
+      goal: "Build the strength-endurance, running, ruck, and water-comfort base needed to start Ranger, SFAS, Sapper, or RASP preparation without breaking down.",
+      who: "Candidates with at least 8-12 weeks before reporting who can already run 2 miles and do basic push-ups and pull-ups.",
+      weekCount: 4,
+      daysPerWeek: 4,
+      components: ["muscular-endurance", "aerobic-endurance", "anaerobic-endurance", "mobility-stability"],
+      equipment: "Track or measured route, pull-up bar, ruck, open gym/field, pool with qualified supervision",
+      tags: ["School Prep", "SFAS", "Sapper", "RASP", "Ranger", "4 Weeks"],
+      progression: "Week 1 records a baseline selection rehearsal and light ruck; Weeks 2-3 add strength-endurance circuits, a five-mile run, and a longer progressive ruck; Week 4 retests without maxing every event.",
+      scaling: "Cut intervals or ruck distance by a third, use band-assisted pull-ups, and run/walk the distance. Do not start at school test loads (35-45 lb dry); build load and distance one variable at a time.",
+      safety: "Never self-test water, rope, or obstacle events; use qualified supervision and safety gear. No ruck running; keep training march pace at 3-4 mph or less. Avoid back-to-back long rucks, distance runs, or heavy leg sessions, and follow profile guidance. Confirm current gates with the school and ATRRS; administrative gates such as the AFT card, PHA, GT, and retainability are separate.",
+      schedule: [
+        {
+          week: 1,
+          period: "Base",
+          focus: "Baseline assessment and light ruck",
+          notes: "Record every baseline result; the goal is calibration, not a max-out.",
+          days: [
+            { day: "Mon", sessionRef: "pw-23-strength-endurance", cue: "Learn the hand-release push-up and pull-up standards; stop 1-2 reps before form breaks." },
+            { day: "Tue", sessionRef: "pw-24-ruck-base", cue: "4 miles light (15-25 lb), conversational pace, no ruck running." },
+            { day: "Thu", sessionRef: "pw-26-selection-test", cue: "Baseline hand-release push-ups, pull-ups, and 2-mile run; record results." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Easy walk, mobility, and foot check." }
+          ]
+        },
+        {
+          week: 2,
+          period: "Base",
+          focus: "Strength-endurance and five-mile endurance",
+          notes: "Keep the long run conversational and even; do not race it.",
+          days: [
+            { day: "Mon", sessionRef: "pw-21-max-strength-a", cue: "Squat, bench, and row at RPE 7-8; leave reps in reserve." },
+            { day: "Wed", sessionRef: "pw-23-strength-endurance", cue: "Add one round only if Week 1 felt controlled." },
+            { day: "Fri", sessionRef: "pw-27-five-mile-run", cue: "RPE 7 with even splits; start slower than goal pace." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Recovery walk and stretch." }
+          ]
+        },
+        {
+          week: 3,
+          period: "Build",
+          focus: "Peak ruck and supervised water confidence",
+          notes: "Change only one variable on the long ruck; the water session is instructor-led.",
+          days: [
+            { day: "Mon", sessionRef: "pw-22-max-strength-b", cue: "Deadlift and press at RPE 7-8; carries controlled." },
+            { day: "Wed", sessionRef: "pw-25-ruck-long", cue: "8 miles at 3-3.5 mph max with the load you carried cleanly." },
+            { day: "Fri", sessionRef: "pw-23-strength-endurance", cue: "Keep reps crisp; avoid grinding." },
+            { day: "Sat", sessionRef: "pw-32-water-confidence", cue: "Instructor/lifeguard supervised only; calm breathing and technique." }
+          ]
+        },
+        {
+          week: 4,
+          period: "Build",
+          focus: "Retest and consolidate",
+          notes: "Compare retest results with Week 1 and plan the next block; no maximal ruck or circuit test this week.",
+          days: [
+            { day: "Mon", sessionRef: "pw-26-selection-test", cue: "Retest hand-release push-ups, pull-ups, and 2-mile run; compare with Week 1." },
+            { day: "Wed", sessionRef: "pw-24-ruck-base", cue: "Repeat the light base ruck or cut to 3 miles if fatigued." },
+            { day: "Fri", sessionRef: "pw-23-strength-endurance", cue: "Controlled circuit; stop before form breaks." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Close the block with easy movement." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "prog-ranger-rasp",
+      name: "Ranger & RASP Prep",
+      goal: "Train the circuit capacity, 4-5 mile running under fatigue, chin-up strength, and progressive ruck tolerance tested at Ranger School and RASP.",
+      who: "Candidates with a solid base who are 8-12 weeks from Ranger School, Pre-Ranger, RASP, or a unit selection.",
+      weekCount: 4,
+      daysPerWeek: 4,
+      components: ["muscular-endurance", "aerobic-endurance", "anaerobic-endurance", "power"],
+      equipment: "Track or measured route, pull-up bar, ruck, sled/carry loads or gym substitutes, open gym/field",
+      tags: ["School Prep", "Ranger", "RASP", "RCFA", "5-Mile", "4 Weeks"],
+      progression: "Week 1 learns the RCFA components with scaled loads and a base ruck; Weeks 2-3 build five-mile running volume and a long ruck; Week 4 rehearses the circuit under controlled fatigue and tapers.",
+      scaling: "Use 400m runs, lighter carries/lifts, and a 2-mile run instead of the 4-mile; substitute a gym circuit when sled or wall equipment is unavailable. Do not start at course loads or max-effort circuits.",
+      safety: "Obstacle, wall, rope, and water-survival events require qualified supervision, mats, and proper gear; never self-test CWSA or obstacles. No ruck running; keep training pace at 3-4 mph or less. Avoid back-to-back long rucks, distance runs, or heavy leg sessions. Current RCFA and RFT gates can change; confirm with the school and ATRRS.",
+      schedule: [
+        {
+          week: 1,
+          period: "Base",
+          focus: "Learn circuit movements and base ruck",
+          notes: "Scale every RCFA component; technique and pacing matter more than the clock.",
+          days: [
+            { day: "Mon", sessionRef: "pw-23-strength-endurance", cue: "Hand-release push-ups, pull-ups, step-ups, leg tucks; stop shy of failure." },
+            { day: "Tue", sessionRef: "pw-24-ruck-base", cue: "Light load, 4 miles, 3.5 mph max, no ruck running." },
+            { day: "Thu", sessionRef: "pw-28-ranger-rcfa", cue: "Scaled rehearsal: 400-800m efforts, lighter carries, 2-mile run instead of 4." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Easy walk, mobility, and foot check." }
+          ]
+        },
+        {
+          week: 2,
+          period: "Build",
+          focus: "Add five-mile endurance and circuit volume",
+          notes: "Keep the five-mile run at RPE 7; the goal is finishing strong with even splits.",
+          days: [
+            { day: "Mon", sessionRef: "pw-21-max-strength-a", cue: "Squat, bench, and row at RPE 7-8." },
+            { day: "Wed", sessionRef: "pw-27-five-mile-run", cue: "RPE 7 with even splits; hold 40:00 as a goal, not a race." },
+            { day: "Fri", sessionRef: "pw-23-strength-endurance", cue: "Add one round only if Week 1 was controlled." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Recovery walk and stretch." }
+          ]
+        },
+        {
+          week: 3,
+          period: "Build",
+          focus: "Peak ruck and circuit volume",
+          notes: "Long ruck early in the week; the remaining days are controlled strength and circuit work.",
+          days: [
+            { day: "Mon", sessionRef: "pw-25-ruck-long", cue: "8 miles at 3-3.5 mph max with the load you carried cleanly." },
+            { day: "Wed", sessionRef: "pw-22-max-strength-b", cue: "Deadlift and press at RPE 7-8; no grinding reps." },
+            { day: "Fri", sessionRef: "pw-23-strength-endurance", cue: "Circuit quality; stop 1-2 reps before failure." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Recovery walk and foot check." }
+          ]
+        },
+        {
+          week: 4,
+          period: "Peak 1 (Taper)",
+          focus: "RCFA rehearsal and taper",
+          notes: "Practice the full sequence once at controlled effort, then recover; confirm RCFA/RFT gates with the school.",
+          days: [
+            { day: "Mon", sessionRef: "pw-28-ranger-rcfa", cue: "Controlled full rehearsal: circuit sequence, then 4-mile run toward 32:00; scale if needed." },
+            { day: "Wed", sessionRef: "pw-26-selection-test", cue: "Optional check: hand-release push-ups, pull-ups, and 2-mile; skip maxing if fatigued." },
+            { day: "Fri", sessionRef: "pw-2-zone2-cardio", cue: "Easy conversational run or bike." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Easy mobility before testing." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "prog-airborne-air-assault",
+      name: "Airborne, Air Assault & Pathfinder Prep",
+      goal: "Build the hang and pull-up endurance, 3-mile running pace, landing durability, and progressive foot-march capacity demanded by Airborne, Air Assault, and Pathfinder courses.",
+      who: "Candidates preparing for Airborne, Air Assault, Pathfinder, or Pre-Ranger who have a base of running and rucking.",
+      weekCount: 4,
+      daysPerWeek: 4,
+      components: ["aerobic-endurance", "muscular-endurance", "power", "mobility-stability"],
+      equipment: "Pull-up bar, track or measured route, ruck, pool with qualified supervision, open gym/field",
+      tags: ["School Prep", "Airborne", "Air Assault", "Pathfinder", "Ruck", "4 Weeks"],
+      progression: "Weeks 1-2 build hang endurance, 3-mile pace, and base ruck volume; Week 3 adds a longer foot march; Week 4 sharpens with a taper and a supervised water confidence session.",
+      scaling: "Use band-assisted hangs and pull-ups, run 1-2 miles, and start rucks at 15-25 lb; replace jumps with step-ups. Build ruck distance and load separately and allow 2-6 months to reach course loads.",
+      safety: "Do not add load to jumps; land soft with knees over toes. Obstacle, rope, rappel, and water-survival training require qualified supervision and gear; never self-test CWSA. No ruck running; keep training pace at 3-4 mph or less. Prioritize foot care and pack fit, and confirm current school gates with the school and ATRRS.",
+      schedule: [
+        {
+          week: 1,
+          period: "Base",
+          focus: "Hang endurance, 3-mile pace, and base ruck",
+          notes: "Record hang and 3-mile results; keep every load light enough to finish with clean form.",
+          days: [
+            { day: "Mon", sessionRef: "pw-29-airborne-hang-run", cue: "Flexed-arm hangs and pull-ups first; 3-mile run at RPE 6-7." },
+            { day: "Tue", sessionRef: "pw-24-ruck-base", cue: "Light load, 4 miles, 3.5 mph max." },
+            { day: "Thu", sessionRef: "pw-23-strength-endurance", cue: "Steady bodyweight work; stop 1-2 reps before form breaks." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Easy walk, calf and hip mobility, foot check." }
+          ]
+        },
+        {
+          week: 2,
+          period: "Base",
+          focus: "Add strength and pulling volume",
+          notes: "Keep the easy day truly easy; grip and shoulder recovery matter for hang endurance.",
+          days: [
+            { day: "Mon", sessionRef: "pw-21-max-strength-a", cue: "Squat, bench, and row at RPE 7-8." },
+            { day: "Wed", sessionRef: "pw-29-airborne-hang-run", cue: "Add 1-2 hang seconds only if grip stays fresh." },
+            { day: "Fri", sessionRef: "pw-2-zone2-cardio", cue: "Easy conversational run or bike." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Recovery walk and stretch." }
+          ]
+        },
+        {
+          week: 3,
+          period: "Build",
+          focus: "Long ruck and pull-up maintenance",
+          notes: "Build toward Air Assault-style foot-march distance gradually; never start at course weight or distance.",
+          days: [
+            { day: "Mon", sessionRef: "pw-25-ruck-long", cue: "8 miles at 3-3.5 mph max with the load you have carried cleanly." },
+            { day: "Wed", sessionRef: "pw-22-max-strength-b", cue: "Deadlift and press at RPE 7-8; carries steady." },
+            { day: "Fri", sessionRef: "pw-29-airborne-hang-run", cue: "Pull-ups, hangs, and 3-mile run; keep jumps soft and low." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Foot check and easy mobility." }
+          ]
+        },
+        {
+          week: 4,
+          period: "Peak 1 (Taper)",
+          focus: "Sharpen and confirm water confidence",
+          notes: "Course water events vary; this session is supervised technique practice, not a self-graded swim test.",
+          days: [
+            { day: "Mon", sessionRef: "pw-29-airborne-hang-run", cue: "Short quality hang/pull work and a 2-mile run." },
+            { day: "Tue", sessionRef: "pw-32-water-confidence", cue: "Supervised instructor/lifeguard session; technique and calm breathing." },
+            { day: "Thu", sessionRef: "pw-23-strength-endurance", cue: "Reduce rounds by one; crisp reps only." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Easy mobility and pack check before reporting." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "prog-mountain-cold",
+      name: "Mountain & Cold-Weather Course Prep",
+      goal: "Develop loaded uphill and downhill hiking capacity, step-up strength, and cold/wet-weather foot and layering habits for mountain and northern warfare courses.",
+      who: "Candidates preparing for Mountain Warfare School, Northern Warfare Training Center, or cold-weather field training who have a base of rucking.",
+      weekCount: 4,
+      daysPerWeek: 4,
+      components: ["aerobic-endurance", "muscular-strength", "muscular-endurance", "mobility-stability"],
+      equipment: "Ruck, boots, terrain or stairs/treadmill incline, barbell or dumbbells, cold/wet weather layers",
+      tags: ["School Prep", "Mountain", "Northern Warfare", "Cold-Weather", "Ruck", "4 Weeks"],
+      progression: "Weeks 1-2 build loaded hike time and step-up strength at light loads; Weeks 3-4 extend the hike and add a second strength day while changing only one variable (load, distance, grade, or terrain) at a time.",
+      scaling: "Start with 2-3 km and 15-20 lb, use stairs or treadmill incline without a pack, and skip step-ups if knees flare. Do not start at course loads (45-65 lb rucksacks in mountain courses).",
+      safety: "No ruck running; descend with short controlled steps and watch footing. Dress in layers, carry water and rain protection, and know cold-weather injury signs such as hypothermia and frostbite. Build load and distance over months, test boots and socks before travel, and follow profile guidance. Confirm current course requirements; no timed PT gate was verified for mountain or northern courses.",
+      schedule: [
+        {
+          week: 1,
+          period: "Base",
+          focus: "Loaded hike base and step-up strength",
+          notes: "Record hike time, load, and how your feet feel; start lighter than you think you need.",
+          days: [
+            { day: "Mon", sessionRef: "pw-23-strength-endurance", cue: "Step-ups, hand-release push-ups, and trunk work; controlled reps." },
+            { day: "Tue", sessionRef: "pw-30-mountain-hike", cue: "5 km at RPE 6, 25-30 lb start, 3.5 mph max." },
+            { day: "Thu", sessionRef: "pw-21-max-strength-a", cue: "Squat, bench, and row at RPE 7-8." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Easy walk, calf and hip mobility, foot check." }
+          ]
+        },
+        {
+          week: 2,
+          period: "Base",
+          focus: "Reinforce strength and load tolerance",
+          notes: "Repeat the loaded hike and change only load OR grade, never both.",
+          days: [
+            { day: "Mon", sessionRef: "pw-22-max-strength-b", cue: "Deadlift, press, pull-ups, and carries at RPE 7-8." },
+            { day: "Wed", sessionRef: "pw-30-mountain-hike", cue: "Repeat 5 km; change only load or grade, not both." },
+            { day: "Fri", sessionRef: "pw-2-zone2-cardio", cue: "Easy aerobic flush, conversational." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Mobility and foot care." }
+          ]
+        },
+        {
+          week: 3,
+          period: "Build",
+          focus: "Extend time on feet",
+          notes: "Weather can shorten a session; dress for wet/cold conditions and turn back early if needed.",
+          days: [
+            { day: "Mon", sessionRef: "pw-25-ruck-long", cue: "8 miles at 3-3.5 mph max with the load you carried cleanly." },
+            { day: "Wed", sessionRef: "pw-21-max-strength-a", cue: "Quality strength; keep 2-3 reps in reserve." },
+            { day: "Fri", sessionRef: "pw-23-strength-endurance", cue: "Steady circuit; stop before form breaks." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Recovery walk and stretch." }
+          ]
+        },
+        {
+          week: 4,
+          period: "Build",
+          focus: "Terrain rehearsal and taper",
+          notes: "Pick a hillier or longer route and change only one variable from Week 3; check boots, layers, and feet.",
+          days: [
+            { day: "Mon", sessionRef: "pw-30-mountain-hike", cue: "Longer or hillier route, one variable changed from Week 3." },
+            { day: "Wed", sessionRef: "pw-22-max-strength-b", cue: "Deadlift and press at RPE 7-8; carries steady." },
+            { day: "Fri", sessionRef: "pw-2-zone2-cardio", cue: "Easy aerobic maintenance." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Foot and gear check before the block ends." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "prog-jungle-hot-weather",
+      name: "Jungle & Hot-Weather Course Prep",
+      goal: "Build 5K running speed, water confidence, and trunk and hip durability for Jungle Operations Training Center and other hot-weather courses.",
+      who: "Candidates preparing for JOTC or tropical/hot-weather training who are heat-acclimatizing under unit and medical guidance.",
+      weekCount: 4,
+      daysPerWeek: 4,
+      components: ["aerobic-endurance", "muscular-endurance", "mobility-stability"],
+      equipment: "Track or measured route, pull-up bar, pool with qualified supervision, ruck, shaded route or treadmill",
+      tags: ["School Prep", "Jungle", "JOTC", "Heat", "Water Confidence", "4 Weeks"],
+      progression: "Week 1 establishes a 5K baseline in cooler hours and introduces supervised water confidence; Weeks 2-3 add a second running day, a light ruck, and strength-endurance work; Week 4 tapers to a rehearsal 5K and supervised water session.",
+      scaling: "Use run/walk 2-3 miles, shaded or indoor treadmill if heat is severe, and bike or rower for 30-35 min. Water confidence and rope/obstacle training require qualified instruction; never self-test CWSA or platform jumps.",
+      safety: "Heat illness and foot care are real risks: hydrate, use electrolytes, wear breathable clothing, avoid midday heat while acclimating, and stop for dizziness, confusion, or chest pain. Never self-test CWSA, platform jumps, or swimming; use a qualified lifeguard/instructor and safety gear. Follow profile guidance and confirm current JOTC gates with the school and ATRRS.",
+      schedule: [
+        {
+          week: 1,
+          period: "Base",
+          focus: "5K baseline and water confidence",
+          notes: "Run in cooler hours and record the 5K time; the water session is instructor-led.",
+          days: [
+            { day: "Mon", sessionRef: "pw-31-jungle-5k", cue: "Run in cooler hours; record 5K time and average RPE." },
+            { day: "Tue", sessionRef: "pw-32-water-confidence", cue: "Instructor/lifeguard supervised; calm breathing and technique." },
+            { day: "Thu", sessionRef: "pw-23-strength-endurance", cue: "Controlled bodyweight circuit; stop 1-2 reps before failure." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Hydrate, easy walk, and foot care." }
+          ]
+        },
+        {
+          week: 2,
+          period: "Base",
+          focus: "Add ruck and running volume",
+          notes: "Keep the light ruck early and slow; heat and load together are a bad combination to rush.",
+          days: [
+            { day: "Mon", sessionRef: "pw-24-ruck-base", cue: "Light load, 4 miles, early morning, 3.5 mph max." },
+            { day: "Wed", sessionRef: "pw-31-jungle-5k", cue: "Repeat 5K; aim for even splits." },
+            { day: "Fri", sessionRef: "pw-2-zone2-cardio", cue: "Easy conversational run or bike in shade." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Mobility and hydration check." }
+          ]
+        },
+        {
+          week: 3,
+          period: "Build",
+          focus: "Heat rehearsal and strength maintenance",
+          notes: "Practice early-morning or shaded heat exposure only as your unit/medical guidance allows; do not stack hard days.",
+          days: [
+            { day: "Mon", sessionRef: "pw-29-airborne-hang-run", cue: "Hang/pull and 3-mile run; scale as needed." },
+            { day: "Wed", sessionRef: "pw-25-ruck-long", cue: "6-8 miles at 3-3.5 mph max if the base is solid." },
+            { day: "Fri", sessionRef: "pw-31-jungle-5k", cue: "Goal 5K under 40:00 on a measured course, heat-adjusted." },
+            { day: "Sat", sessionRef: "pw-32-water-confidence", cue: "Supervised water session; practice tread and swim technique." }
+          ]
+        },
+        {
+          week: 4,
+          period: "Peak 1 (Taper)",
+          focus: "Taper and rehearse course demands",
+          notes: "Keep the tune-up controlled and stop early if heat or form deteriorates; confirm JOTC gates with the school.",
+          days: [
+            { day: "Mon", sessionRef: "pw-31-jungle-5k", cue: "Tune-up 5K; stop if heat or form deteriorates." },
+            { day: "Wed", sessionRef: "pw-23-strength-endurance", cue: "Reduce rounds by one; crisp reps only." },
+            { day: "Fri", sessionRef: "pw-32-water-confidence", cue: "Supervised water confidence; no new jumps without an instructor." },
+            { day: "Sat", sessionRef: "pw-6-ramp-recovery", cue: "Easy mobility, hydration, and foot check." }
+          ]
+        }
+      ]
     }
   ];
 

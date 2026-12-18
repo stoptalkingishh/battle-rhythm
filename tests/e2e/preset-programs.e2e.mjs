@@ -42,14 +42,17 @@ describe('Training Programs and preset refresh (browser E2E)', { skip: unavailab
 
   it('renders the program catalog and standalone extras with no page errors', async () => {
     const cards = await page.evaluate(`document.querySelectorAll('#programs-list .card').length`);
-    assert.equal(cards, 4, 'expected the four core programs');
+    assert.equal(cards, 10, 'expected the ten curated programs');
     const standalone = await page.evaluate(`document.querySelectorAll('#standalone-list .card').length`);
     assert.equal(standalone, 3, 'expected the three standalone extras');
     const names = await page.evaluate(`Array.from(document.querySelectorAll('#programs-list .card-title')).map(n => n.textContent)`);
     assert.ok(names.includes('Foundation Strength & Conditioning'));
     assert.ok(names.includes('AFT / 2-Mile Run Prep'));
+    assert.ok(names.includes('Maximal Strength & Durability'));
+    assert.ok(names.includes('Army School Prep: Selection Foundation'));
+    assert.ok(names.includes('Ranger & RASP Prep'));
     const stored = await page.evaluate(`JSON.parse(localStorage.getItem('br_presets_version') || '0')`);
-    assert.equal(stored, 2, 'preset content version should be recorded on load');
+    assert.equal(stored, 3, 'preset content version should be recorded on load');
     assert.deepEqual(page.pageErrors, [], `uncaught page errors: ${page.pageErrors.join(' | ')}`);
     assert.deepEqual(page.consoleErrors, [], `console errors: ${page.consoleErrors.join(' | ')}`);
   });
@@ -158,8 +161,8 @@ describe('Training Programs and preset refresh (browser E2E)', { skip: unavailab
         tracker: JSON.parse(localStorage.getItem('br_tracker') || '{}')
       };
     `);
-    assert.equal(result.version, 2, 'version should advance');
-    assert.equal(result.count, 19 + 2, '19 visible presets (one hidden) + 2 user sessions (custom + duplicate)');
+    assert.equal(result.version, 3, 'version should advance');
+    assert.equal(result.count, 31 + 2, '31 visible presets (one hidden) + 2 user sessions (custom + duplicate)');
     assert.match(result.presetNotes, /Goal:/, 'seeded preset was refreshed in place');
     assert.equal(result.custom.notes, 'my notes', 'custom session preserved');
     assert.equal(result.dup.notes, 'duplicate old copy', 'preset duplicate preserved');
