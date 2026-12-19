@@ -138,7 +138,11 @@
     editingGroup: null,
     date: todayStr(),
     /* null = full checklist; { index } = one-step-at-a-time focus runner. */
-    focus: null
+    focus: null,
+    libraryLimit: 24,
+    librarySig: "",
+    builderTab: "sessions",
+    trackerTool: "stopwatch"
   };
 
   /* Persisted user preferences (br_settings), with safe defaults. */
@@ -297,8 +301,11 @@
     window.scrollTo(0, 0);
     if (name === "home") renderHome();
     else if (name === "library") renderLibrary();
-    else if (name === "builder") renderBuilder();
-    else if (name === "tracker") renderTracker();
+    else if (name === "builder") {
+      if (STATE.session) STATE.builderTab = "sessions";
+      renderBuilder();
+    }
+    else if (name === "tracker") { renderTracker(); setTrackerTool(STATE.trackerTool); }
     else if (name === "doctrine") renderDoctrine();
     else if (name === "progress") renderProgress();
     try { if (window.location.hash !== "#" + name) history.replaceState(null, "", "#" + name); } catch (e) {}
@@ -581,42 +588,6 @@
       ]));
     });
 
-    var dom = $("#home-domains");
-    dom.innerHTML = "";
-    (DOC.components || []).forEach(function (c) {
-      dom.appendChild(el("div", { class: "card" }, [
-        badge(c.id),
-        el("h3", { class: "card-title", style: "margin-top:10px;", text: c.name }),
-        el("p", { class: "card-muted", text: stripQuotes(stripPar(c.definition)) }),
-        el("p", { class: "card-muted", style: "font-size:.74rem;margin:10px 0 0;", text: c.citation })
-      ]));
-    });
-
-    var pr = $("#home-principles");
-    pr.innerHTML = "";
-    (DOC.principles || []).forEach(function (p) {
-      pr.appendChild(el("div", { class: "card card-accent" }, [
-        el("h3", { class: "card-title", text: p.title }),
-        el("p", { class: "card-muted", text: stripQuotes(stripPar(p.text)) }),
-        el("p", { class: "card-muted", style: "font-size:.74rem;margin:10px 0 0;", text: p.citation })
-      ]));
-    });
-
-    var sess = $("#home-session");
-    sess.innerHTML = "";
-    sess.appendChild(el("h3", { class: "card-title", text: t("home.oneSessionTitle") }));
-    sess.appendChild(el("p", { class: "card-muted", text: t("home.oneSessionSub") }));
-    (DOC.sessionStructure || []).forEach(function (s) {
-      sess.appendChild(el("div", { style: "padding:10px 0;border-bottom:1px solid var(--border);" }, [
-        el("div", { style: "display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;" }, [
-          el("h4", { style: "margin:0;font-family:var(--font-display);text-transform:uppercase;letter-spacing:.05em;", text: s.name }),
-          el("span", { class: "tags", text: s.duration })
-        ]),
-        el("p", { class: "card-muted", style: "margin:6px 0 0;", text: stripQuotes(stripPar(s.description)) }),
-        el("p", { class: "card-muted", style: "font-size:.72rem;margin:4px 0 0;", text: s.citation })
-      ]));
-    });
-
     renderGroupFilter("#home-group-filter", renderHome);
 
     var savedHost = $("#home-saved-sessions");
@@ -801,10 +772,24 @@
     addChip(t("library.allComponentsShort"), "all");
     Object.keys(COMPONENTS).forEach(function (k) { addChip(COMPONENTS[k].label, k); });
 
+    var sig = JSON.stringify(STATE.filter);
+    if (STATE.librarySig !== sig) { STATE.librarySig = sig; STATE.libraryLimit = 24; }
     var list = filteredExercises();
     var grid = $("#exercise-grid");
     grid.innerHTML = "";
-    list.forEach(function (ex) { grid.appendChild(exerciseCard(ex)); });
+    var visible = list.slice(0, STATE.libraryLimit);
+    visible.forEach(function (ex) { grid.appendChild(exerciseCard(ex)); });
+    var moreHost = $("#library-more");
+    if (moreHost) {
+      moreHost.innerHTML = "";
+      if (list.length > visible.length) {
+        moreHost.appendChild(el("span", { class: "card-muted", style: "font-size:.78rem;", text: t("library.showing", { shown: visible.length, total: list.length }) }));
+        moreHost.appendChild(el("button", {
+          class: "btn btn-ghost btn-sm", type: "button", text: t("library.loadMore", { count: Math.min(24, list.length - visible.length) }),
+          onclick: function () { STATE.libraryLimit += 24; renderLibrary(); }
+        }));
+      }
+    }
     $("#library-empty").classList.toggle("hidden", list.length > 0);
     $("#lib-count").textContent = t("library.count", { shown: list.length, total: allExercises().length });
   }
@@ -1506,6 +1491,20 @@
     }
   }
 
+  function setBuilderTab(tab) {
+    var allowed = ["sessions", "programs", "regiments", "bodymap"];
+    if (allowed.indexOf(tab) === -1) tab = "sessions";
+    STATE.builderTab = tab;
+    $$("[data-builder-tab]").forEach(function (b) {
+      var active = b.getAttribute("data-builder-tab") === tab;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    $$("[data-builder-panel]").forEach(function (p) {
+      p.classList.toggle("active", p.getAttribute("data-builder-panel") === tab);
+    });
+  }
+
   function renderBuilder() {
     fillFocusSelect();
     fillRpeSelect();
@@ -1517,6 +1516,38 @@
     renderRotationPlanner();
     renderRegimentEditor();
     renderRegimentsList();
+    setBuilderTab(STATE.builderTab);
+    var cs = $("#builder-count-sessions");
+    if (cs) cs.textContent = String(getSessions().length);
+    var cp = $("#builder-count-programs");
+    if (cp) cp.textContent = String((PROGRAMS && PROGRAMS.PROGRAMS) ? PROGRAMS.PROGRAMS.length : 0);
+    var cr = $("#builder-count-regiments");
+    if (cr) cr.textContent = String(getRegiments().length);
+  }
+
+  function setTrackerTool(tool) {
+    var allowed = ["stopwatch", "circuit", "freestyle"];
+    if (allowed.indexOf(tool) === -1) tool = "stopwatch";
+    STATE.trackerTool = tool;
+    $$("[data-tracker-tool]").forEach(function (b) {
+      var active = b.getAttribute("data-tracker-tool") === tool;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    $$("[data-tracker-tool-panel]").forEach(function (p) {
+      p.classList.toggle("active", p.getAttribute("data-tracker-tool-panel") === tool);
+    });
+  }
+
+  function setSettingsTab(tab) {
+    $$("[data-settings-tab]").forEach(function (b) {
+      var active = b.getAttribute("data-settings-tab") === tab;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    $$("[data-settings-panel]").forEach(function (p) {
+      p.classList.toggle("active", p.getAttribute("data-settings-panel") === tab);
+    });
   }
 
   /* ==================== TRAINING PROGRAMS ==================== */
@@ -1573,7 +1604,7 @@
         el("p", { class: "card-muted", style: "margin-bottom:8px;", text: entry.why }),
         el("div", { class: "exercise-card-actions" }, [
           el("button", { class: "btn btn-ghost btn-sm", text: t("builder.viewSession"), onclick: function () {
-            STATE.session = s; STATE.sessionReadOnly = true; renderBuilder();
+            STATE.session = s; STATE.sessionReadOnly = true; STATE.builderTab = "sessions"; renderBuilder();
             var editor = $("#session-editor");
             if (editor && editor.scrollIntoView) editor.scrollIntoView({ behavior: "smooth", block: "start" });
           } }),
@@ -2710,8 +2741,51 @@
     });
   }
 
+  function renderDoctrineOverview() {
+    var dom = $("#doctrine-domains");
+    if (dom) {
+      dom.innerHTML = "";
+      (DOC.components || []).forEach(function (c) {
+        dom.appendChild(el("div", { class: "card" }, [
+          badge(c.id),
+          el("h3", { class: "card-title", style: "margin-top:10px;", text: c.name }),
+          el("p", { class: "card-muted", text: stripQuotes(stripPar(c.definition)) }),
+          el("p", { class: "card-muted", style: "font-size:.74rem;margin:10px 0 0;", text: c.citation })
+        ]));
+      });
+    }
+    var pr = $("#doctrine-principles");
+    if (pr) {
+      pr.innerHTML = "";
+      (DOC.principles || []).forEach(function (p) {
+        pr.appendChild(el("div", { class: "card card-accent" }, [
+          el("h3", { class: "card-title", text: p.title }),
+          el("p", { class: "card-muted", text: stripQuotes(stripPar(p.text)) }),
+          el("p", { class: "card-muted", style: "font-size:.74rem;margin:10px 0 0;", text: p.citation })
+        ]));
+      });
+    }
+    var sess = $("#doctrine-session-overview");
+    if (sess) {
+      sess.innerHTML = "";
+      sess.appendChild(el("h3", { class: "card-title", text: t("home.oneSessionTitle") }));
+      sess.appendChild(el("p", { class: "card-muted", text: t("home.oneSessionSub") }));
+      (DOC.sessionStructure || []).forEach(function (s) {
+        sess.appendChild(el("div", { style: "padding:10px 0;border-bottom:1px solid var(--border);" }, [
+          el("div", { style: "display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;" }, [
+            el("h4", { style: "margin:0;font-family:var(--font-display);text-transform:uppercase;letter-spacing:.05em;", text: s.name }),
+            el("span", { class: "tags", text: s.duration })
+          ]),
+          el("p", { class: "card-muted", style: "margin:6px 0 0;", text: stripQuotes(stripPar(s.description)) }),
+          el("p", { class: "card-muted", style: "font-size:.72rem;margin:4px 0 0;", text: s.citation })
+        ]));
+      });
+    }
+  }
+
   function renderDoctrine() {
     if (!DOC.aft) return;
+    renderDoctrineOverview();
     var sum = DOC.aft.summary || {};
     $("#aft-summary").innerHTML =
       "<strong>" + esc(sum.name || "Army Fitness Test") + "</strong> - " + esc(sum.status || "") +
@@ -3411,6 +3485,7 @@
     s.phases.activity.items = BODY_BUILDER.buildItems(picks, uid);
     STATE.session = s;
     STATE.sessionReadOnly = false;
+    STATE.builderTab = "sessions";
     renderBuilder();
     var editor = $("#session-editor");
     if (editor && editor.scrollIntoView) editor.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -4099,6 +4174,16 @@
       a.addEventListener("click", function (ev) { ev.preventDefault(); nav(a.dataset.viewLink); });
     });
 
+    $$("[data-builder-tab]").forEach(function (b) {
+      b.addEventListener("click", function () { setBuilderTab(b.getAttribute("data-builder-tab")); });
+    });
+    $$("[data-tracker-tool]").forEach(function (b) {
+      b.addEventListener("click", function () { setTrackerTool(b.getAttribute("data-tracker-tool")); });
+    });
+    $$("[data-settings-tab]").forEach(function (b) {
+      b.addEventListener("click", function () { setSettingsTab(b.getAttribute("data-settings-tab")); });
+    });
+
     var search = $("#search-input");
     search.addEventListener("input", function () { STATE.filter.q = search.value.trim(); renderLibrary(); });
     $("#filter-component").addEventListener("change", function () { STATE.filter.component = this.value; renderLibrary(); });
@@ -4290,7 +4375,7 @@
       toast("Added custom exercise: " + rec.name);
     });
 
-    $("#new-session-btn").addEventListener("click", function () { STATE.session = blankSession(); STATE.sessionReadOnly = false; renderBuilder(); });
+    $("#new-session-btn").addEventListener("click", function () { STATE.session = blankSession(); STATE.sessionReadOnly = false; STATE.builderTab = "sessions"; renderBuilder(); });
     $("#session-cancel").addEventListener("click", function () { STATE.session = null; STATE.sessionReadOnly = false; renderBuilder(); });
     $("#session-duplicate").addEventListener("click", function () { if (STATE.session) { STATE.session = duplicateSession(STATE.session); STATE.sessionReadOnly = false; renderBuilder(); } });
 
