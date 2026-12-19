@@ -54,3 +54,12 @@ test("pr records include drop/amrap/failure working sets and a record lookup", (
   assert.equal(PR.recordFor(workouts, "x", "1"), null);
   assert.equal(PR.bucketFor(0), null);
 });
+
+test("newRecord detects a live beat over the existing best in that bucket", () => {
+  assert.deepEqual(PR.newRecord(WORKOUTS, "bench", 200, 5), {
+    bucket: "4-6", label: "4-6 reps", weight: 200, reps: 5, previous: 185
+  });
+  assert.equal(PR.newRecord(WORKOUTS, "bench", 185, 5), null, "a tie is not a new record");
+  assert.equal(PR.newRecord(WORKOUTS, "bench", 150, 20).bucket, "16+", "first set in an empty bucket is a record");
+  assert.equal(PR.newRecord(WORKOUTS, "bench", 0, 5), null);
+});

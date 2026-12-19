@@ -67,6 +67,8 @@
     { global: "BR_SET_HISTORY", module: "js/data/set-history.js", required: false },
     { global: "BR_SET_TYPES", module: "js/data/set-types.js", required: false },
     { global: "BR_PR_RECORDS", module: "js/data/pr-records.js", required: false },
+    { global: "BR_TRAINING_INSIGHTS", module: "js/data/activity-insights.js", required: false },
+    { global: "BR_STRUCTURAL_BALANCE", module: "js/data/structural-balance.js", required: false },
     { global: "BR_LOCAL_COACH", module: "js/data/local-coach.js", required: false },
     { global: "BR_CALCULATORS", module: "js/data/calculators.js", required: false },
     { global: "BR_PROGRESSION", module: "js/data/progression.js", required: false },

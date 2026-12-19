@@ -289,7 +289,7 @@ describe('Remaining parity: locales, extras, importers, set types, PRs, coach, c
     await page.run('document.querySelector("#calc-open-btn").click();');
     await page.waitFor('!document.querySelector("#calc-modal").classList.contains("hidden")', { label: 'calculator modal open' });
     const count = await page.evaluate('document.querySelector("#calc-pick").options.length');
-    assert.equal(count, 12, 'twelve calculators registered');
+    assert.equal(count, 16, 'sixteen calculators registered');
 
     await page.run(`
       const setVal = (el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };

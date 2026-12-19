@@ -59,6 +59,8 @@
   var COACH = window.BR_LOCAL_COACH || null;
   var CT = window.BR_CIRCUIT_TIMER || null;
   var QR = window.BR_QR || null;
+  var TI = window.BR_TRAINING_INSIGHTS || null;
+  var SB = window.BR_STRUCTURAL_BALANCE || null;
   /* -- localization (#20) ------------------------------------------------
    * The lookup seam. t() falls back to the English catalog key-by-key and
    * finally to the key itself, so a missing translation degrades to English or
@@ -146,7 +148,9 @@
   };
 
   /* Persisted user preferences (br_settings), with safe defaults. */
-  var SETTINGS_DEFAULTS = { unit: "lb", formula: "epley", effortScale: "both" };
+  var SETTINGS_DEFAULTS = { unit: "lb", formula: "epley", effortScale: "both", weekStartsOn: "monday", theme: "dark", accent: "gold" };
+  var THEME_CHOICES = ["dark", "light", "system"];
+  var ACCENT_CHOICES = ["gold", "blue", "green", "red", "purple", "teal", "orange", "pink"];
   function getSettings() {
     var raw = load("br_settings", {});
     var out = {};
@@ -158,6 +162,9 @@
     out.unit = out.unit === "kg" ? "kg" : "lb";
     out.formula = ["epley", "brzycki", "lombardi"].indexOf(out.formula) !== -1 ? out.formula : SETTINGS_DEFAULTS.formula;
     out.effortScale = ["both", "rpe", "rir", "none"].indexOf(out.effortScale) !== -1 ? out.effortScale : SETTINGS_DEFAULTS.effortScale;
+    out.weekStartsOn = out.weekStartsOn === "sunday" ? "sunday" : "monday";
+    out.theme = THEME_CHOICES.indexOf(out.theme) !== -1 ? out.theme : SETTINGS_DEFAULTS.theme;
+    out.accent = ACCENT_CHOICES.indexOf(out.accent) !== -1 ? out.accent : SETTINGS_DEFAULTS.accent;
     return out;
   }
   function saveSettingsPatch(patch) {
@@ -294,6 +301,11 @@
     STATE.view = name;
     $$(".view").forEach(function (v) { v.classList.toggle("active", v.dataset.view === name); });
     $$(".nav-btn").forEach(function (b) {
+      var active = b.dataset.view === name;
+      b.classList.toggle("active", active);
+      if (active) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    $$(".bottom-nav-btn").forEach(function (b) {
       var active = b.dataset.view === name;
       b.classList.toggle("active", active);
       if (active) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
@@ -560,10 +572,12 @@
 
   function renderHome() {
     if (!DOC.overview) return;
+    var workouts = historyWorkouts();
     renderBodyWeight();
     renderWeeklyPlan();
     renderNotifications();
-    renderCoachPanel($("#home-coach"), historyWorkouts());
+    renderCoachPanel($("#home-coach"), workouts);
+    renderTodayHub(workouts);
     renderHomeInner();
   }
 
@@ -920,12 +934,35 @@
     return raw.map(function (x) { return AFT_RESULTS.make(x); }).filter(Boolean);
   }
   function saveAftResults(list) { store(KEYS.aft, list); }
+  function resolveTheme(pref) {
+    if (pref === "light" || pref === "dark") return pref;
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
+    } catch (e) {}
+    return "dark";
+  }
+  /* Apply the saved appearance preference to the document root. CSS tokens
+   * react to [data-theme] and [data-accent], and the browser toolbar colour is
+   * kept in sync for installed PWAs. */
+  function applyTheme() {
+    var s = getSettings();
+    var resolved = resolveTheme(s.theme);
+    document.documentElement.setAttribute("data-theme", resolved);
+    document.documentElement.setAttribute("data-accent", s.accent);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", resolved === "light" ? "#F2F5FA" : "#0B0C0F");
+  }
   function renderSettingsPreferences(statusText) {
     var s = getSettings();
     var unit = $("#settings-unit"), formula = $("#settings-formula"), effort = $("#settings-effort-scale");
+    var weekStart = $("#settings-week-start");
+    var theme = $("#settings-theme"), accent = $("#settings-accent");
     if (unit) unit.value = s.unit;
     if (formula) formula.value = s.formula;
     if (effort) effort.value = s.effortScale;
+    if (weekStart) weekStart.value = s.weekStartsOn;
+    if (theme) theme.value = s.theme;
+    if (accent) accent.value = s.accent;
     var st = $("#settings-pref-status");
         if (st) st.textContent = statusText || t("settings.prefStatus", { unit: s.unit, formula: s.formula, effort: s.effortScale });
   }
@@ -1976,6 +2013,7 @@
     renderCircuitTimer(s);
     var date = $("#track-date").value || STATE.date;
     var logs = getLogs();
+    var lastWorkouts = (ADAPT && SET_H && typeof SET_H.lastEntryFor === "function") ? historyWorkouts() : [];
     var entry = logs[date] && logs[date].sessions && logs[date].sessions[s.id] || (TS_OK && TS.newEntry ? TS.newEntry(snapshotSession(s)) : { schema: 2, complete: false, results: {} });
 
     /* Tear down any live workout timers before we wipe the container; each
@@ -2087,9 +2125,11 @@
         });
         row.appendChild(toggle);
         var actualTxt = TS_OK && res ? TS.actualSummary(res) : "";
+        var lastText = item.type === "exercise" && item.ref ? lastPerformance(item.ref, lastWorkouts) : "";
         row.appendChild(el("div", { class: "content" }, [
           el("h4", { style: "margin:0;", text: item.label }),
           el("p", { class: "card-muted", style: "margin:0;font-size:.76rem;", text: itemText(item) || " " }),
+          lastText ? el("p", { class: "tracker-last", text: lastText }) : null,
           actualTxt ? el("p", { class: "tracker-actual", text: t("tracker.actual") + ": " + actualTxt }) : null
         ]));
         var form = buildResultForm(item, res, date, s);
@@ -2148,7 +2188,7 @@
     ]));
     box.appendChild(el("p", { class: "focus-target", text: itemText(item) || t("tracker.completePlanned") }));
 
-    var last = lastPerformance(item.id);
+    var last = lastPerformance(item.ref || item.id);
     if (last) box.appendChild(el("p", { class: "focus-last", text: last }));
 
     var doneBtn = el("button", {
@@ -2199,9 +2239,10 @@
 
   /* Most recent completed working set for an item, for the focus runner's
    * "Last" line. Uses the same normalized history the Progress view reads. */
-  function lastPerformance(itemId) {
-    if (!ADAPT || !SET_H || typeof SET_H.lastEntryFor !== "function") return "";
-    var last = SET_H.lastEntryFor(ADAPT.workoutsFromLogs(getLogs()), itemId);
+  function lastPerformance(itemId, preWorkouts) {
+    if (!SET_H || typeof SET_H.lastEntryFor !== "function") return "";
+    var workouts = preWorkouts || historyWorkouts();
+    var last = SET_H.lastEntryFor(workouts, itemId);
     if (!last) return "";
     var sets = (last.sets || []).filter(function (x) { return !SET_H.isWarmupRow(x); });
     if (!sets.length) return "";
@@ -2463,6 +2504,7 @@
 
     var save = el("button", { class: "btn btn-gold btn-sm", type: "button", text: t("ui.saveResult") });
     save.addEventListener("click", function () {
+      var priorWorkouts = (kind === "strength" && PR_RECORDS && typeof PR_RECORDS.newRecord === "function" && item && item.ref) ? historyWorkouts() : null;
       var saved = ensureLogEntry(date, s);
       var r = saved.entry.results[item.id];
       if (!r) { r = saved.entry.results[item.id] = TS_OK ? TS.newResult(item) : { done: false, actual: {} }; }
@@ -2491,10 +2533,18 @@
       }
       if (inputs.rpe) act.rpe = inputs.rpe.value.trim();
       if (inputs.rir) act.rir = inputs.rir.value.trim();
+      var newPr = null;
+      if (priorWorkouts && kind === "strength" && Array.isArray(act.sets)) {
+        act.sets.forEach(function (loggedSet) {
+          if (loggedSet.warmup) return;
+          var rec = PR_RECORDS.newRecord(priorWorkouts, item.ref, Number(loggedSet.weight), Number(loggedSet.reps));
+          if (rec && (!newPr || rec.weight > newPr.weight)) newPr = rec;
+        });
+      }
       r.done = true;
       if (!saved.entry.startedAt) saved.entry.startedAt = new Date().toISOString();
       saveLogs(saved.logs);
-      toast(t("toast.savedResult") + " " + item.label);
+      toast(newPr ? t("toast.newPr", { weight: newPr.weight, reps: newPr.reps }) : t("toast.savedResult") + " " + item.label);
       if (onSaved) onSaved(r);
       else renderTrackerActive();
     });
@@ -3112,11 +3162,13 @@
     var baseWorkouts = historyWorkouts();
     renderPRRecords(baseWorkouts);
     renderCoachPanel($("#progress-coach"), baseWorkouts);
+    renderYearRecap(baseWorkouts);
     if (!ONE_RM || !ADAPT || !SET_H || !CHART) {
       var emptyEl = $("#progress-empty");
       if (emptyEl) emptyEl.textContent = t("progress.modulesMissing");
       return;
     }
+    renderStructuralBalance(baseWorkouts);
     var select = $("#progress-ex");
     var exIndex = exerciseIndex();
     var P = progressData();
@@ -4064,6 +4116,322 @@
     return imported > 0;
   }
 
+  /* ==================== TODAY HUB, QUICK START, RECAP, BALANCE ==================== */
+
+  function formatTodayLabel(iso) {
+    try {
+      var d = new Date(iso + "T12:00:00");
+      return d.toLocaleDateString(currentLocale() === "en" ? undefined : currentLocale(), { weekday: "long", month: "long", day: "numeric" });
+    } catch (e) { return fmtDate(iso); }
+  }
+
+  function shortWeekdayLabel(iso) {
+    try {
+      var d = new Date(iso + "T12:00:00");
+      return d.toLocaleDateString(currentLocale() === "en" ? undefined : currentLocale(), { weekday: "short" });
+    } catch (e) { return weekdayName(TI ? TI.weekdayIndex(iso) : 0); }
+  }
+
+  function compactNumber(value) {
+    var n = Math.round(Number(value) || 0);
+    if (n >= 100000) return Math.round(n / 1000) + "k";
+    if (n >= 10000) return (n / 1000).toFixed(1) + "k";
+    try { return n.toLocaleString(currentLocale() === "en" ? undefined : currentLocale()); } catch (e) { return String(n); }
+  }
+
+  function renderHomeRoutines() {
+    var host = $("#home-routines");
+    if (!host) return;
+    host.innerHTML = "";
+    var sessions = getSessions();
+    if (!sessions.length) {
+      host.appendChild(el("p", { class: "card-muted", text: t("today.noSessions") }));
+      return;
+    }
+    var customs = sessions.filter(function (s) { return !isPreset(s); });
+    var presets = sessions.filter(function (s) { return isPreset(s); });
+    var picks = customs.concat(presets).slice(0, 8);
+    picks.forEach(function (s) {
+      var count = 0;
+      PHASE_ORDER.forEach(function (k) { if (s.phases && s.phases[k] && s.phases[k].items) count += s.phases[k].items.length; });
+      var card = el("div", { class: "routine-card" });
+      var top = el("div", { class: "routine-card-top" }, [badge(s.focus), el("span", { class: "tags", text: s.duration + " min" })]);
+      card.appendChild(top);
+      card.appendChild(el("h3", { class: "routine-card-title", text: s.name }));
+      card.appendChild(el("p", { class: "card-muted", style: "margin:2px 0 10px;font-size:.74rem;", text: count + " " + t("tracker.items") + " \u00b7 RPE " + s.rpe + " \u00b7 " + componentLabel(s.focus) }));
+      var actions = el("div", { class: "routine-card-actions" });
+      var start = el("button", { class: "btn btn-gold btn-sm", type: "button", text: t("today.startWorkout") });
+      start.addEventListener("click", function () { openStartModal(s.id); });
+      var view = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: t("today.view") });
+      view.addEventListener("click", function () { STATE.session = s; STATE.sessionReadOnly = isPreset(s); STATE.builderTab = "sessions"; nav("builder"); });
+      actions.appendChild(start); actions.appendChild(view);
+      card.appendChild(actions);
+      host.appendChild(card);
+    });
+  }
+
+  function renderTodayHub(workouts) {
+    if (!TI) return;
+    var today = todayStr();
+    var opts = { weekStartsOn: getSettings().weekStartsOn };
+    var summary = TI.weekSummary(workouts, today, opts);
+    var st = TI.streak(workouts, today, {});
+    var logs = getLogs();
+    var plan = load("br_week", {});
+    var sessions = getSessions();
+
+    var dateEl = $("#today-date-label");
+    if (dateEl) dateEl.textContent = formatTodayLabel(today);
+
+    var streakEl = $("#today-streak");
+    if (streakEl) {
+      streakEl.innerHTML = "";
+      streakEl.classList.toggle("active", st.current > 0);
+      streakEl.appendChild(el("span", { class: "streak-dot", "aria-hidden": "true" }));
+      streakEl.appendChild(el("span", { text: st.current > 0 ? t("today.streak", { count: st.current }) : t("today.noStreak") }));
+      streakEl.title = t("today.longestStreak", { count: st.longest });
+    }
+
+    var strip = $("#today-week-strip");
+    if (strip) {
+      strip.innerHTML = "";
+      summary.dates.forEach(function (d) {
+        var wd = TI.weekdayIndex(d);
+        var plannedRef = plan ? plan[wd] : undefined;
+        var daySessions = logs[d] && logs[d].sessions ? logs[d].sessions : {};
+        var completeCount = Object.keys(daySessions).filter(function (k) { return daySessions[k] && daySessions[k].complete === true; }).length;
+        var done = completeCount > 0;
+        var cell = el("div", {
+          class: "week-day" + (d === today ? " today" : "") + (done ? " done" : ""),
+          role: "listitem"
+        });
+        cell.appendChild(el("span", { class: "week-day-name", text: shortWeekdayLabel(d) }));
+        cell.appendChild(el("span", { class: "week-day-num", text: String(Number(d.slice(8, 10))) }));
+        cell.appendChild(el("span", {
+          class: "week-day-mark" + (done ? " done" : plannedRef ? " planned" : ""),
+          text: done ? "\u2713" : plannedRef ? "\u2022" : "",
+          "aria-hidden": "true"
+        }));
+        var titleBits = [formatTodayLabel(d)];
+        if (plannedRef) titleBits.push(sessionName(plannedRef));
+        if (done) titleBits.push(t("today.done"));
+        cell.title = titleBits.join(" - ");
+        cell.setAttribute("aria-label", titleBits.join(" - "));
+        strip.appendChild(cell);
+      });
+    }
+
+    var routine = $("#today-routine");
+    if (routine) {
+      routine.innerHTML = "";
+      var ref = WP ? WP.activeFor(plan, today) : null;
+      var s = sessions.filter(function (x) { return x.id === ref; })[0] || null;
+      var entry = s && logs[today] && logs[today].sessions && logs[today].sessions[s.id];
+      var isDone = !!(entry && entry.complete);
+      var count = 0;
+      if (s) PHASE_ORDER.forEach(function (k) { if (s.phases && s.phases[k] && s.phases[k].items) count += s.phases[k].items.length; });
+      var card = el("div", { class: "today-routine-card" });
+      if (s) {
+        card.appendChild(el("div", { class: "today-routine-top" }, [
+          el("span", { class: "eyebrow", text: t("today.todayRoutine") }),
+          isDone ? el("span", { class: "status-pill done", text: t("today.done") }) : el("span", { class: "status-pill", text: t("today.planned") })
+        ]));
+        card.appendChild(el("h3", { class: "today-routine-title", text: s.name }));
+        card.appendChild(el("p", { class: "card-muted", style: "margin:4px 0 0;", text: s.duration + " min \u00b7 " + componentLabel(s.focus) + " \u00b7 " + count + " " + t("tracker.items") + " \u00b7 RPE " + s.rpe }));
+        var actions = el("div", { class: "today-routine-actions" });
+        var start = el("button", { class: "btn btn-gold", type: "button", id: "today-start-btn", text: isDone ? t("today.doAgain") : t("today.startWorkout") });
+        start.addEventListener("click", function () { openStartModal(s.id); });
+        var view = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: t("today.view") });
+        view.addEventListener("click", function () { STATE.session = s; STATE.sessionReadOnly = true; STATE.builderTab = "sessions"; nav("builder"); });
+        actions.appendChild(start); actions.appendChild(view);
+        card.appendChild(actions);
+      } else {
+        card.appendChild(el("span", { class: "eyebrow", text: t("today.todayRoutine") }));
+        card.appendChild(el("h3", { class: "today-routine-title", text: t("today.restDayTitle") }));
+        card.appendChild(el("p", { class: "card-muted", style: "margin:4px 0 12px;", text: t("today.restDaySub") }));
+        var startEmpty = el("button", { class: "btn btn-gold", type: "button", id: "today-start-btn", text: t("today.startWorkout") });
+        startEmpty.addEventListener("click", function () { openStartModal(); });
+        card.appendChild(startEmpty);
+      }
+      routine.appendChild(card);
+    }
+
+    var statsHost = $("#today-week-stats");
+    if (statsHost) {
+      statsHost.innerHTML = "";
+      var scheduled = WP ? WP.weekdays(plan).length : 0;
+      var target = scheduled || 7;
+      var pct = Math.min(100, Math.round((summary.activeDays / target) * 100));
+      var card = el("div", { class: "today-stats-card" });
+      card.appendChild(el("h3", { class: "card-title", style: "font-size:.95rem;", text: t("today.thisWeek") }));
+      var grid = el("div", { class: "today-stats-grid" });
+      [
+        [t("today.volume"), compactNumber(summary.volume) + " " + getSettings().unit],
+        [t("today.sets"), String(summary.sets)],
+        [t("today.prs"), String(summary.prs)]
+      ].forEach(function (item) {
+        grid.appendChild(el("div", { class: "today-stat" }, [
+          el("div", { class: "today-stat-value", text: item[1] }),
+          el("div", { class: "card-muted today-stat-label", text: item[0] })
+        ]));
+      });
+      card.appendChild(grid);
+      var ring = el("div", { class: "week-ring", style: "--pct:" + pct + ";" });
+      ring.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="week-ring-track" cx="18" cy="18" r="15.5"/><circle class="week-ring-fill" cx="18" cy="18" r="15.5" stroke-dasharray="' + pct + ' 100"/></svg><div class="week-ring-label"><strong>' + summary.activeDays + '/' + target + '</strong><span>' + esc(t("today.daysLabel")) + '</span></div>';
+      card.appendChild(ring);
+      statsHost.appendChild(card);
+    }
+
+    renderHomeRoutines();
+  }
+
+  function closeStartModal() {
+    var modal = $("#start-modal");
+    if (modal) modal.classList.add("hidden");
+    if (lastModalFocus && lastModalFocus.focus) lastModalFocus.focus();
+  }
+
+  function openStartModal(presetSessionId) {
+    var modal = $("#start-modal");
+    if (!modal) return;
+    var dateIn = $("#start-date");
+    if (dateIn) dateIn.value = todayStr();
+    var sel = $("#start-session");
+    if (!sel) return;
+    sel.innerHTML = "";
+    var sessions = getSessions();
+    var hint = $("#start-hint");
+    var confirm = $("#start-confirm");
+    if (!sessions.length) {
+      sel.appendChild(el("option", { value: "", text: t("today.noSessions") }));
+      if (hint) hint.textContent = t("today.noSessions");
+      if (confirm) confirm.disabled = true;
+    } else {
+      var presets = window.BR_PRESET_WORKOUTS || [];
+      function isP(sid) { return presets.some(function (p) { return p.id === sid; }); }
+      function addGroup(label, list) {
+        if (!list.length) return;
+        var grp = el("optgroup", { label: label });
+        list.forEach(function (s) { grp.appendChild(el("option", { value: s.id, text: s.name })); });
+        sel.appendChild(grp);
+      }
+      addGroup(t("tracker.groupPresets"), sessions.filter(function (s) { return isP(s.id); }));
+      addGroup(t("tracker.groupCustom"), sessions.filter(function (s) { return !isP(s.id); }));
+      var plan = load("br_week", {});
+      var planRef = WP && dateIn ? WP.activeFor(plan, dateIn.value) : null;
+      var active = loadTrackerActive();
+      var want = presetSessionId
+        || (planRef && sessions.some(function (x) { return x.id === planRef; }) ? planRef : null)
+        || (active && active.sessionId && sessions.some(function (x) { return x.id === active.sessionId; }) ? active.sessionId : null)
+        || sessions[0].id;
+      sel.value = want;
+      if (hint) hint.textContent = t("today.startHint");
+      if (confirm) confirm.disabled = false;
+    }
+    modal.classList.remove("hidden");
+    if (sel) sel.focus();
+  }
+
+  function startWorkoutSession(sessionId, date) {
+    var s = getSessions().filter(function (x) { return x.id === sessionId; })[0];
+    if (!s) { toast(t("toast.pickSession")); return; }
+    var when = date || todayStr();
+    store(KEYS.trackerActive, { sessionId: sessionId, date: when });
+    STATE.date = when;
+    STATE.focus = FOCUS ? { index: 0 } : null;
+    STATE.trackerTool = "stopwatch";
+    closeStartModal();
+    nav("tracker");
+    toast(t("toast.workoutStarted", { name: s.name }));
+  }
+
+  function renderYearRecap(workouts) {
+    var host = $("#progress-year");
+    if (!host) return;
+    host.innerHTML = "";
+    if (!TI) { host.appendChild(el("p", { class: "card-muted", text: t("progress.modulesMissing") })); return; }
+    var year = todayStr().slice(0, 4);
+    var y = TI.yearSummary(workouts, year);
+    var exIndex = exerciseIndex();
+    var topName = y.topExercise ? (exIndex[y.topExercise.id] ? exIndex[y.topExercise.id].name : displayExerciseId(y.topExercise.id)) : t("progress.yearNone");
+    var grid = el("div", { class: "recap-grid" });
+    [
+      [t("progress.yearSessions"), String(y.sessions)],
+      [t("progress.yearActiveDays"), String(y.activeDays)],
+      [t("progress.yearVolume"), compactNumber(y.volume) + " " + getSettings().unit],
+      [t("progress.yearSets"), String(y.sets)],
+      [t("progress.yearPrs"), String(y.prs)],
+      [t("progress.yearStreak"), String(y.longestStreak)],
+      [t("progress.yearTopExercise"), topName]
+    ].forEach(function (tile) {
+      grid.appendChild(el("div", { class: "recap-tile" }, [
+        el("strong", { text: tile[1] }),
+        el("span", { class: "card-muted", text: tile[0] })
+      ]));
+    });
+    host.appendChild(grid);
+    host.appendChild(el("h4", { class: "recap-subtitle", text: t("progress.milestonesTitle") }));
+    var row = el("div", { class: "milestone-row" });
+    TI.milestones(workouts, todayStr()).forEach(function (m) {
+      row.appendChild(el("span", {
+        class: "milestone" + (m.earned ? " earned" : ""),
+        title: m.value + "/" + m.target,
+        text: (m.earned ? "\u2713 " : "") + t(["milestone", m.id].join("."))
+      }));
+    });
+    host.appendChild(row);
+  }
+
+  function renderStructuralBalance(workouts) {
+    var host = $("#progress-balance");
+    if (!host) return;
+    host.innerHTML = "";
+    if (!SB || !ONE_RM) { host.appendChild(el("p", { class: "card-muted", text: t("progress.modulesMissing") })); return; }
+    var formula = getSettings().formula;
+    var matchers = {
+      bench: /^bench press$/i,
+      squat: /^squat$/i,
+      deadlift: /^deadlift$/i,
+      press: /^(overhead push-press|dumbbell shoulder press|overhead press)$/i,
+      row: /^(bent-over row|one-arm dumbbell row)$/i
+    };
+    var entries = [];
+    allExercises().forEach(function (ex) {
+      Object.keys(matchers).forEach(function (key) {
+        if (!matchers[key].test(String(ex.name || ""))) return;
+        var best = ONE_RM.best1RM(workouts, ex.id, formula);
+        if (best) entries.push({ id: key, est: best.est, exId: ex.id });
+      });
+    });
+    var res = SB.analyze(SB.bestByKey(entries));
+    if (!res.ok) {
+      host.appendChild(el("p", { class: "card-muted", style: "margin:0;", text: t("progress.balanceNeedBench") }));
+      return;
+    }
+    var table = el("table", { class: "table" }, [
+      el("thead", {}, [el("tr", {}, [
+        el("th", { text: t("progress.balanceLift") }),
+        el("th", { text: t("progress.balanceE1rm") }),
+        el("th", { text: t("progress.balanceRatio") }),
+        el("th", { text: t("progress.balanceTarget") }),
+        el("th", { text: t("progress.balanceStatus") })
+      ])]),
+      el("tbody", {}, res.rows.map(function (row) {
+        var statusText = row.status === "missing" ? t("balance.missing") : row.status === "weak" ? t("balance.weak") : row.status === "strong" ? t("balance.strong") : t("balance.balanced");
+        var ratioTxt = row.ratio == null ? "\u2014" : Math.round(row.ratio * 100) + "%";
+        return el("tr", {}, [
+          el("td", { text: t(["lift", row.id].join(".")) }),
+          el("td", { text: row.value ? Math.round(row.value) + " " + getSettings().unit : "\u2014" }),
+          el("td", { text: ratioTxt }),
+          el("td", { text: Math.round(row.min * 100) + "\u2013" + Math.round(row.max * 100) + "%" }),
+          el("td", { text: statusText, class: "balance-status " + row.status })
+        ]);
+      }))
+    ]);
+    host.appendChild(el("div", { class: "table-wrap" }, [table]));
+    if (res.weakest) host.appendChild(el("p", { class: "card-muted", style: "margin:12px 0 0;", text: t("progress.balanceWeakest", { lift: t(["lift", res.weakest].join(".")) }) }));
+  }
+
   /* ==================== INIT / EVENTS ==================== */
 
   function suggestNext(workouts, exId) {
@@ -4331,6 +4699,26 @@
       renderFreestylePanel();
     });
 
+    var todayChange = $("#today-change-btn");
+    if (todayChange) todayChange.addEventListener("click", function () { openStartModal(); });
+    var seeAllRoutines = $("#home-see-all-routines");
+    if (seeAllRoutines) seeAllRoutines.addEventListener("click", function () {
+      STATE.builderTab = "sessions";
+      nav("builder");
+    });
+    var mobileStart = $("#mobile-start-btn");
+    if (mobileStart) mobileStart.addEventListener("click", function () { openStartModal(); });
+    var startClose = $("#start-modal-close");
+    if (startClose) startClose.addEventListener("click", closeStartModal);
+    var startCancel = $("#start-cancel");
+    if (startCancel) startCancel.addEventListener("click", closeStartModal);
+    var startConfirm = $("#start-confirm");
+    if (startConfirm) startConfirm.addEventListener("click", function () {
+      var sel = $("#start-session");
+      var date = $("#start-date");
+      startWorkoutSession(sel ? sel.value : "", date ? date.value : todayStr());
+    });
+
     var planLinkOpen = $("#plan-link-open");
     if (planLinkOpen) planLinkOpen.addEventListener("click", openPlanShareModal);
     var planShareClose = $("#plan-share-close");
@@ -4511,19 +4899,23 @@
     });
 
     /* settings + groups bindings */
-    ["settings-unit", "settings-formula", "settings-effort-scale"].forEach(function (id) {
+    ["settings-unit", "settings-formula", "settings-effort-scale", "settings-week-start", "settings-theme", "settings-accent"].forEach(function (id) {
       var node = $("#" + id);
       if (!node) return;
       node.addEventListener("change", function () {
         var patch = {};
         if (id === "settings-unit") patch.unit = node.value;
         else if (id === "settings-formula") patch.formula = node.value;
+        else if (id === "settings-week-start") patch.weekStartsOn = node.value;
+        else if (id === "settings-theme") patch.theme = node.value;
+        else if (id === "settings-accent") patch.accent = node.value;
         else patch.effortScale = node.value;
         saveSettingsPatch(patch);
+        applyTheme();
         renderSettingsPreferences(t("settings.saved"));
         if (STATE.view === "progress") renderProgress();
         else if (STATE.view === "tracker") renderTrackerActive();
-        else if (STATE.view === "home") renderBodyWeight();
+        else if (STATE.view === "home") renderHome();
       });
     });
     $("#settings-btn").addEventListener("click", function () { openSettings(); });
@@ -4721,6 +5113,15 @@
   function init() {
     initI18n();
     applyStaticTranslations();
+    applyTheme();
+    try {
+      if (window.matchMedia) {
+        var themeMq = window.matchMedia("(prefers-color-scheme: light)");
+        if (themeMq && themeMq.addEventListener) themeMq.addEventListener("change", function () {
+          if (getSettings().theme === "system") applyTheme();
+        });
+      }
+    } catch (e) {}
     startCapabilities();
     seedPresets();
     importPlanFromHash();

@@ -338,6 +338,105 @@
         var out = x * f[0];
         return { primary: fmt(out, f[1]), detail: fmt(x) + " -> " + fmt(out, f[1]), lines: ["Factor: " + f[0]] };
       }
+    },
+    {
+      id: "ffmi",
+      name: "FFMI",
+      blurb: "Estimate Fat-Free Mass Index and the height-normalized FFMI from weight, height and body fat.",
+      fields: [
+        { id: "weight", label: "Body weight (kg)", type: "number", placeholder: "e.g. 80" },
+        { id: "height", label: "Height (cm)", type: "number", placeholder: "e.g. 180" },
+        { id: "bodyFat", label: "Body fat %", type: "number", placeholder: "e.g. 15" }
+      ],
+      compute: function (v) {
+        var w = num(v.weight), h = num(v.height), bf = num(v.bodyFat);
+        if (!(w > 0) || !(h > 0) || !(bf > 0) || bf >= 70) return err("Enter weight, height and a body fat % between 0 and 70.");
+        var hm = h / 100;
+        var lean = w * (1 - bf / 100);
+        var raw = lean / (hm * hm);
+        var normalized = raw + 6.1 * (1.8 - hm);
+        return {
+          primary: fmt(normalized, "normalized FFMI"),
+          detail: "Lean mass " + fmt(lean, "kg") + " from " + fmt(w, "kg") + " at " + fmt(bf, "%") + " body fat.",
+          lines: ["Raw FFMI: " + fmt(raw), "Height: " + fmt(hm, "m"), "Normalized FFMI adjusts raw FFMI to a 1.8 m reference height"]
+        };
+      }
+    },
+    {
+      id: "wilks",
+      name: "Wilks score",
+      blurb: "Estimate a Wilks powerlifting score from bodyweight and total lifted.",
+      fields: [
+        { id: "sex", label: "Sex", type: "select", options: [{ value: "male", label: "Male" }, { value: "female", label: "Female" }], default: "male" },
+        { id: "bodyweight", label: "Body weight (kg)", type: "number", placeholder: "e.g. 90" },
+        { id: "total", label: "Total lifted (kg)", type: "number", placeholder: "e.g. 500", default: "" }
+      ],
+      compute: function (v) {
+        var bw = num(v.bodyweight), total = num(v.total);
+        if (!(bw >= 30 && bw <= 300) || !(total > 0)) return err("Enter body weight (30-300 kg) and a positive total.");
+        var sex = v.sex === "female" ? "female" : "male";
+        var coef = sex === "female"
+          ? [594.31747775582, -27.23842536447, 0.82112226871, -0.00930733913, 0.00004731582, -0.00000009054]
+          : [-216.0475144, 16.2606339, -0.002388645, -0.00113732, 0.00000701863, -0.00000001291];
+        var x = bw, denom = 0, pow = 1;
+        for (var i = 0; i < coef.length; i++) { denom += coef[i] * pow; pow *= x; }
+        if (!(denom > 0)) return err("Body weight is outside the supported Wilks range.");
+        var score = total * 500 / denom;
+        return {
+          primary: fmt(score, "Wilks points"),
+          detail: "Total " + fmt(total, "kg") + " at " + fmt(bw, "kg") + " bodyweight (" + sex + ").",
+          lines: ["Wilks score = total x 500 / polynomial(bodyweight)", "Higher is better; compare within the same sex and formula version"]
+        };
+      }
+    },
+    {
+      id: "macros",
+      name: "Macro split",
+      blurb: "Turn daily calories and macro percentages into grams of protein, carbs and fat.",
+      fields: [
+        { id: "calories", label: "Daily calories", type: "number", placeholder: "e.g. 2000", default: "2000" },
+        { id: "proteinPct", label: "Protein %", type: "number", placeholder: "e.g. 30", default: "30" },
+        { id: "carbsPct", label: "Carbs %", type: "number", placeholder: "e.g. 40", default: "40" },
+        { id: "fatPct", label: "Fat %", type: "number", placeholder: "e.g. 30", default: "30" }
+      ],
+      compute: function (v) {
+        var cal = num(v.calories), p = num(v.proteinPct), c = num(v.carbsPct), f = num(v.fatPct);
+        if (!(cal > 0) || !(p >= 0) || !(c >= 0) || !(f >= 0)) return err("Enter calories and non-negative macro percentages.");
+        if (Math.abs((p + c + f) - 100) > 1) return err("Protein, carbs and fat percentages must add up to 100.");
+        var pg = cal * p / 100 / 4, cg = cal * c / 100 / 4, fg = cal * f / 100 / 9;
+        return {
+          primary: "P " + fmt(pg, "g") + " / C " + fmt(cg, "g") + " / F " + fmt(fg, "g"),
+          detail: fmt(cal, "kcal") + " split " + fmt(p) + "/" + fmt(c) + "/" + fmt(f) + " (protein/carbs/fat).",
+          lines: ["Protein: " + fmt(pg, "g") + " (" + fmt(cal * p / 100, "kcal") + ")", "Carbs: " + fmt(cg, "g") + " (" + fmt(cal * c / 100, "kcal") + ")", "Fat: " + fmt(fg, "g") + " (" + fmt(cal * f / 100, "kcal") + ")"]
+        };
+      }
+    },
+    {
+      id: "protein",
+      name: "Protein target",
+      blurb: "Estimate a daily protein target from body weight and training goal.",
+      fields: [
+        { id: "weight", label: "Body weight", type: "number", placeholder: "e.g. 180" },
+        { id: "unit", label: "Unit", type: "select", options: [{ value: "lb", label: "Pounds (lb)" }, { value: "kg", label: "Kilograms (kg)" }], default: "lb" },
+        { id: "goal", label: "Goal", type: "select", options: [
+          { value: "general", label: "General fitness (0.7 g/lb)" },
+          { value: "strength", label: "Strength training (0.8 g/lb)" },
+          { value: "cut", label: "High volume / cut (1.0 g/lb)" }
+        ], default: "strength" }
+      ],
+      compute: function (v) {
+        var w = num(v.weight);
+        if (!(w > 0)) return err("Enter body weight.");
+        var lb = v.unit === "kg" ? w * 2.20462262 : w;
+        var goal = v.goal || "strength";
+        var factor = goal === "general" ? 0.7 : goal === "cut" ? 1.0 : 0.8;
+        var grams = lb * factor;
+        return {
+          primary: fmt(grams, "g protein/day"),
+          detail: "About " + fmt(grams / 4, "g") + " per meal across 4 meals (" + fmt(factor) + " g/lb body weight).",
+          lines: ["Common range: 0.7-1.0 g per lb body weight", "Spread protein across 3-5 meals", "Individual needs vary; not medical advice"]
+        };
+      }
     }
   ];
 

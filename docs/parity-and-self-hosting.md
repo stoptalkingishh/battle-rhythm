@@ -21,7 +21,7 @@ working rule.
 | CSV/JSON custom exercise import | `js/data/importers.js` | Settings, Library → Custom exercises |
 | Per-set types: working, warm-up, drop, AMRAP, failure, back-off | `js/data/set-types.js` | Builder planned items and Tracker set rows |
 | Per-rep-range personal records | `js/data/pr-records.js` | Progress → Personal records by rep range |
-| Twelve offline calculators (1RM, %1RM, plates, warm-up ramp, volume, RPE/RIR, pace, split time, body fat, BMI, hydration, units) | `js/data/calculators.js` | Topbar **Calculators**, Progress, Tracker actions |
+| Sixteen offline calculators (1RM, %1RM, plates, warm-up ramp, volume, RPE/RIR, pace, split time, body fat, BMI, hydration, units, FFMI, Wilks, macro split, protein target) | `js/data/calculators.js` | Topbar **Calculators**, Progress, Tracker actions |
 | Body-map tap-to-build | `js/data/body-map-builder.js` | Builder → Body-map builder |
 | Rotations and deload planner | `js/data/training-cycles.js` | Builder → Regiments → Rotations & deload planner |
 | Deterministic local coach | `js/data/local-coach.js` | Home and Progress → Coach check-in |
@@ -34,8 +34,12 @@ working rule.
 | Per-set RPE/RIR and cardio result fields | `js/data/set-history.js`, `js/data/data-export.js` | Tracker result form / Progress / export |
 | Circuit / interval timer | `js/data/circuit-timer.js` | Tracker → Circuit / interval timer |
 | Shareable URL-fragment plan links + offline QR | `js/data/plan-share.js`, `js/data/qr-code.js` | Builder → Share plan link / QR |
-| Preferences (unit, 1RM formula, effort scale) | `js/app.js` (`br_settings`) | Settings → Preferences |
+| Preferences (unit, 1RM formula, effort scale, week start, dark/light/system theme, 8 accent colors) | `js/app.js` (`br_settings`), `css/styles.css` | Settings → Preferences |
 | UI localization (en/es/fr/de/pt) | `js/data/locale-*.js`, `js/data/i18n.js` | Language selector / static `data-i18n` chrome |
+| Mobile-first Today dashboard (week strip, streak, today's routine, Start workout / Do again, This Week volume/sets/PRs/days ring, routine carousel, bottom nav + Start FAB) | `js/data/activity-insights.js`, `js/app.js` | Home → Today hub and Routines |
+| Quick Start workout picker with focus mode, last-time prefills and live New PR callout | `js/data/pr-records.js`, `js/data/set-history.js` | Today hub, routine cards, bottom nav Start FAB |
+| Year-in-review recap with milestone badges | `js/data/activity-insights.js` | Progress → Year in review |
+| Structural-balance ratios between major lifts and weakest-link callout | `js/data/structural-balance.js` | Progress → Structural balance |
 | SVG plates for the 24 field-library extras | `assets/plates/svg/fx*.svg`, `js/data/exercise-extras.js` | Library / exercise guide modal |
 
 CSV workouts materialize as ordinary completed tracker entries with synthetic

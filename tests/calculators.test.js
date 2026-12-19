@@ -3,8 +3,8 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const CALC = require("../js/data/calculators.js");
 
-test("there are 12 calculators with unique ids and fields", () => {
-  assert.equal(CALC.CALCULATORS.length, 12);
+test("there are 16 calculators with unique ids and fields", () => {
+  assert.equal(CALC.CALCULATORS.length, 16);
   const ids = CALC.CALCULATORS.map((c) => c.id);
   assert.equal(new Set(ids).size, ids.length);
   CALC.CALCULATORS.forEach((c) => {
@@ -70,4 +70,28 @@ test("body fat, BMI and hydration produce sane values", () => {
 test("unknown calculator and missing inputs return explicit errors", () => {
   assert.equal(CALC.compute("nope", {}).error, true);
   assert.equal(CALC.byId("nope"), null);
+});
+
+test("FFMI, Wilks, macro split and protein target compute and validate", () => {
+  const ffmi = CALC.compute("ffmi", { weight: 80, height: 180, bodyFat: 15 });
+  assert.match(ffmi.primary, /21 normalized FFMI/);
+  assert.match(ffmi.detail, /68 kg/);
+  assert.equal(CALC.compute("ffmi", { weight: 80, height: 180, bodyFat: 0 }).error, true);
+  assert.equal(CALC.compute("ffmi", { weight: 80, height: 180 }).error, true);
+
+  const wilksMale = CALC.compute("wilks", { sex: "male", bodyweight: 90, total: 500 });
+  const wilksFemale = CALC.compute("wilks", { sex: "female", bodyweight: 60, total: 300 });
+  assert.match(wilksMale.primary, /Wilks points/);
+  assert.notEqual(wilksMale.primary, wilksFemale.primary);
+  assert.equal(CALC.compute("wilks", { sex: "male", bodyweight: 10, total: 100 }).error, true);
+  assert.equal(CALC.compute("wilks", { sex: "male", bodyweight: 90, total: 0 }).error, true);
+
+  const macros = CALC.compute("macros", { calories: 2000, proteinPct: 30, carbsPct: 40, fatPct: 30 });
+  assert.equal(macros.primary, "P 150 g / C 200 g / F 66.7 g");
+  assert.equal(CALC.compute("macros", { calories: 2000, proteinPct: 50, carbsPct: 50, fatPct: 30 }).error, true);
+
+  const protein = CALC.compute("protein", { weight: 180, unit: "lb", goal: "strength" });
+  assert.equal(protein.primary, "144 g protein/day");
+  assert.match(protein.detail, /36 g per meal/);
+  assert.equal(CALC.compute("protein", { weight: 0 }).error, true);
 });

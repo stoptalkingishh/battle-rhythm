@@ -89,6 +89,19 @@
     return null;
   }
 
+  /* Would a single new set (weight x reps) beat the current best for its
+   * rep bucket? Returns the record descriptor or null. Used for the live PR
+   * callout when saving a result in the Tracker. */
+  function newRecord(workouts, exId, weight, reps) {
+    var w = Number(weight), r = Number(reps);
+    if (!(w > 0) || !(r >= 1)) return null;
+    var bucket = bucketFor(r);
+    if (!bucket) return null;
+    var prev = recordFor(workouts, exId, bucket.id);
+    if (prev && w <= prev.weight) return null;
+    return { bucket: bucket.id, label: bucket.label, weight: w, reps: Math.round(r), previous: prev ? prev.weight : null };
+  }
+
   /* Total number of bucketed records across every exercise (for badges). */
   function count(workouts) {
     return allRecords(workouts).reduce(function (n, row) { return n + row.records.length; }, 0);
@@ -100,6 +113,7 @@
     recordsFor: recordsFor,
     recordFor: recordFor,
     allRecords: allRecords,
+    newRecord: newRecord,
     count: count
   };
 });
