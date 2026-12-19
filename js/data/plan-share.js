@@ -42,7 +42,7 @@
   var DEFAULT_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
   var FORMATS = ["session", "circuit"];
   var ITEM_TYPES = ["exercise", "drill"];
-  var MODES = ["reps", "time"];
+  var MODES = ["reps", "time", "cardio"];
 
   /* Import guards. A share file (or a synced Drive collection) is untrusted
    * input, so string lengths are clamped and collection counts capped. */
@@ -259,6 +259,52 @@
    * a Battle Rhythm plan at all; tolerates a missing payload as an empty plan.
    * The size check runs BEFORE JSON.parse so an oversized file is never
    * materialized into a huge object graph. */
+  /* ---- URL-fragment plan links (no backend) ----
+   * A plan link is the same JSON plan document, utf-8 base64url encoded into
+   * the URL fragment after "plan=". Fragments never reach a server, so a link
+   * stays as local as the file export. UTF-8 safe without dependencies. */
+  var MAX_LINK_LENGTH = 240000;
+
+  function utf8ToBase64Url(text) {
+    var b64;
+    if (typeof btoa === "function") b64 = btoa(unescape(encodeURIComponent(text)));
+    else if (typeof Buffer !== "undefined") b64 = Buffer.from(text, "utf8").toString("base64");
+    else throw new Error("Base64 encoding unavailable");
+    return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function base64UrlToUtf8(text) {
+    var b64 = String(text || "").replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    if (typeof atob === "function") return decodeURIComponent(escape(atob(b64)));
+    if (typeof Buffer !== "undefined") return Buffer.from(b64, "base64").toString("utf8");
+    throw new Error("Base64 decoding unavailable");
+  }
+
+  function encodePlanLink(sessions, regiments) {
+    return utf8ToBase64Url(JSON.stringify(exportPlan(sessions, regiments)));
+  }
+
+  /* Accept a full URL, "#plan=<payload>", or the bare payload. Returns the
+   * decoded JSON text ready for importPlan(). Throws on malformed input. */
+  function decodePlanLink(input) {
+    var s = String(input == null ? "" : input).trim();
+    if (s.length > MAX_LINK_LENGTH) throw new Error("Plan link is too long");
+    var at = s.indexOf("plan=");
+    if (at !== -1) s = s.slice(at + 5);
+    var cut = s.search(/[&#]/);
+    if (cut !== -1) s = s.slice(0, cut);
+    if (!s || !/^[A-Za-z0-9_-]+$/.test(s)) throw new Error("Not a valid plan link");
+    var text;
+    try { text = base64UrlToUtf8(s); } catch (e) { throw new Error("Plan link could not be decoded"); }
+    if (text.length > MAX_FILE_BYTES) throw new Error("Plan link is too large");
+    return text;
+  }
+
+  function importPlanLink(input, current) {
+    return importPlan(decodePlanLink(input), current);
+  }
+
   function parsePlan(text) {
     var raw = String(text == null ? "" : text);
     if (raw.length > MAX_FILE_BYTES) {
@@ -339,6 +385,10 @@
     exportPlan: exportPlan,
     parsePlan: parsePlan,
     importPlan: importPlan,
+    MAX_LINK_LENGTH: MAX_LINK_LENGTH,
+    encodePlanLink: encodePlanLink,
+    decodePlanLink: decodePlanLink,
+    importPlanLink: importPlanLink,
     mergePresetSessions: mergePresetSessions,
     normalizeSession: normalizeSession,
     normalizeRegiment: normalizeRegiment,

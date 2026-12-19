@@ -190,6 +190,10 @@
       else if (set && set.distance) row = { min: Number(set.distance) || 0, speed: 0, done: true, warmup: warm };
       else row = { w: w, r: r, done: true, warmup: warm };
       if (explicitType && (set.type !== "normal" || warm)) row.type = set.type;
+      var setRpe = set && String(set.rpe == null ? "" : set.rpe).trim();
+      var setRir = set && String(set.rir == null ? "" : set.rir).trim();
+      if (setRpe && isFinite(Number(setRpe))) row.rpe = Number(setRpe);
+      if (setRir && isFinite(Number(setRir))) row.rir = Number(setRir);
       sets.push(row);
     });
     var scalarW = Number(actual.weight) || 0;

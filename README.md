@@ -6,14 +6,17 @@ Runs entirely client-side on GitHub Pages. No build step, no backend — session
 
 ## Features
 
-- **Exercise Library** — 243 exercises and activities from FM 7-22 / ATP 7-22.02 across all six H2F components, each with a component tag, form cues, programming, safety notes, AFT-event mapping, and doctrine citation, plus **24 field-library extras** (goblet squat, RDL, carries, accessories) with movement guides. Every doctrine exercise has a visual plate: an AI-generated anatomy illustration where approved, otherwise a generated SVG technical card.
-- **Session Builder** — compose a training session using the doctrinal **preparation → activity → recovery** structure; add exercises and drills, set sets/reps/rest, target RPE and focus component, and pair adjacent exercises into **supersets**. Preview any exercise or drill in a guide modal from the builder before adding it.
+- **Exercise Library** — 243 exercises and activities from FM 7-22 / ATP 7-22.02 across all six H2F components, each with a component tag, form cues, programming, safety notes, AFT-event mapping, and doctrine citation, plus **24 field-library extras** (goblet squat, RDL, carries, accessories) with movement guides and their own committed SVG technical plates. Every doctrine exercise has a visual plate: an AI-generated anatomy illustration where approved, otherwise a generated SVG technical card.
+- **Session Builder** — compose a training session using the doctrinal **preparation → activity → recovery** structure; add exercises and drills, set sets/reps/rest, target RPE and focus component, and pair adjacent exercises into **supersets**. Exercise items expose logging mode (reps, timed, cardio), per-side and bodyweight toggles, planned effort, and set type; preview any exercise or drill in a guide modal before adding it.
 - **Built-in workouts** — 32 complete, locked preset sessions: the original 20 H2F/FT sessions, plus maximal-strength and strength-endurance blocks, progressive ruck marches, selection test rehearsals, and school-preparation sessions for Ranger/RASP, Airborne/Air Assault/Pathfinder, mountain/cold-weather, and jungle/hot-weather courses. Every session has prep, prescribed activity (sets, reps, rest, load, effort, per-side/superset flags), recovery, and goal/scaling/alternate/safety notes grounded in `research/army-school-prep-references.md`. Presets refresh in place when their content version advances without touching custom sessions, duplicates, regiments, or tracker logs.
 - **Training Programs** — 10 goal-driven multi-week plans, including Foundation Strength & Conditioning, AFT / 2-Mile Run Prep, Speed & Anaerobic Development, Reconditioning & Profile-Aware Week, Maximal Strength & Durability, and Army school preparation blocks for selection foundations, Ranger/RASP, Airborne/Air Assault/Pathfinder, mountain/cold-weather, and jungle/hot-weather courses, plus standalone extras. Open a program to review each week, load one week into the Home weekly plan, or add all weeks to Regiments; adding is idempotent and preserves your edits.
 - **Regiments** — group saved sessions across the training week and tag a periodization phase (base / build / peak / recovery).
 - **Rotations & deload planner** — pick saved sessions, set the week count and deload cadence (including optional weekends/taper), and materialize ordinary week regiments. Deload weeks copy the movements at about half the working sets and lower RPE.
 - **Body-map builder** — tap front/back muscle regions to find matching exercises, then build a session draft from the matches.
-- **Tracker** — check off exercises, mark sessions complete, review your training log, and see a **live session summary** (sets / reps / volume) as you log results. Strength results are logged **per set** with an optional **warm-up** mark that keeps them out of volume, 1RM and progression. When you open an empty strength result, it's **pre-filled to your next working weight** from the automatic progression (down to the planned set count).
+- **Tracker** — check off exercises, mark sessions complete, review your training log, and see a **live session summary** (sets / reps / volume) as you log results. Strength results are logged **per set** with a set type (working, warm-up, drop, AMRAP, failure, back-off), optional per-set RPE/RIR, and cardio fields (duration/distance/speed). Warm-up sets stay out of volume, 1RM and progression, while other set types count as training work. When you open an empty strength result, it's **pre-filled to your next working weight** from the automatic progression (down to the planned set count).
+- **Freestyle sessions** — start an unscheduled session in the Tracker, pick exercises on the fly, and have each result row prefilled from your last logged values and progression rules (`freestyle-prefill.js`).
+- **Circuit / interval timer** — a work/rest round timer in the Tracker that loads the active circuit session's rounds/work/rest, with start, pause, skip-phase and reset controls.
+- **Shareable plan links & QR** — Builder's **Share plan link / QR** encodes custom sessions and regiments into a no-server URL fragment (`#plan=...`), renders an offline SVG QR code when the link fits, and imports a shared link when opened.
 - **Focus mode** — run a tracked session one exercise at a time with a progress bar, previous/next controls, last-time numbers, the same result form and inline rest/set timers. The underlying tracker entry is unchanged, so you can switch between focus and the full checklist at any point.
 - **Plate & warm-up math** — a Tracker helper that shows plates per side for lb/kg bars (including the 60 lb MDL hex bar), honours an edited plate inventory, reports the closest loadable weight when the tree has gaps, and builds a 25% / 40% / 50% warm-up ramp.
 - **Printable lane card** — print a session (planned or tracked) as a clean check-off card for the lane, with phases, targets, logged actuals, notes and the safety line; navigation and forms are hidden by print styles.
@@ -30,7 +33,8 @@ Runs entirely client-side on GitHub Pages. No build step, no backend — session
 - **Set types & smart volume** — log each set as working, warm-up, drop, AMRAP, failure, or back-off. Warm-up sets count as performed sets but stay out of working volume, 1RM, PRs, and recovery; all other types count as real training work.
 - **Calculators** — twelve offline calculators in the topbar/Progress/Tracker: 1RM estimator, percent of 1RM, plate loader, warm-up ramp, volume/tonnage, RPE/RIR converter, run pace, goal split time, Army body-fat tape estimate, BMI, daily hydration, and unit conversion.
 - **Import history & exercises** — import a workout CSV (Strong, Hevy, FitNotes, or generic Date/Exercise/Weight/Reps) from Settings or the Tracker as completed tracker entries; duplicate workouts are skipped. Import custom exercises from CSV or JSON from Settings or the Library.
-- **Extra languages** — the weekly-plan/language selector includes English, Spanish, French, German, and Portuguese catalogs (with per-key English fallback).
+- **Extra languages** — the language selector includes English, Spanish, French, German, and Portuguese catalogs. Static interface chrome, navigation, forms, dialogs, and primary dynamic controls/statuses are localized (with per-key English fallback); doctrine quotations, exercise/session names and generated coaching/training data remain in their source language.
+- **Preferences** — Settings saves preferred weight unit (used by plate math and body-weight logging), 1RM formula (used by Progress and the 1RM calculator), and effort tracking display (RPE and RIR, RPE only, RIR only, or off). Stored in `br_settings` and included in JSON export.
 
 ## Current doctrine
 
@@ -77,6 +81,9 @@ css/styles.css                    All styles (including print lane-card layout)
 js/app.js                         Views, state, localStorage, builder/tracker logic
 js/data/plate-math.js             Pure per-side plate loading + warm-up ramp maths
 js/data/focus-session.js          Pure focus-runner step order/progress
+js/data/circuit-timer.js          Pure work/rest interval plan + state lookup
+js/data/qr-code.js                Offline MIT-licensed QR encoder (UMD bundle)
+js/data/freestyle-prefill.js      Freestyle last-time/progression prefill
 js/data/set-types.js              Working/warm-up/drop/AMRAP/failure/back-off set policy
 js/data/pr-records.js             Per-rep-range PR aggregation
 js/data/importers.js              CSV/JSON workout-history and custom-exercise import
@@ -87,6 +94,8 @@ js/data/local-coach.js            Deterministic local coaching rules
 js/data/exercise-extras.js        Field-library exercises + movement guides
 js/data/locale-*.js               English/Spanish/French/German/Portuguese catalogs
 docs/parity-and-self-hosting.md   Parity matrix, architecture limits, self-hosting
+docs/THIRD-PARTY.md               License notices for bundled QR encoder derivative
+scripts/generate-extra-plates.mjs Generates field-library SVG plates
 js/config.js                      Google client ID + API key (committed empty; written at deploy time)
 js/drive.js                       OAuth Authorization Code + PKCE auth, Drive v3 storage layer (reads/writes expose modifiedTime)
 js/cloud.js                       Hybrid sync: durable outbox, retry/online replay, reconcile-before-overwrite
@@ -141,7 +150,8 @@ The licence position for the bundled imagery is genuinely **mixed**, so it is re
 
 - `assets/plates/atp/` — 254 figures extracted from **ATP 7-22.02**, an official US Army publication in the **public domain**. See [`assets/plates/ATTRIBUTION.md`](assets/plates/ATTRIBUTION.md) for the extraction provenance.
 - `assets/plates/ai/` — 60 original AI-generated anatomy illustrations. Each carries per-image provenance (generator, provider, date, prompt id, licence assertion) in `assets/plates/ai/registry.js`, and each was reviewed on intake. See [`assets/plates/AI-ASSET-INTAKE.md`](assets/plates/AI-ASSET-INTAKE.md).
-- `assets/plates/svg/` — 80 **original** SVG technical cards generated by `scripts/generate-workout-cards.mjs` from the exercise data in this repository. No third-party source.
+- `assets/plates/svg/` — 80 **original** doctrine SVG technical cards generated by `scripts/generate-workout-cards.mjs`, plus 24 original field-library plates generated by `scripts/generate-extra-plates.mjs`. No third-party source.
+- `js/data/qr-code.js` — offline QR encoder derived from Kazuhiko Arase's MIT-licensed **QRCode for JavaScript** (see [`docs/THIRD-PARTY.md`](docs/THIRD-PARTY.md)); bundled into one no-build UMD file.
 
 No openGym source, images or SVG paths are vendored. Parts of the app's behaviour were adopted from openGym (AGPL-3.0) by **clean-room reimplementation** — logic was reimplemented from scratch in this codebase and each ported module is a pure-logic UMD file with its own test. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the rule.
 

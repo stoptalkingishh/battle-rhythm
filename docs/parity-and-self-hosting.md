@@ -29,6 +29,14 @@ working rule.
 | Extra locales: Spanish, French, German, Portuguese | `js/data/locale-*.js` | Home → Weekly plan language selector |
 | PWA install prompt and Web Share | `js/app.js` | Home, Settings, session actions |
 | Offline shell, focus mode, plate math, printable lane card | `sw.js`, `js/data/focus-session.js`, `js/data/plate-math.js` | Tracker / PWA shell |
+| Freestyle sessions with history/progression prefill | `js/data/freestyle-prefill.js` | Tracker → Freestyle session |
+| Advanced Builder item controls (mode, per-side, bodyweight, effort, set type) | `js/data/tracker-schema.js`, `js/data/plan-share.js` | Builder → item controls; Tracker result form |
+| Per-set RPE/RIR and cardio result fields | `js/data/set-history.js`, `js/data/data-export.js` | Tracker result form / Progress / export |
+| Circuit / interval timer | `js/data/circuit-timer.js` | Tracker → Circuit / interval timer |
+| Shareable URL-fragment plan links + offline QR | `js/data/plan-share.js`, `js/data/qr-code.js` | Builder → Share plan link / QR |
+| Preferences (unit, 1RM formula, effort scale) | `js/app.js` (`br_settings`) | Settings → Preferences |
+| UI localization (en/es/fr/de/pt) | `js/data/locale-*.js`, `js/data/i18n.js` | Language selector / static `data-i18n` chrome |
+| SVG plates for the 24 field-library extras | `assets/plates/svg/fx*.svg`, `js/data/exercise-extras.js` | Library / exercise guide modal |
 
 CSV workouts materialize as ordinary completed tracker entries with synthetic
 snapshots, so Progress, PR records, heatmap, recovery, export, and Drive sync all
@@ -36,7 +44,15 @@ reuse the existing storage schema. Importing the same workout file twice skips
 already-present entries; custom exercise imports skip names that already exist.
 
 Set rows keep the legacy `warmup` boolean and add an optional `type` field
-(`normal`, `warmup`, `drop`, `amrap`, `failure`, `backoff`). Warm-up sets count
+(`normal`, `warmup`, `drop`, `amrap`, `failure`, `backoff`) plus optional
+per-set `rpe`/`rir`. Cardio items log duration, distance, and speed. The 24
+field-library extras carry their own committed SVG plates and movement guides.
+Plan links encode custom sessions/regiments only (built-in presets are already
+on every device) in a URL fragment; QR rendering uses a bundled MIT-licensed
+encoder documented in `docs/THIRD-PARTY.md`. Localization covers static
+interface chrome, forms/dialogs, and primary dynamic controls/statuses;
+doctrine quotations, exercise/preset names and generated training content
+remain in their source language. Warm-up sets count
 as performed sets but are excluded from working volume, 1RM/PRs and recovery.
 Legacy logs and exports remain readable.
 

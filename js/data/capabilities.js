@@ -56,6 +56,8 @@
     { global: "BRAFTResults", module: "js/data/aft-results.js", required: true },
     { global: "BRTrackerSchema", module: "js/data/tracker-schema.js", required: false },
     { global: "BRTimerCore", module: "js/data/timer-core.js", required: false },
+    { global: "BR_CIRCUIT_TIMER", module: "js/data/circuit-timer.js", required: false },
+    { global: "BR_QR", module: "js/data/qr-code.js", required: false },
     { global: "BR_PLATE_MATH", module: "js/data/plate-math.js", required: false },
     { global: "BR_FOCUS_SESSION", module: "js/data/focus-session.js", required: false },
     { global: "BRSync", module: "js/sync-core.js", required: false },

@@ -31,7 +31,8 @@
       safety: safety,
       source: SOURCE,
       drill: DRILL,
-      aft: aft || []
+      aft: aft || [],
+      plate: { src: "assets/plates/svg/" + id + ".svg", alt: name + " technical workout card" }
     };
   }
 

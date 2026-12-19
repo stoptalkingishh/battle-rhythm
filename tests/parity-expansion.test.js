@@ -45,6 +45,10 @@ test("field-library extras satisfy the same exercise schema and stay disjoint", 
     assert.ok(components.has(ex.component), `${ex.id} has unknown component ${ex.component}`);
     assert.ok(Array.isArray(ex.aft) && ex.aft.every((code) => aftCodes.has(code)), `${ex.id} has bad AFT code`);
     assert.ok(!/^QUOTE|^PAR - adapted/.test(ex.source), `${ex.id} must not claim a doctrine citation`);
+    assert.ok(ex.plate && ex.plate.src === `assets/plates/svg/${ex.id}.svg`, `${ex.id} needs its own SVG plate`);
+    const plateFile = path.join(root, "assets/plates/svg", `${ex.id}.svg`);
+    assert.ok(fs.existsSync(plateFile), `${ex.id} plate file missing`);
+    assert.ok(fs.statSync(plateFile).size > 500, `${ex.id} plate looks empty`);
   }
 });
 

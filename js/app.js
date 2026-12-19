@@ -57,6 +57,8 @@
   var BODY_BUILDER = window.BR_BODY_BUILDER || null;
   var CYCLES = window.BR_TRAINING_CYCLES || null;
   var COACH = window.BR_LOCAL_COACH || null;
+  var CT = window.BR_CIRCUIT_TIMER || null;
+  var QR = window.BR_QR || null;
   /* -- localization (#20) ------------------------------------------------
    * The lookup seam. t() falls back to the English catalog key-by-key and
    * finally to the key itself, so a missing translation degrades to English or
@@ -74,12 +76,37 @@
   /* Monday-first weekday name for the current locale. */
   function weekdayName(wd) { return t("weekday." + wd); }
 
+  /* Static HTML chrome carries data-i18n / data-i18n-placeholder /
+   * data-i18n-aria / data-i18n-title keys; re-apply on every locale switch. */
+  function applyStaticTranslations() {
+    if (I18N) document.documentElement.lang = I18N.getLocale();
+    $$("[data-i18n]").forEach(function (node) {
+      var key = node.getAttribute("data-i18n");
+      if (key) node.textContent = t(key);
+    });
+    $$("[data-i18n-placeholder]").forEach(function (node) {
+      var key = node.getAttribute("data-i18n-placeholder");
+      if (key) node.setAttribute("placeholder", t(key));
+    });
+    $$("[data-i18n-aria]").forEach(function (node) {
+      var key = node.getAttribute("data-i18n-aria");
+      if (key) node.setAttribute("aria-label", t(key));
+    });
+    $$("[data-i18n-title]").forEach(function (node) {
+      var key = node.getAttribute("data-i18n-title");
+      if (key) node.setAttribute("title", t(key));
+    });
+    document.title = t("ui.docTitle");
+  }
+
   function currentLocale() { return I18N ? I18N.getLocale() : I18N_DEFAULT; }
   function setLocale(tag) {
     if (!I18N) return;
     I18N.setLocale(tag);
     store(LOCALE_KEY, I18N.getLocale());
+    applyStaticTranslations();
     renderWeeklyPlan();
+    refreshView();
   }
   
 
@@ -114,12 +141,36 @@
     focus: null
   };
 
+  /* Persisted user preferences (br_settings), with safe defaults. */
+  var SETTINGS_DEFAULTS = { unit: "lb", formula: "epley", effortScale: "both" };
+  function getSettings() {
+    var raw = load("br_settings", {});
+    var out = {};
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      Object.keys(raw).forEach(function (k) {
+        if (typeof raw[k] === "string" || typeof raw[k] === "number" || typeof raw[k] === "boolean") out[k] = raw[k];
+      });
+    }
+    out.unit = out.unit === "kg" ? "kg" : "lb";
+    out.formula = ["epley", "brzycki", "lombardi"].indexOf(out.formula) !== -1 ? out.formula : SETTINGS_DEFAULTS.formula;
+    out.effortScale = ["both", "rpe", "rir", "none"].indexOf(out.effortScale) !== -1 ? out.effortScale : SETTINGS_DEFAULTS.effortScale;
+    return out;
+  }
+  function saveSettingsPatch(patch) {
+    var s = getSettings();
+    Object.keys(patch || {}).forEach(function (k) { s[k] = patch[k]; });
+    store("br_settings", s);
+    return s;
+  }
+
   /* Body-map builder selection and rotation planner drafts (session-local). */
   var BODY_MAP = { view: "front", selected: [] };
   var ROTATION = { name: "", selected: {}, weeks: 4, deloadEvery: 4, includeWeekends: false, taper: false };
   var CALC_CURRENT = "one-rm";
   var CALC_VALUES = {};
   var installPromptEvent = null;
+  var FREESTYLE = { open: false, picks: [] };
+  var CIRCUIT = { inputs: { rounds: "3", work: "45 sec", rest: "30 sec" }, plan: null, elapsed: 0, startedAt: 0, running: false, timerId: null, sessionId: null };
 
   var STOPWATCH = { elapsed: 0, startedAt: 0, frame: null, laps: [], running: false };
 
@@ -185,26 +236,35 @@
     (children || []).forEach(function (c) { if (c) node.appendChild(c); });
     return node;
   }
+  var COMPONENT_KEYS = {
+    "muscular-strength": "component.muscularStrength",
+    "muscular-endurance": "component.muscularEndurance",
+    "aerobic-endurance": "component.aerobicEndurance",
+    "anaerobic-endurance": "component.anaerobicEndurance",
+    "power": "component.power",
+    "mobility-stability": "component.mobilityStability"
+  };
   function badge(component) {
     var c = COMPONENTS[component];
     if (!c) return el("span", { class: "badge", text: component });
-    return el("span", { class: "badge " + c.badge, text: c.label });
+    return el("span", { class: "badge " + c.badge, text: componentLabel(component) });
   }
   function tag(text) { return el("span", { class: "tags", text: text }); }
   function componentLabel(id) {
     var c = COMPONENTS[id];
-    return c ? c.label : id;
+    return c ? t(COMPONENT_KEYS[id] || ("component." + id), { default: c.label }) : id;
   }
   function sourceLabel(ex) {
     var s = ex.source || "";
     /* A custom exercise carries no citation by construction (js/data/
      * custom-exercises.js forces source to "custom" and citation to ""), so it
      * must never fall through to a label implying doctrinal provenance. */
-    if (s === "custom") return "Custom — your own entry";
-    if (s.indexOf("QUOTE") === 0) return "Doctrinal - quoted";
-    if (s.indexOf("PAR - adapted") === 0) return "Adapted / common H2F practice";
-    if (s.indexOf("PAR") === 0) return "Paraphrased from doctrine";
-    return "Reference";
+    if (s === "custom") return t("source.custom", { default: "Custom — your own entry" });
+    if (s.indexOf("QUOTE") === 0) return t("source.quoted", { default: "Doctrinal - quoted" });
+    if (s.indexOf("FIELD LIBRARY") === 0) return t("source.fieldLibrary", { default: "Field library" });
+    if (s.indexOf("PAR - adapted") === 0) return t("source.adapted", { default: "Adapted / common H2F practice" });
+    if (s.indexOf("PAR") === 0) return t("source.paraphrased", { default: "Paraphrased from doctrine" });
+    return t("source.reference", { default: "Reference" });
   }
   function rowEl(icon, title, sub, actions) {
     var act = actions || [];
@@ -345,50 +405,50 @@
     var host = $("#home-bodyweight");
     if (!host) return;
     host.innerHTML = "";
-    if (!BW || !CHART) { host.appendChild(el("p", { class: "card-muted", text: "Body-weight module not loaded." })); return; }
+    if (!BW || !CHART) { host.appendChild(el("p", { class: "card-muted", text: t("bw.moduleMissing") })); return; }
     var entries = loadBW();
     var goal = getBWGoal();
-    var unit = (goal && goal.unit) || "lb";
+    var unit = (goal && goal.unit) || getSettings().unit || "lb";
     var deltas = BW.withDeltas(entries, goal);
     var cur = deltas.length ? deltas[deltas.length - 1] : null;
 
     var top = el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;" });
-    top.appendChild(el("strong", { text: cur ? ("Current: " + cur.weight + " " + (cur.unit || unit)) : "No weigh-ins yet." }));
-    if (goal) top.appendChild(el("span", { class: "tags", text: "Goal " + goal.weight + " " + (goal.unit || unit) }));
-    if (goal && cur) top.appendChild(el("span", { class: "tags", style: "color:" + (BW.towardGoal(goal, cur.weight, cur.change || 0) ? "var(--ok)" : "var(--warn)") + ";", text: "On/off track toward goal" }));
+    top.appendChild(el("strong", { text: cur ? t("bw.current", { weight: cur.weight, unit: cur.unit || unit }) : t("bw.noWeighIns") }));
+    if (goal) top.appendChild(el("span", { class: "tags", text: t("bw.goalTag", { weight: goal.weight, unit: goal.unit || unit }) }));
+    if (goal && cur) top.appendChild(el("span", { class: "tags", style: "color:" + (BW.towardGoal(goal, cur.weight, cur.change || 0) ? "var(--ok)" : "var(--warn)") + ";", text: t("bw.trackTag") }));
     host.appendChild(top);
 
     var chartBox = el("div", {});
     var points = BW.series(entries);
     if (points.length) CHART.lineChart(chartBox, { points: points, h: 130, unit: unit, goal: goal ? goal.weight : null });
-    else chartBox.appendChild(el("p", { class: "card-muted", text: "Log a weigh-in to see your trend." }));
+    else chartBox.appendChild(el("p", { class: "card-muted", text: t("bw.trendHint") }));
     host.appendChild(chartBox);
 
     var dateIn = el("input", { class: "input", type: "date", value: todayStr() });
-    var weightIn = el("input", { class: "input", type: "number", step: "0.1", placeholder: "Weight" });
+    var weightIn = el("input", { class: "input", type: "number", step: "0.1", placeholder: t("field.weight") });
     var unitSel = el("select", { class: "select" });
     ["lb", "kg"].forEach(function (u) { unitSel.appendChild(el("option", { value: u, text: u, selected: u === unit ? "selected" : null })); });
-    var noteIn = el("input", { class: "input", type: "text", placeholder: "Note (optional)" });
-    var logBtn = el("button", { class: "btn btn-gold btn-sm", text: "Log weigh-in" });
+    var noteIn = el("input", { class: "input", type: "text", placeholder: t("bw.notePh") });
+    var logBtn = el("button", { class: "btn btn-gold btn-sm", text: t("bw.log") });
     logBtn.addEventListener("click", function () {
       var rec = BW.make({ date: dateIn.value, weight: weightIn.value, unit: unitSel.value, note: noteIn.value });
-      if (!rec) { toast("Enter today's date and a positive weight."); return; }
+      if (!rec) { toast(t("toast.bwInvalid")); return; }
       var r = BW.upsert(loadBW(), rec);
-      if (!r.changed) { toast("Invalid weigh-in"); return; }
-      saveBW(r.list); renderBodyWeight(); toast("Weigh-in logged");
+      if (!r.changed) { toast(t("toast.bwInvalid")); return; }
+      saveBW(r.list); renderBodyWeight(); toast(t("toast.bwLogged"));
     });
     host.appendChild(el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;" }, [dateIn, weightIn, unitSel, noteIn, logBtn]));
 
-    var goalIn = el("input", { class: "input", type: "number", step: "0.1", placeholder: goal ? String(goal.weight) : "Goal weight" });
-    var goalSet = el("button", { class: "btn btn-ghost btn-sm", text: goal ? "Update goal" : "Set goal" });
+    var goalIn = el("input", { class: "input", type: "number", step: "0.1", placeholder: goal ? String(goal.weight) : t("bw.goalPh") });
+    var goalSet = el("button", { class: "btn btn-ghost btn-sm", text: goal ? t("bw.updateGoal") : t("bw.setGoal") });
     goalSet.addEventListener("click", function () {
       var v = parseFloat(goalIn.value);
-      if (!isFinite(v) || v <= 0) { toast("Enter a goal weight."); return; }
-      saveBWGoal({ weight: v, unit: unit }); renderBodyWeight(); toast("Goal set");
+      if (!isFinite(v) || v <= 0) { toast(t("toast.bwGoalInvalid")); return; }
+      saveBWGoal({ weight: v, unit: unit }); renderBodyWeight(); toast(t("toast.bwGoalSet"));
     });
-    var goalClear = el("button", { class: "btn btn-ghost btn-sm", text: "Clear goal", style: goal ? "" : "display:none;" });
+    var goalClear = el("button", { class: "btn btn-ghost btn-sm", text: t("bw.clearGoal"), style: goal ? "" : "display:none;" });
     goalClear.addEventListener("click", function () { clearBWGoal(); renderBodyWeight(); });
-    host.appendChild(el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;" }, [el("span", { class: "card-muted", text: "Goal:" }), goalIn, goalSet, goalClear]));
+    host.appendChild(el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;" }, [el("span", { class: "card-muted", text: t("bw.goalLabel") }), goalIn, goalSet, goalClear]));
 
     var recents = deltas.slice(-4).reverse();
     if (recents.length) {
@@ -398,7 +458,7 @@
         var toward = (e.change != null && goal) ? BW.towardGoal(goal, e.weight, e.change) : null;
         list.appendChild(el("div", { class: "list-item", style: "display:flex;justify-content:space-between;align-items:center;" }, [
           el("span", { text: e.date + " — " + e.weight + " " + (e.unit || unit) }),
-          el("span", { text: delta + (toward === null ? "" : (toward ? "  toward" : "  away")), style: "color:" + (toward ? "var(--ok)" : "var(--text-muted)") + ";" })
+          el("span", { text: delta + (toward === null ? "" : (toward ? "  " + t("bw.toward") : "  " + t("bw.away"))), style: "color:" + (toward ? "var(--ok)" : "var(--text-muted)") + ";" })
         ]));
       });
       host.appendChild(list);
@@ -486,8 +546,8 @@
     var missed = NOTIF.missedSessions(plan, todayStr(), loggedDates, sessions);
     if (!missed || !missed.length) return;
     host.appendChild(el("div", { class: "card", style: "border-color:var(--warn);" }, [
-      el("h3", { class: "section-title", style: "font-size:1rem;", text: "You missed " + missed.length + " scheduled session(s)" }),
-      el("p", { class: "card-muted", text: missed.map(function (m) { return m.name || m.ref; }).join(", ") + "\u2003Reschedule them from the Weekly plan above." })
+      el("h3", { class: "section-title", style: "font-size:1rem;", text: t("notif.missedTitle", { count: missed.length }) }),
+      el("p", { class: "card-muted", text: missed.map(function (m) { return m.name || m.ref; }).join(", ") + "\u2003" + t("notif.missedHelp") })
     ]));
   }
 
@@ -510,10 +570,10 @@
     var stats = $("#home-stats");
     stats.innerHTML = "";
     [
-      { n: EX.length, l: "Library exercises" },
-      { n: (DOC.drills || []).length, l: "Doctrine drills" },
-      { n: (DOC.aft.events || []).filter(function (e) { return e.code !== "cft"; }).length, l: "AFT events" },
-      { n: (DOC.components || []).length, l: "Physical components" }
+      { n: EX.length, l: t("home.statExercises") },
+      { n: (DOC.drills || []).length, l: t("home.statDrills") },
+      { n: (DOC.aft.events || []).filter(function (e) { return e.code !== "cft"; }).length, l: t("home.statAft") },
+      { n: (DOC.components || []).length, l: t("home.statComponents") }
     ].forEach(function (s) {
       stats.appendChild(el("div", { class: "stat" }, [
         el("div", { class: "stat-num", text: String(s.n) }),
@@ -544,8 +604,8 @@
 
     var sess = $("#home-session");
     sess.innerHTML = "";
-    sess.appendChild(el("h3", { class: "card-title", text: "One session, three elements" }));
-    sess.appendChild(el("p", { class: "card-muted", text: "Every training session is built from preparation, activity, and recovery. Build yours in the Builder tab." }));
+    sess.appendChild(el("h3", { class: "card-title", text: t("home.oneSessionTitle") }));
+    sess.appendChild(el("p", { class: "card-muted", text: t("home.oneSessionSub") }));
     (DOC.sessionStructure || []).forEach(function (s) {
       sess.appendChild(el("div", { style: "padding:10px 0;border-bottom:1px solid var(--border);" }, [
         el("div", { style: "display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;" }, [
@@ -567,7 +627,7 @@
       var count = 0;
       PHASE_ORDER.forEach(function (k) { if (s.phases[k]) count += s.phases[k].items.length; });
       var tags = sessionTags(s);
-      var titleEl = [el("span", { text: s.name }), isPreset(s) ? el("span", { class: "tags tag-preset", text: "Preset" }) : null].filter(Boolean);
+      var titleEl = [el("span", { text: s.name }), isPreset(s) ? el("span", { class: "tags tag-preset", text: t("tag.preset") }) : null].filter(Boolean);
       if (tags.length) titleEl = titleEl.concat(tags.slice(0, 3).map(function (t) { return el("span", { class: "tags", text: t }); }));
       savedHost.appendChild(rowEl(
         el("span", { text: "S", style: "font-family:var(--font-display);font-size:1.2rem;" }),
@@ -581,17 +641,17 @@
   function sessionActions(s, inHome) {
     if (isPreset(s)) {
       return [
-        el("button", { class: "btn btn-ghost btn-sm", text: "View", onclick: function () { STATE.session = s; STATE.sessionReadOnly = true; nav("builder"); } }),
-        el("button", { class: "btn btn-ghost btn-sm", text: "Duplicate", onclick: function () { STATE.session = duplicateSession(s); STATE.sessionReadOnly = false; nav("builder"); } }),
-        el("button", { class: "btn btn-ghost btn-sm", text: "Copy", onclick: function () { openCopyModal(sessionPlainText(s)); } }),
-        el("button", { class: "btn btn-ghost btn-sm", text: "Share", onclick: function () { shareSession(s); } })
+        el("button", { class: "btn btn-ghost btn-sm", text: t("action.view"), onclick: function () { STATE.session = s; STATE.sessionReadOnly = true; nav("builder"); } }),
+        el("button", { class: "btn btn-ghost btn-sm", text: t("action.duplicate"), onclick: function () { STATE.session = duplicateSession(s); STATE.sessionReadOnly = false; nav("builder"); } }),
+        el("button", { class: "btn btn-ghost btn-sm", text: t("action.copy"), onclick: function () { openCopyModal(sessionPlainText(s)); } }),
+        el("button", { class: "btn btn-ghost btn-sm", text: t("action.share"), onclick: function () { shareSession(s); } })
       ];
     }
     return [
-      el("button", { class: "btn btn-ghost btn-sm", text: "Edit", onclick: function () { STATE.session = s; STATE.sessionReadOnly = false; nav("builder"); } }),
-      el("button", { class: "btn btn-ghost btn-sm", text: "Copy", onclick: function () { openCopyModal(sessionPlainText(s)); } }),
-      el("button", { class: "btn btn-ghost btn-sm", text: "Share", onclick: function () { shareSession(s); } }),
-      el("button", { class: "btn btn-danger btn-sm", text: "x", title: "Delete", "aria-label": "Delete " + s.name, onclick: function () {
+      el("button", { class: "btn btn-ghost btn-sm", text: t("action.edit"), onclick: function () { STATE.session = s; STATE.sessionReadOnly = false; nav("builder"); } }),
+      el("button", { class: "btn btn-ghost btn-sm", text: t("action.copy"), onclick: function () { openCopyModal(sessionPlainText(s)); } }),
+      el("button", { class: "btn btn-ghost btn-sm", text: t("action.share"), onclick: function () { shareSession(s); } }),
+      el("button", { class: "btn btn-danger btn-sm", text: "x", title: t("action.delete"), "aria-label": t("action.delete") + " " + s.name, onclick: function () {
         saveSessions(getSessions().filter(function (x) { return x.id !== s.id; }));
         saveRegiments(getRegiments().map(function (regiment) {
           regiment.days.forEach(function (day) {
@@ -623,21 +683,21 @@
     var cexComponent = $("#cex-component");
     if (cexComponent && CUST && !cexComponent.dataset.filled) {
       cexComponent.dataset.filled = "1";
-      cexComponent.appendChild(el("option", { value: CUST.COMPONENT, text: "Custom (no component)" }));
+      cexComponent.appendChild(el("option", { value: CUST.COMPONENT, text: t("library.customNoComponent") }));
       CUST.COMPONENTS.forEach(function (id) {
         cexComponent.appendChild(el("option", { value: id, text: componentLabel(id) }));
       });
     }
     fillSelect($("#filter-component"),
-      [["all", "All components"]].concat(Object.keys(COMPONENTS).map(function (k) { return [k, COMPONENTS[k].label]; })),
+      [["all", t("library.allComponents")]].concat(Object.keys(COMPONENTS).map(function (k) { return [k, componentLabel(k)]; })),
       STATE.filter.component);
     fillSelect($("#filter-aft"),
-      [["all", "All AFT events"], ["MDL", "MDL"], ["HRP", "HRP"], ["SDC", "SDC"], ["PLK", "PLK"], ["2MR", "2MR"]],
+      [["all", t("library.allAft")], ["MDL", "MDL"], ["HRP", "HRP"], ["SDC", "SDC"], ["PLK", "PLK"], ["2MR", "2MR"]],
       STATE.filter.aft);
     var eq = {};
     allExercises().forEach(function (e) { if (e.equipment) eq[e.equipment] = 1; });
     fillSelect($("#filter-equipment"),
-      [["all", "All equipment"]].concat(Object.keys(eq).sort().map(function (k) { return [k, k]; })),
+      [["all", t("library.allEquipment")]].concat(Object.keys(eq).sort().map(function (k) { return [k, k]; })),
       STATE.filter.equipment);
   }
 
@@ -669,16 +729,16 @@
     if (!list || !status) return;
     list.innerHTML = "";
     var customs = getCustom();
-    status.textContent = customs.length ? customs.length + " custom exercise(s)" : "";
+    status.textContent = customs.length ? t("library.customCount", { count: customs.length }) : "";
     customs.forEach(function (c) {
-      var detail = [componentLabel(c.component), c.equipment, c.muscles].filter(Boolean).join(" - ") || "Custom movement";
-      var extra = [c.cues.length ? c.cues.length + " cue(s)" : "", c.safety ? "safety noted" : ""].filter(Boolean).join(", ");
+      var detail = [componentLabel(c.component), c.equipment, c.muscles].filter(Boolean).join(" - ") || t("library.customFallback");
+      var extra = [c.cues.length ? t("library.cuesCount", { count: c.cues.length }) : "", c.safety ? t("library.safetyNoted") : ""].filter(Boolean).join(", ");
       list.appendChild(el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);" }, [
         el("div", {}, [
           el("h4", { style: "margin:0;font-size:.95rem;", text: c.name }),
           el("p", { class: "card-muted", style: "margin:0;font-size:.74rem;", text: detail + (extra ? " · " + extra : "") })
         ]),
-        el("button", { class: "btn btn-ghost btn-sm", text: "Delete", "aria-label": "Delete " + c.name, onclick: function () {
+        el("button", { class: "btn btn-ghost btn-sm", text: t("action.delete"), "aria-label": t("action.delete") + " " + c.name, onclick: function () {
           saveCustom(CUST.remove(getCustom(), c.id).list);
           renderCustomExercises();
           renderLibrary();
@@ -702,7 +762,7 @@
       el("p", { class: "card-muted", html: cues, style: "font-size:.82rem;" }),
       el("div", { class: "tag-row", style: "margin-top:10px;" }, (ex.aft || []).map(function (a) { return tag("AFT " + a); })),
       muscleTagRow(ex),
-      el("p", { class: "card-muted", style: "font-size:.74rem;margin:14px 0 0;color:var(--gold);", text: "Open workout guide" })
+      el("p", { class: "card-muted", style: "font-size:.74rem;margin:14px 0 0;color:var(--gold);", text: t("library.openGuide") })
     ]);
     card.addEventListener("click", function () { openExerciseModal(ex.id); });
     card.addEventListener("keydown", function (event) {
@@ -719,7 +779,7 @@
     if (!MUSC) return null;
     var mus = MUSC.musclesOf(ex);
     var tags = (mus.primary || []).map(function (id) { return tag(MUSC.labelOf(id)); })
-      .concat((mus.secondary || []).map(function (id) { return tag(MUSC.labelOf(id) + " (secondary)"); }));
+      .concat((mus.secondary || []).map(function (id) { return tag(MUSC.labelOf(id) + t("library.secondarySuffix")); }));
     if (!tags.length) return null;
     return el("div", { class: "tag-row", style: "margin-top:8px;" }, tags);
   }
@@ -738,7 +798,7 @@
       });
       chips.appendChild(chip);
     };
-    addChip("All", "all");
+    addChip(t("library.allComponentsShort"), "all");
     Object.keys(COMPONENTS).forEach(function (k) { addChip(COMPONENTS[k].label, k); });
 
     var list = filteredExercises();
@@ -746,7 +806,7 @@
     grid.innerHTML = "";
     list.forEach(function (ex) { grid.appendChild(exerciseCard(ex)); });
     $("#library-empty").classList.toggle("hidden", list.length > 0);
-    $("#lib-count").textContent = list.length + " of " + allExercises().length + " exercises";
+    $("#lib-count").textContent = t("library.count", { shown: list.length, total: allExercises().length });
   }
 
   function openExerciseModal(id) {
@@ -776,7 +836,7 @@
     tags.innerHTML = "";
     if (ex) {
       tags.appendChild(badge(ex.component));
-      tags.appendChild(tag(ex.equipment || "No equipment"));
+      tags.appendChild(tag(ex.equipment || t("library.noEquipment")));
       if (ex.drill) tags.appendChild(tag(ex.drill));
       (ex.aft || []).forEach(function (a) { tags.appendChild(tag("AFT " + a)); });
       tags.appendChild(tag(sourceLabel(ex)));
@@ -797,20 +857,20 @@
       ]));
     };
     if (ex) {
-      row("Form", (ex.cues || []).map(function (c, i) { return (i + 1) + ". " + c; }).join("\n"));
-      row("Programming", ex.programming);
-      row("Muscles", ex.muscles);
-      row("Safety", ex.safety);
+      row(t("guide.form"), (ex.cues || []).map(function (c, i) { return (i + 1) + ". " + c; }).join("\n"));
+      row(t("ui.programming"), ex.programming);
+      row(t("guide.muscles"), ex.muscles);
+      row(t("guide.safety"), ex.safety);
       /* Doctrine exercises quote or paraphrase a source; a custom one has no
        * citation, and saying so is the distinction. Never print an empty
        * "Source" row. */
-      row("Source", ex.citation || ex.source
+      row(t("guide.source"), ex.citation || ex.source
         ? (ex.citation || ex.source) + "  [" + sourceLabel(ex) + "]"
-        : "No citation — your own entry, not doctrine");
+        : t("guide.noCitation"));
     } else {
-      row("Purpose", drill.description || "");
-      row("Exercises", drill.exercises || "");
-      row("Citation", drill.citation || "");
+      row(t("guide.purpose"), drill.description || "");
+      row(t("guide.exercises"), drill.exercises || "");
+      row(t("guide.citation"), drill.citation || "");
     }
     $("#ex-modal-add").onclick = function () {
       if (ex) { addToSession(ex.id); }
@@ -875,7 +935,17 @@
     return raw.map(function (x) { return AFT_RESULTS.make(x); }).filter(Boolean);
   }
   function saveAftResults(list) { store(KEYS.aft, list); }
+  function renderSettingsPreferences(statusText) {
+    var s = getSettings();
+    var unit = $("#settings-unit"), formula = $("#settings-formula"), effort = $("#settings-effort-scale");
+    if (unit) unit.value = s.unit;
+    if (formula) formula.value = s.formula;
+    if (effort) effort.value = s.effortScale;
+    var st = $("#settings-pref-status");
+        if (st) st.textContent = statusText || t("settings.prefStatus", { unit: s.unit, formula: s.formula, effort: s.effortScale });
+  }
   function openSettings() {
+    renderSettingsPreferences();
     renderDriveSection();
     $("#settings-modal").classList.remove("hidden");
   }
@@ -1098,7 +1168,9 @@
   function newItemFromExercise(ex) {
     return {
       id: uid(), type: "exercise", ref: ex.id, label: ex.name,
-      sets: "3", reps: "10", duration: "", rest: "60s", machine: "none"
+      sets: "3", reps: "10", duration: "", rest: "60s", machine: "none",
+      mode: "reps", warmup: false, perside: false, bodyweight: false,
+      superset: "", effort: "", setType: "normal"
     };
   }
 
@@ -1184,26 +1256,61 @@
     });
     select.addEventListener("change", function () { item.machine = select.value; });
     return el("label", { style: "display:flex;flex-direction:column;gap:3px;font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);" }, [
-      document.createTextNode("Machine (supplemental)"), select
+      document.createTextNode(t("field.machine")), select
+    ]);
+  }
+
+  function itemModeOf(item) {
+    if (item && (item.mode === "time" || item.mode === "cardio" || item.mode === "reps")) return item.mode;
+    return item && String(item.duration || "").trim() ? "time" : "reps";
+  }
+
+  function modeField(item, readOnly) {
+    var select = el("select", { class: "select", "aria-label": "Logging mode for " + item.label, disabled: !!readOnly });
+    [["reps", t("field.modeReps")], ["time", t("field.modeTime")], ["cardio", t("field.modeCardio")]].forEach(function (o) {
+      var opt = el("option", { value: o[0], text: o[1] });
+      if (itemModeOf(item) === o[0]) opt.selected = true;
+      select.appendChild(opt);
+    });
+    select.addEventListener("change", function () {
+      item.mode = select.value;
+      if (item.mode === "time" && !String(item.duration || "").trim()) item.duration = "45 sec";
+      if (item.mode === "cardio" && !String(item.duration || "").trim()) item.duration = "20 min";
+      renderSessionEditor();
+    });
+    return el("label", { style: "display:flex;flex-direction:column;gap:3px;font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);" }, [
+      document.createTextNode(t("field.loggingMode")), select
+    ]);
+  }
+
+  function itemToggle(item, field, label, readOnly) {
+    var input = el("input", { type: "checkbox", checked: !!item[field], disabled: !!readOnly, "aria-label": label + " for " + item.label });
+    input.addEventListener("change", function () { item[field] = input.checked; });
+    return el("label", { style: "display:flex;align-items:center;gap:6px;font-size:.68rem;color:var(--text-muted);min-height:34px;" }, [
+      input, el("span", { text: label })
     ]);
   }
 
   function renderPhaseItems(phase, readOnly) {
     var wrap = el("div", {});
     if (!phase.items.length) {
-      wrap.appendChild(el("p", { class: "card-muted", style: "font-size:.8rem;", text: "No items yet." }));
+      wrap.appendChild(el("p", { class: "card-muted", style: "font-size:.8rem;", text: t("builder.noItems") }));
       return wrap;
     }
     phase.items.forEach(function (item, i) {
       var gridFields = [
-        itemField(item, "sets", "Sets", readOnly),
-        itemField(item, "reps", "Reps/Time", readOnly),
-        itemField(item, "duration", "Duration", readOnly),
-        itemField(item, "rest", "Rest", readOnly)
+        itemField(item, "sets", t("field.sets"), readOnly),
+        itemField(item, "reps", t("field.repsTime"), readOnly),
+        itemField(item, "duration", t("field.duration"), readOnly),
+        itemField(item, "rest", t("field.rest"), readOnly)
       ];
       if (item.type === "exercise") {
+        gridFields.push(modeField(item, readOnly));
         gridFields.push(machineField(item, readOnly));
         gridFields.push(setTypeField(item, readOnly));
+        gridFields.push(itemField(item, "effort", t("field.effort"), readOnly));
+        gridFields.push(itemToggle(item, "perside", t("field.perside"), readOnly));
+        gridFields.push(itemToggle(item, "bodyweight", t("field.bodyweight"), readOnly));
       }
       var actions = el("div", { style: "display:flex;align-items:center;gap:6px;" });
       if (item.type === "exercise") {
@@ -1237,10 +1344,10 @@
         } }));
       }
       var metaBits = [];
-      if (item.perside) metaBits.push("Per side");
-      if (item.superset) metaBits.push("Superset " + item.superset);
+      if (item.perside) metaBits.push(t("field.perside"));
+      if (item.superset) metaBits.push(t("field.superset") + " " + item.superset);
       if (item.effort) metaBits.push(item.effort);
-      if (item.bodyweight) metaBits.push("Bodyweight");
+      if (item.bodyweight) metaBits.push(t("field.bodyweight"));
       var meta = metaBits.length
         ? el("div", { class: "tag-row", style: "margin-top:8px;" }, metaBits.map(function (m) { return tag(m); }))
         : null;
@@ -1261,16 +1368,16 @@
     if (readOnly) return el("div", {});
     var wrap = el("div", { class: "phase-add", style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center;" });
     var select = el("select", { class: "select", style: "flex:1;min-width:180px;" });
-    select.appendChild(el("option", { value: "", text: "Choose an exercise or drill..." }));
+    select.appendChild(el("option", { value: "", text: t("builder.chooseItem") }));
     (DOC.drills || []).forEach(function (d) {
       select.appendChild(el("option", { value: "drill:" + d.id, text: "[Drill] " + d.name }));
     });
     allExercises().forEach(function (e) {
       select.appendChild(el("option", { value: "exercise:" + e.id, text: e.name + " (" + componentLabel(e.component) + ")" }));
     });
-    var btn = el("button", { class: "btn btn-ghost btn-sm", text: "Add", onclick: function () {
+    var btn = el("button", { class: "btn btn-ghost btn-sm", text: t("action.add"), onclick: function () {
       var v = select.value;
-      if (!v) { toast("Pick an exercise or drill"); return; }
+      if (!v) { toast(t("toast.pickItem")); return; }
       if (v.indexOf("drill:") === 0) {
         var d = (DOC.drills || []).find(function (x) { return x.id === v.split(":")[1]; });
         if (d) addItemToPhase(STATE.session, key, newItemFromDrill(d.id, key));
@@ -1280,9 +1387,9 @@
       }
       renderSessionEditor();
     } });
-    var previewBtn = el("button", { class: "btn btn-ghost btn-sm", text: "Preview", onclick: function () {
+    var previewBtn = el("button", { class: "btn btn-ghost btn-sm", text: t("action.preview"), onclick: function () {
       var v = select.value;
-      if (!v) { toast("Pick an exercise or drill"); return; }
+      if (!v) { toast(t("toast.pickItem")); return; }
       if (v.indexOf("drill:") === 0) { openDrillModal(v.split(":")[1]); }
       else {
         var ex = allExercises().find(function (x) { return "exercise:" + x.id === v; });
@@ -1321,7 +1428,7 @@
     if (readOnly) {
       lockBanner.classList.remove("hidden");
       lockBanner.innerHTML = "";
-      lockBanner.appendChild(el("p", { style: "margin:0;", text: "This is a locked built-in workout. View it, duplicate it to edit, or copy it to your notes." }));
+      lockBanner.appendChild(el("p", { style: "margin:0;", text: t("builder.lockBanner") }));
     } else {
       lockBanner.classList.add("hidden");
     }
@@ -1336,7 +1443,7 @@
     } else {
       $("#session-save").style.display = "";
       $("#session-duplicate").style.display = "none";
-      $("#session-save").textContent = exists ? "Update Session" : "Save Session";
+      $("#session-save").textContent = exists ? t("builder.updateSession") : t("ui.saveSession");
     }
 
     var host = $("#session-structure");
@@ -1367,7 +1474,7 @@
       PHASE_ORDER.forEach(function (k) { if (s.phases[k]) count += s.phases[k].items.length; });
       var tags = sessionTags(s);
       var sub = s.duration + " min | RPE " + s.rpe + " | " + componentLabel(s.focus) + " | " + count + " items";
-      var titleEl = [el("span", { text: s.name }), isPreset(s) ? el("span", { class: "tags tag-preset", text: "Preset" }) : null].filter(Boolean);
+      var titleEl = [el("span", { text: s.name }), isPreset(s) ? el("span", { class: "tags tag-preset", text: t("tag.preset") }) : null].filter(Boolean);
       if (tags.length) titleEl = titleEl.concat(tags.slice(0, 3).map(function (t) { return el("span", { class: "tags", text: t }); }));
       host.appendChild(rowEl(
         el("span", { text: "S", style: "font-family:var(--font-display);font-size:1.2rem;" }),
@@ -1446,8 +1553,8 @@
         el("p", { class: "card-muted", style: "font-size:.78rem;margin-bottom:8px;", text: "For: " + p.who }),
         el("div", { class: "tag-row" }, (p.tags || []).slice(0, 4).map(function (t) { return tag(t); })),
         el("div", { class: "exercise-card-actions" }, [
-          el("button", { class: "btn btn-gold btn-sm", text: "Open program", onclick: function () { openProgramModal(p.id); } }),
-          el("button", { class: "btn btn-ghost btn-sm", text: "Copy", onclick: function () { openCopyModal(PROGRAMS.text(p, sessionName)); } })
+          el("button", { class: "btn btn-gold btn-sm", text: t("builder.openProgram"), onclick: function () { openProgramModal(p.id); } }),
+          el("button", { class: "btn btn-ghost btn-sm", text: t("action.copy"), onclick: function () { openCopyModal(PROGRAMS.text(p, sessionName)); } })
         ])
       ]));
     });
@@ -1459,18 +1566,18 @@
       if (!s) return;
       standaloneHost.appendChild(el("div", { class: "card" }, [
         el("div", { class: "tag-row", style: "margin-bottom:8px;" }, [
-          el("span", { class: "tags tag-preset", text: "Standalone" }),
+          el("span", { class: "tags tag-preset", text: t("builder.standalone") }),
           tag(s.duration + " min")
         ]),
         el("h3", { class: "card-title", style: "font-size:1.05rem;", text: s.name }),
         el("p", { class: "card-muted", style: "margin-bottom:8px;", text: entry.why }),
         el("div", { class: "exercise-card-actions" }, [
-          el("button", { class: "btn btn-ghost btn-sm", text: "View session", onclick: function () {
+          el("button", { class: "btn btn-ghost btn-sm", text: t("builder.viewSession"), onclick: function () {
             STATE.session = s; STATE.sessionReadOnly = true; renderBuilder();
             var editor = $("#session-editor");
             if (editor && editor.scrollIntoView) editor.scrollIntoView({ behavior: "smooth", block: "start" });
           } }),
-          el("button", { class: "btn btn-ghost btn-sm", text: "Copy", onclick: function () { openCopyModal(sessionPlainText(s)); } })
+          el("button", { class: "btn btn-ghost btn-sm", text: t("action.copy"), onclick: function () { openCopyModal(sessionPlainText(s)); } })
         ])
       ]));
     });
@@ -1509,7 +1616,7 @@
       var kids = [
         el("div", { class: "regiment-day-head" }, [
           el("h4", { class: "phase-item-name", style: "margin:0;font-size:.88rem;", text: "Week " + week.week + " \u00b7 " + week.period + (week.focus ? " \u2014 " + week.focus : "") }),
-          el("button", { class: "btn btn-ghost btn-sm", text: "Plan week", title: "Load Week " + week.week + " into the Home weekly plan", onclick: function () { planProgramWeek(p, week.week); } })
+          el("button", { class: "btn btn-ghost btn-sm", text: t("builder.planWeek"), title: t("builder.planWeek") + " " + week.week, onclick: function () { planProgramWeek(p, week.week); } })
         ])
       ];
       if (week.notes) kids.push(el("p", { class: "card-muted", style: "margin:0 0 8px;font-size:.8rem;", text: week.notes }));
@@ -1527,7 +1634,7 @@
     var regIds = {};
     getRegiments().forEach(function (r) { regIds[r.id] = true; });
     var allThere = (PROGRAMS.regimentsFor(p) || []).length > 0 && PROGRAMS.regimentsFor(p).every(function (r) { return regIds[r.id]; });
-    addBtn.textContent = allThere ? "Weeks already in Regiments" : "Add all weeks to Regiments";
+    addBtn.textContent = allThere ? t("builder.weeksAlready") : t("builder.addAllWeeks");
     addBtn.onclick = function () { addProgramToRegiments(p); };
     $("#program-modal-copy").onclick = function () { openCopyModal(PROGRAMS.text(p, sessionName)); };
     $("#program-modal").classList.remove("hidden");
@@ -1549,7 +1656,7 @@
     var p = PROGRAMS.programById(program.id);
     if (p) {
       var addBtn = $("#program-modal-add");
-      if (addBtn) addBtn.textContent = "Weeks already in Regiments";
+      if (addBtn) addBtn.textContent = t("builder.weeksAlready");
     }
   }
 
@@ -1642,9 +1749,9 @@
         el("p", { class: "card-muted", style: "font-size:.82rem;", text: sub }),
         el("div", { class: "exercise-card-actions" }, [
                   el("button", { class: "btn btn-ghost btn-sm", text: "Edit", onclick: function () { STATE.regiment = r; renderBuilder(); } }),
-                  el("button", { class: "btn btn-ghost btn-sm", text: "Plan week", title: "Generate this regiment's weekly plan", onclick: function () { generateWeekFromRegiment(r); } }),
-                  el("button", { class: "btn btn-ghost btn-sm", text: "Analytics", title: "Block analytics for this regiment", onclick: function () { STATE.regimentAnalytics = r.id; nav("progress"); } }),
-                  el("button", { class: "btn btn-gold btn-sm", text: "Copy", onclick: function () { openCopyModal(regimentPlainText(r)); } }),
+                  el("button", { class: "btn btn-ghost btn-sm", text: t("builder.planWeek"), title: t("builder.planWeek"), onclick: function () { generateWeekFromRegiment(r); } }),
+                  el("button", { class: "btn btn-ghost btn-sm", text: t("builder.analytics"), title: t("builder.analytics"), onclick: function () { STATE.regimentAnalytics = r.id; nav("progress"); } }),
+                  el("button", { class: "btn btn-gold btn-sm", text: t("action.copy"), onclick: function () { openCopyModal(regimentPlainText(r)); } }),
           el("button", { class: "btn btn-danger btn-sm", text: "x", title: "Delete", onclick: function () {
             saveRegiments(getRegiments().filter(function (x) { return x.id !== r.id; }));
             renderBuilder();
@@ -1699,13 +1806,13 @@
     var status = $("#stopwatch-status");
     var lapList = $("#stopwatch-lap-list");
     renderStopwatchTime();
-    startButton.textContent = STOPWATCH.running ? "Pause" : "Start";
+    startButton.textContent = STOPWATCH.running ? t("circuit.pause") : t("ui.start");
     startButton.setAttribute("aria-pressed", String(STOPWATCH.running));
     lapButton.disabled = !STOPWATCH.running;
-    status.textContent = STOPWATCH.running ? "Stopwatch running." : STOPWATCH.elapsed ? "Stopwatch paused." : "Stopwatch stopped.";
+    status.textContent = STOPWATCH.running ? t("stopwatch.running") : STOPWATCH.elapsed ? t("stopwatch.paused") : t("stopwatch.stopped");
     lapList.textContent = "";
     STOPWATCH.laps.forEach(function (lap, index) {
-      lapList.appendChild(el("li", { text: "Lap " + (index + 1) + ": " + formatStopwatchTime(lap) }));
+      lapList.appendChild(el("li", { text: t("stopwatch.lap", { n: index + 1, time: formatStopwatchTime(lap) }) }));
     });
   }
 
@@ -1811,18 +1918,21 @@
       list.forEach(function (s) { grp.appendChild(el("option", { value: s.id, text: s.name })); });
       sel.appendChild(grp);
     }
-    appendGroup("Built-in workouts", groupPresets);
-    appendGroup("Your sessions", groupCustom);
+    appendGroup(t("tracker.groupPresets"), groupPresets);
+    appendGroup(t("tracker.groupCustom"), groupCustom);
     /* Restore the previously selected active session, falling back to the first option. */
     if (savedActive && savedActive.sessionId && sessions.some(function (x) { return x.id === savedActive.sessionId; })) {
       sel.value = savedActive.sessionId;
     }
     if (!sessions.length) {
-      sel.appendChild(el("option", { value: "", text: "No sessions yet" }));
-      $("#tracker-active").innerHTML = '<div class="empty-state"><p>Build a session first, then track it here.</p></div>';
+      sel.appendChild(el("option", { value: "", text: t("tracker.noSessions") }));
+      $("#tracker-active").innerHTML = '<div class="empty-state"><p>' + esc(t("tracker.buildFirst")) + '</p></div>';
+      renderCircuitTimer(null);
+      renderFreestylePanel();
       renderTrackerLog();
       return;
     }
+    renderFreestylePanel();
     renderTrackerActive();
     renderTrackerLog();
   }
@@ -1831,7 +1941,8 @@
     var host = $("#tracker-active");
     var sel = $("#track-session");
     var s = getSessions().find(function (x) { return x.id === sel.value; });
-    if (!s) { host.innerHTML = ""; return; }
+    if (!s) { host.innerHTML = ""; renderCircuitTimer(null); return; }
+    renderCircuitTimer(s);
     var date = $("#track-date").value || STATE.date;
     var logs = getLogs();
     var entry = logs[date] && logs[date].sessions && logs[date].sessions[s.id] || (TS_OK && TS.newEntry ? TS.newEntry(snapshotSession(s)) : { schema: 2, complete: false, results: {} });
@@ -1847,7 +1958,7 @@
       actions.appendChild(el("button", {
         class: "btn " + (STATE.focus ? "btn-gold" : "btn-ghost") + " btn-sm",
         type: "button",
-        text: STATE.focus ? "Exit focus" : "Focus mode",
+        text: STATE.focus ? t("tracker.exitFocus") : t("tracker.focusMode"),
         "aria-pressed": String(!!STATE.focus),
         onclick: function () {
           STATE.focus = STATE.focus ? null : { index: 0 };
@@ -1859,7 +1970,7 @@
       actions.appendChild(el("button", {
         class: "btn btn-ghost btn-sm",
         type: "button",
-        text: "Plate math",
+        text: t("tracker.plateMath"),
         onclick: function () { openPlateModal(); }
       }));
     }
@@ -1867,19 +1978,19 @@
       actions.appendChild(el("button", {
         class: "btn btn-ghost btn-sm",
         type: "button",
-        text: "Calculators",
+        text: t("ui.calculators"),
         onclick: function () { openCalculatorModal(); }
       }));
     }
     actions.appendChild(el("button", {
       class: "btn btn-ghost btn-sm",
       type: "button",
-      text: "Print lane card",
+      text: t("tracker.printLaneCard"),
       onclick: function () { printLaneCard(s, date, entry); }
     }));
     actions.appendChild(el("button", {
       class: "btn " + (entry.complete ? "btn-gold" : "btn-ghost") + " btn-sm",
-      text: entry.complete ? "Completed" : "Mark Complete",
+      text: entry.complete ? t("tracker.completed") : t("tracker.markComplete"),
       onclick: function () {
         var saved = ensureLogEntry(date, s);
         saved.entry.complete = !saved.entry.complete;
@@ -1903,9 +2014,9 @@
     var totals = sessionTotals(entry);
     if (totals.sets || totals.reps || totals.volume) {
       host.appendChild(el("div", { class: "tracker-live-summary", style: "display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--gold);margin:2px 0 12px;" }, [
-        el("span", { text: totals.sets + " sets" }),
-        el("span", { text: totals.reps + " reps" }),
-        totals.volume ? el("span", { text: "volume " + totals.volume }) : null
+        el("span", { text: totals.sets + " " + t("tracker.sets") }),
+        el("span", { text: totals.reps + " " + t("tracker.reps") }),
+        totals.volume ? el("span", { text: t("tracker.volume") + " " + totals.volume }) : null
       ]));
     }
     if (s.notes) host.appendChild(el("p", { class: "card-muted", style: "font-size:.82rem;margin:0 0 12px;white-space:pre-line;", text: s.notes }));
@@ -1948,14 +2059,14 @@
         row.appendChild(el("div", { class: "content" }, [
           el("h4", { style: "margin:0;", text: item.label }),
           el("p", { class: "card-muted", style: "margin:0;font-size:.76rem;", text: itemText(item) || " " }),
-          actualTxt ? el("p", { class: "tracker-actual", text: "Actual: " + actualTxt }) : null
+          actualTxt ? el("p", { class: "tracker-actual", text: t("tracker.actual") + ": " + actualTxt }) : null
         ]));
         var form = buildResultForm(item, res, date, s);
         row.appendChild(form);
-        var logBtn = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: TS_OK && res && TS.actualSummary(res) ? "Edit" : "Log" });
+        var logBtn = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: TS_OK && res && TS.actualSummary(res) ? t("action.edit") : t("tracker.log") });
         logBtn.addEventListener("click", function () {
           form.classList.toggle("hidden");
-          logBtn.textContent = form.classList.contains("hidden") ? (TS_OK && res && TS.actualSummary(res) ? "Edit" : "Log") : "Hide";
+          logBtn.textContent = form.classList.contains("hidden") ? (TS_OK && res && TS.actualSummary(res) ? t("action.edit") : t("tracker.log")) : t("tracker.hide");
         });
         row.appendChild(el("div", { class: "actions", style: "display:flex;gap:6px;align-items:center;" }, [logBtn]));
         buildItemTimers(item, row, s);
@@ -1966,12 +2077,12 @@
     var pct = progressTotal ? Math.round((progressDone / progressTotal) * 100) : 0;
     host.appendChild(el("div", { style: "margin-top:16px;" }, [
       el("div", { style: "display:flex;justify-content:space-between;font-size:.76rem;color:var(--text-muted);margin-bottom:6px;" }, [
-        el("span", { text: progressDone + "/" + progressTotal + " completed" }),
+        el("span", { text: progressDone + "/" + progressTotal + " " + t("tracker.completedLower") }),
         el("span", { text: pct + "%" })
       ]),
       el("div", { class: "progress", role: "progressbar", "aria-label": "Session completion", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct) }, [el("div", { class: "progress-bar", style: "width:" + pct + "%;" })]),
       el("div", { style: "display:flex;gap:8px;justify-content:flex-end;margin-top:14px;" }, [
-        el("button", { class: "btn btn-ghost btn-sm", text: "Copy to Notes", onclick: function () { openCopyModal(trackedSessionPlainText(s, date, ensureLogEntry(date, s).entry)); } })
+        el("button", { class: "btn btn-ghost btn-sm", text: t("ui.copyToNotes"), onclick: function () { openCopyModal(trackedSessionPlainText(s, date, ensureLogEntry(date, s).entry)); } })
       ])
     ]));
   }
@@ -1982,7 +2093,7 @@
     var all = FOCUS.steps(s);
     var box = el("div", { class: "focus-runner" });
     if (!all.length) {
-      box.appendChild(el("p", { class: "card-muted", text: "This session has no items to run." }));
+      box.appendChild(el("p", { class: "card-muted", text: t("tracker.noItemsToRun") }));
       return box;
     }
 
@@ -1996,15 +2107,15 @@
 
     box.appendChild(el("div", { class: "focus-runner-head" }, [
       el("div", {}, [
-        el("p", { class: "focus-kicker", text: step.phaseLabel + " · Step " + (idx + 1) + " of " + all.length }),
+        el("p", { class: "focus-kicker", text: step.phaseLabel + " · " + t("tracker.stepOf", { n: idx + 1, total: all.length }) }),
         el("h3", { class: "focus-title", text: item.label })
       ]),
-      el("span", { class: "focus-progress-text", text: prog.done + "/" + prog.total + " done" })
+      el("span", { class: "focus-progress-text", text: prog.done + "/" + prog.total + " " + t("tracker.doneLower") })
     ]));
     box.appendChild(el("div", { class: "progress", role: "progressbar", "aria-label": "Session completion", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(prog.pct) }, [
       el("div", { class: "progress-bar", style: "width:" + prog.pct + "%;" })
     ]));
-    box.appendChild(el("p", { class: "focus-target", text: itemText(item) || "Complete the planned work." }));
+    box.appendChild(el("p", { class: "focus-target", text: itemText(item) || t("tracker.completePlanned") }));
 
     var last = lastPerformance(item.id);
     if (last) box.appendChild(el("p", { class: "focus-last", text: last }));
@@ -2012,7 +2123,7 @@
     var doneBtn = el("button", {
       class: "btn " + (done ? "btn-gold" : "btn-ghost") + " btn-sm",
       type: "button",
-      text: done ? "Done — tap to undo" : "Mark done",
+      text: done ? t("tracker.doneUndo") : t("tracker.markDone"),
       "aria-pressed": String(done)
     });
     doneBtn.addEventListener("click", function () {
@@ -2037,12 +2148,12 @@
     buildItemTimers(item, box, s);
 
     var navRow = el("div", { class: "focus-nav" });
-    var prev = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "← Previous", disabled: idx === 0 });
+    var prev = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "← " + t("tracker.previous"), disabled: idx === 0 });
     prev.addEventListener("click", function () {
       STATE.focus.index = FOCUS.prevIndex(idx, all.length);
       renderTrackerActive();
     });
-    var next = el("button", { class: "btn btn-gold btn-sm", type: "button", text: idx === all.length - 1 ? "Finish" : "Next →" });
+    var next = el("button", { class: "btn btn-gold btn-sm", type: "button", text: idx === all.length - 1 ? t("tracker.finish") : t("tracker.next") + " →" });
     next.addEventListener("click", function () {
       if (idx === all.length - 1) STATE.focus = null;
       else STATE.focus.index = FOCUS.nextIndex(idx, all.length);
@@ -2068,7 +2179,7 @@
     if (first.sec) value = SET_H.fmtSec(first.sec);
     else if (first.w || first.r) value = (first.w ? first.w + " x " : "") + (first.r ? first.r + " reps" : "");
     if (!value) return "";
-    return "Last" + (last.d ? " (" + fmtDate(last.d) + ")" : "") + ": " + value;
+    return t("tracker.last") + (last.d ? " (" + fmtDate(last.d) + ")" : "") + ": " + value;
   }
 
   /* Attach bounded guided-workout timers to a tracker item when the plan
@@ -2135,11 +2246,11 @@
     var rpeIn = textInput(entry.rpeActual, "e.g. 8");
     var durIn = textInput(entry.durationActual, "e.g. 42 min");
     var notesIn = textInput(entry.notes, "How did it feel?");
-    grid.appendChild(fieldBox("Actual RPE", rpeIn));
-    grid.appendChild(fieldBox("Elapsed time", durIn));
-    grid.appendChild(fieldBox("Session notes", notesIn));
+    grid.appendChild(fieldBox(t("tracker.actualRpe"), rpeIn));
+    grid.appendChild(fieldBox(t("tracker.elapsedTime"), durIn));
+    grid.appendChild(fieldBox(t("tracker.sessionNotes"), notesIn));
     box.appendChild(grid);
-    var save = el("button", { class: "btn btn-gold btn-sm", type: "button", text: "Save session" });
+    var save = el("button", { class: "btn btn-gold btn-sm", type: "button", text: t("tracker.saveSession") });
     save.addEventListener("click", function () {
       var saved = ensureLogEntry(date, s);
       saved.entry.rpeActual = rpeIn.value.trim();
@@ -2147,7 +2258,7 @@
       saved.entry.notes = notesIn.value.trim();
       if (!saved.entry.startedAt) saved.entry.startedAt = new Date().toISOString();
       saveLogs(saved.logs);
-      toast("Session results saved");
+      toast(t("toast.sessionResultsSaved"));
       renderTrackerActive();
     });
     box.appendChild(el("div", { style: "display:flex;justify-content:flex-end;margin-top:8px;" }, [save]));
@@ -2176,6 +2287,25 @@
     return { weight: p.weight || w, reps: p.reps || r };
   }
 
+  function isFreestyleSession(s) {
+    return !!(s && (s.freestyle === true || (Array.isArray(s.tags) && s.tags.indexOf("Freestyle") !== -1) || /^freestyle-/.test(String(s.id || ""))));
+  }
+
+  /* Freestyle prefill: last logged values and progression rules, keyed by the
+   * exercise ref (the tracker item's own id is unique per session). */
+  function freestylePrefillFor(item, session) {
+    if (!FP || !item || !session || !isFreestyleSession(session)) return null;
+    var cfg = {
+      id: item.ref, mode: itemModeOf(item), sets: Number(item.sets) || 1,
+      reps: Number(item.reps) || 0, weight: 0, duration: item.duration,
+      bodyweight: !!item.bodyweight, side: !!item.perside
+    };
+    try {
+      var out = FP.prefillList([cfg], historyWorkouts())[0];
+      return out || null;
+    } catch (e) { return null; }
+  }
+
   function buildResultForm(item, res, date, s, onSaved) {
     var kind = TS_OK ? TS.resultKind(item) : "generic";
     var a = (res && res.actual) || {};
@@ -2184,6 +2314,10 @@
     var plannedType = "normal";
     if (item && item.setType) plannedType = SET_TYPES ? SET_TYPES.normalizeType(item.setType) : String(item.setType);
     else if (item && item.warmup) plannedType = "warmup";
+    var effortScale = getSettings().effortScale;
+    var showRpe = effortScale === "both" || effortScale === "rpe";
+    var showRir = effortScale === "both" || effortScale === "rir";
+    var fp = freestylePrefillFor(item, s);
     var form = el("div", { class: "log-form hidden" });
     var inputs = {};
     var fieldBox = function (label, input) {
@@ -2191,25 +2325,46 @@
     };
     function textInput(val, ph) { return el("input", { class: "input", type: "text", value: val || "", placeholder: ph || "" }); }
 
+    if (fp && fp.source) {
+      var srcLabel = fp.source === "progression" ? "progression" : fp.source === "last" ? "your last session" : "the plan";
+      form.appendChild(el("p", { class: "card-muted", style: "margin:0 0 6px;font-size:.72rem;", text: "Prefilled from " + srcLabel + "." }));
+    }
+
     var rowsHost, rows = [];
     function renderRows() {
       rowsHost.innerHTML = "";
       rows.forEach(function (row) {
-        var wIn = textInput(row.weight, "Weight");
-        var rIn = textInput(row.reps, "Reps");
+        var wIn = textInput(row.weight, t("field.weight"));
+        var rIn = textInput(row.reps, t("field.reps"));
         wIn.addEventListener("input", function () { row.weight = wIn.value; });
         rIn.addEventListener("input", function () { row.reps = rIn.value; });
         var type = row.type || (row.warmup ? "warmup" : "normal");
-        var typeSel = setTypeSelect(type, "Set type", function (value) {
+        var typeSel = setTypeSelect(type, t("field.setType"), function (value) {
           row.type = value;
           row.warmup = value === "warmup";
         });
         var remove = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "\u00d7", "aria-label": "Remove set" });
         remove.addEventListener("click", function () { rows.splice(rows.indexOf(row), 1); renderRows(); });
-        rowsHost.appendChild(el("div", { style: "display:flex;gap:8px;align-items:end;flex-wrap:wrap;" }, [fieldBox("Weight", wIn), fieldBox("Reps", rIn), fieldBox("Set type", typeSel), remove]));
+        var fields = [fieldBox(t("field.weight"), wIn), fieldBox(t("field.reps"), rIn), fieldBox(t("field.setType"), typeSel)];
+        if (showRpe) {
+          var rpeIn = textInput(row.rpe || "", t("field.rpeShort"));
+          rpeIn.setAttribute("aria-label", "Set RPE");
+          rpeIn.style.maxWidth = "66px";
+          rpeIn.addEventListener("input", function () { row.rpe = rpeIn.value; });
+          fields.push(fieldBox(t("field.rpeShort"), rpeIn));
+        }
+        if (showRir) {
+          var rirIn = textInput(row.rir || "", t("field.rirShort"));
+          rirIn.setAttribute("aria-label", "Set RIR");
+          rirIn.style.maxWidth = "66px";
+          rirIn.addEventListener("input", function () { row.rir = rirIn.value; });
+          fields.push(fieldBox(t("field.rirShort"), rirIn));
+        }
+        fields.push(remove);
+        rowsHost.appendChild(el("div", { style: "display:flex;gap:8px;align-items:end;flex-wrap:wrap;" }, fields));
       });
-      var add = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "+ Set" });
-      add.addEventListener("click", function () { rows.push({ weight: "", reps: "", warmup: plannedType === "warmup", type: plannedType }); renderRows(); });
+      var add = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: t("tracker.addSet") });
+      add.addEventListener("click", function () { rows.push({ weight: "", reps: "", warmup: plannedType === "warmup", type: plannedType, rpe: "", rir: "" }); renderRows(); });
       rowsHost.appendChild(el("div", { style: "margin-top:6px;" }, [add]));
     }
 
@@ -2217,41 +2372,65 @@
       if (Array.isArray(a.sets) && a.sets.length) {
         rows = a.sets.map(function (x) {
           var type = setTypeOf(x);
-          return { weight: String(x ? (x.weight || "") : ""), reps: String(x ? (x.reps || "") : ""), warmup: type === "warmup", type: type };
+          return {
+            weight: String(x ? (x.weight || "") : ""), reps: String(x ? (x.reps || "") : ""),
+            warmup: type === "warmup", type: type,
+            rpe: x && x.rpe != null ? String(x.rpe) : "", rir: x && x.rir != null ? String(x.rir) : ""
+          };
+        });
+      } else if (fp && Array.isArray(fp.rows) && fp.rows.length) {
+        rows = fp.rows.map(function (row) {
+          return {
+            weight: row.w != null ? String(row.w) : "", reps: row.r != null ? String(row.r) : "",
+            warmup: false, type: plannedType, rpe: "", rir: ""
+          };
         });
       } else {
         var sug = (a.weight || a.reps) ? null : suggestedStrengthSet(item.id);
         if (sug) {
           var n = Math.max(1, Number(item.sets) || 1);
           rows = [];
-          for (var k = 0; k < n; k++) rows.push({ weight: String(sug.weight), reps: String(sug.reps), warmup: plannedType === "warmup", type: plannedType });
+          for (var k = 0; k < n; k++) rows.push({ weight: String(sug.weight), reps: String(sug.reps), warmup: plannedType === "warmup", type: plannedType, rpe: "", rir: "" });
         } else {
-          rows = [{ weight: a.weight || "", reps: a.reps || "", warmup: plannedType === "warmup", type: plannedType }];
+          rows = [{ weight: a.weight || "", reps: a.reps || "", warmup: plannedType === "warmup", type: plannedType, rpe: "", rir: "" }];
         }
       }
       rowsHost = el("div", {});
       form.appendChild(rowsHost);
       renderRows();
     } else if (kind === "timed") {
-      inputs.duration = textInput(a.duration, "e.g. 30 sec");
-      inputs.distance = textInput(a.distance, "e.g. 400m");
+      var target = fp && fp.target ? fp.target : null;
+      inputs.duration = textInput(a.duration || (target && target.sec ? target.sec + " sec" : ""), t("ph.actualDuration"));
+      inputs.distance = textInput(a.distance, t("ph.distanceResult"));
       form.appendChild(el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;" }, [
-        fieldBox("Actual duration", inputs.duration),
-        fieldBox("Distance / result", inputs.distance)
+        fieldBox(t("tracker.actualDuration"), inputs.duration),
+        fieldBox(t("tracker.distanceResult"), inputs.distance)
+      ]));
+    } else if (kind === "cardio") {
+      var ct = fp && fp.target ? fp.target : null;
+      inputs.duration = textInput(a.duration || (ct && ct.min ? ct.min + " min" : ""), "e.g. 20 min");
+      inputs.distance = textInput(a.distance, "e.g. 3 mi");
+      inputs.speed = textInput(a.speed || (ct && ct.speed ? String(ct.speed) : ""), "e.g. 6 mph");
+      form.appendChild(el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;" }, [
+        fieldBox(t("field.duration"), inputs.duration),
+        fieldBox(t("field.distance"), inputs.distance),
+        fieldBox(t("field.speedPace"), inputs.speed)
       ]));
     } else {
       inputs.notesFree = textInput(a.notes, "e.g. 3 rounds, full depth");
-      form.appendChild(el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;" }, [fieldBox("Actual result", inputs.notesFree)]));
+      form.appendChild(el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;" }, [fieldBox(t("tracker.actualResult"), inputs.notesFree)]));
     }
 
-    inputs.rpe = textInput(a.rpe, "e.g. 8");
-    inputs.rir = textInput(a.rir, "e.g. -1r");
-    form.appendChild(el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px;" }, [
-      fieldBox("RPE (optional)", inputs.rpe),
-      fieldBox("RIR (optional)", inputs.rir)
-    ]));
+    if (showRpe) {
+      inputs.rpe = textInput(a.rpe, "e.g. 8");
+      form.appendChild(el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px;" }, [fieldBox(t("tracker.rpeOptional"), inputs.rpe)]));
+    }
+    if (showRir) {
+      inputs.rir = textInput(a.rir, "e.g. -1r");
+      form.appendChild(el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px;" }, [fieldBox(t("tracker.rirOptional"), inputs.rir)]));
+    }
 
-    var save = el("button", { class: "btn btn-gold btn-sm", type: "button", text: "Save result" });
+    var save = el("button", { class: "btn btn-gold btn-sm", type: "button", text: t("ui.saveResult") });
     save.addEventListener("click", function () {
       var saved = ensureLogEntry(date, s);
       var r = saved.entry.results[item.id];
@@ -2263,6 +2442,10 @@
             var type = row.type || (row.warmup ? "warmup" : "normal");
             var savedSet = { weight: String(row.weight || "").trim(), reps: String(row.reps || "").trim(), warmup: type === "warmup" };
             if (type !== "normal") savedSet.type = type;
+            var setRpe = String(row.rpe || "").trim();
+            var setRir = String(row.rir || "").trim();
+            if (setRpe) savedSet.rpe = setRpe;
+            if (setRir) savedSet.rir = setRir;
             return savedSet;
           });
         act.sets = out;
@@ -2272,6 +2455,7 @@
       } else {
         if (inputs.duration) act.duration = inputs.duration.value.trim();
         if (inputs.distance) act.distance = inputs.distance.value.trim();
+        if (inputs.speed) act.speed = inputs.speed.value.trim();
         if (inputs.notesFree) act.notes = inputs.notesFree.value.trim();
       }
       if (inputs.rpe) act.rpe = inputs.rpe.value.trim();
@@ -2279,16 +2463,16 @@
       r.done = true;
       if (!saved.entry.startedAt) saved.entry.startedAt = new Date().toISOString();
       saveLogs(saved.logs);
-      toast("Saved result for " + item.label);
+      toast(t("toast.savedResult") + " " + item.label);
       if (onSaved) onSaved(r);
       else renderTrackerActive();
     });
-    var clearBtn = el("button", { class: "btn btn-danger btn-sm", type: "button", text: "Clear" });
+    var clearBtn = el("button", { class: "btn btn-danger btn-sm", type: "button", text: t("ui.clear") });
     clearBtn.addEventListener("click", function () {
       var saved = ensureLogEntry(date, s);
       saved.entry.results[item.id] = TS_OK ? TS.newResult(item) : { done: false, actual: {} };
       saveLogs(saved.logs);
-      toast("Cleared result for " + item.label);
+      toast(t("toast.clearedResult") + " " + item.label);
       renderTrackerActive();
     });
     form.appendChild(el("div", { style: "display:flex;gap:8px;justify-content:flex-end;margin-top:12px;" }, [clearBtn, save]));
@@ -2317,11 +2501,11 @@
       host.appendChild(rowEl(
         el("span", { text: en.e.complete ? "\u2713" : String(pct) + "%", style: "font-family:var(--font-display);font-size:1rem;" }),
         en.s.name,
-        fmtDate(en.date) + " | " + doneCount + "/" + total + " items" + (en.e.complete ? " | complete" : ""),
+        fmtDate(en.date) + " | " + doneCount + "/" + total + " " + t("tracker.items") + (en.e.complete ? " | " + t("tracker.completeLower") : ""),
         [
-          el("button", { class: "btn btn-ghost btn-sm", text: "Copy", onclick: function () { openCopyModal(trackedSessionPlainText(en.s, en.date, en.e)); } }),
-          el("button", { class: "btn btn-ghost btn-sm", text: "Print", onclick: function () { printLaneCard(en.s, en.date, en.e); } }),
-          el("button", { class: "btn btn-danger btn-sm", text: "x", title: "Delete", onclick: function () {
+          el("button", { class: "btn btn-ghost btn-sm", text: t("action.copy"), onclick: function () { openCopyModal(trackedSessionPlainText(en.s, en.date, en.e)); } }),
+          el("button", { class: "btn btn-ghost btn-sm", text: t("action.print"), onclick: function () { printLaneCard(en.s, en.date, en.e); } }),
+          el("button", { class: "btn btn-danger btn-sm", text: "x", title: t("action.delete"), onclick: function () {
             var l = getLogs();
             if (l[en.date]) delete l[en.date].sessions[en.s.id];
             saveLogs(l);
@@ -2409,9 +2593,15 @@
     if (!PLATE) { toast("Plate math module not loaded"); return; }
     var modal = $("#plate-modal");
     if (!modal) return;
+    var unitSel = $("#plate-unit");
+    var preferred = getSettings().unit;
+    var inv = $("#plate-inventory");
+    if (unitSel && unitSel.value !== preferred) {
+      unitSel.value = preferred;
+      if (inv) inv.value = PLATE.defaultPlates(preferred).join(", ");
+    }
     var target = $("#plate-target");
     if (target && prefillWeight && !target.value) target.value = String(prefillWeight);
-    var inv = $("#plate-inventory");
     if (inv && !inv.value) inv.value = PLATE.defaultPlates(plateUnit()).join(", ");
     fillPlateBars();
     renderPlateMath();
@@ -2850,7 +3040,7 @@
     renderCoachPanel($("#progress-coach"), baseWorkouts);
     if (!ONE_RM || !ADAPT || !SET_H || !CHART) {
       var emptyEl = $("#progress-empty");
-      if (emptyEl) emptyEl.textContent = "Progress modules not loaded.";
+      if (emptyEl) emptyEl.textContent = t("progress.modulesMissing");
       return;
     }
     var select = $("#progress-ex");
@@ -2864,11 +3054,11 @@
 
     select.innerHTML = "";
     if (!opts.length) {
-      select.innerHTML = '<option value="">No logged weight sets yet</option>';
-      $("#progress-chart").innerHTML = '<div class="chart-empty">Complete sets in the Tracker and they will show up here.</div>';
+      select.innerHTML = '<option value="">' + esc(t("progress.noLoggedSets")) + '</option>';
+      $("#progress-chart").innerHTML = '<div class="chart-empty">' + esc(t("progress.completeSetsHint")) + '</div>';
       $("#progress-best").textContent = "";
       $("#progress-history").innerHTML = "";
-      $("#progress-empty").textContent = "No logged history yet.";
+      $("#progress-empty").textContent = t("progress.noHistory");
       return;
     }
     opts.forEach(function (o) { select.appendChild(el("option", { value: o.id, text: o.label })); });
@@ -2892,17 +3082,18 @@
     var labelId = safeExId(exId);
     var P = progressData();
     var exIndex = exerciseIndex();
-    var points = ONE_RM.e1rmSeries(P.workouts, exId);
-    var best = ONE_RM.best1RM(P.workouts, exId);
+    var formula = getSettings().formula;
+    var points = ONE_RM.e1rmSeries(P.workouts, exId, formula);
+    var best = ONE_RM.best1RM(P.workouts, exId, formula);
     var chartEl = $("#progress-chart");
     if (!points.length) {
-      chartEl.innerHTML = '<div class="chart-empty">No estimable sets (weight + reps) for this exercise yet.</div>';
+      chartEl.innerHTML = '<div class="chart-empty">' + esc(t("progress.noEstimable")) + '</div>';
     } else {
-      CHART.lineChart(chartEl, { points: points, h: 170, unit: "", goal: null, ariaLabel: (labelId || "exercise") + " estimated 1RM" });
+      CHART.lineChart(chartEl, { points: points, h: 170, unit: "", goal: null, ariaLabel: (labelId || "exercise") + " " + t("progress.e1rm") });
     }
     $("#progress-best").textContent = best
-      ? "All-time best estimated 1RM: " + best.est + " (from " + best.w + "\u00d7" + best.r + " on " + (best.d || "") + ")."
-      : "No estimated 1RM yet \u2014 log weight sets with reps in the Tracker.";
+      ? t("progress.bestAllTime", { est: best.est, w: best.w, r: best.r, d: best.d || "" })
+      : t("progress.noBest");
     suggestNext(P.workouts, exId);
 
     var tbody = $("#progress-history");
@@ -2915,7 +3106,7 @@
       var sets = entry.sets || [];
       var volume = SET_H.workoutVolume({ entries: [entry] });
       var reps = sets.reduce(function (n, s) { return n + (Number(s.r) || 0); }, 0);
-      var bestIn = ONE_RM.bestSetOf(entry);
+      var bestIn = ONE_RM.bestSetOf(entry, formula);
       tbody.appendChild(el("tr", {}, [
         el("td", { text: w.d }),
         el("td", { text: String(sets.length) }),
@@ -2925,7 +3116,7 @@
       ]));
       rows++;
     });
-    empty.textContent = rows ? "" : "No logged history for this exercise yet.";
+    empty.textContent = rows ? "" : t("progress.noExerciseHistory");
   }
 
   /* ==================== REMAINING PARITY FEATURES ==================== */
@@ -2959,7 +3150,7 @@
       item.warmup = value === "warmup";
     }, readOnly);
     return el("label", { style: "display:flex;flex-direction:column;gap:3px;font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);" }, [
-      document.createTextNode("Set type"), sel
+      document.createTextNode(t("field.setType")), sel
     ]);
   }
 
@@ -2985,14 +3176,14 @@
     var host = $("#progress-prs");
     if (!host) return;
     host.innerHTML = "";
-    if (!PR_RECORDS) { host.appendChild(el("p", { class: "card-muted", text: "PR records module not loaded." })); return; }
+    if (!PR_RECORDS) { host.appendChild(el("p", { class: "card-muted", text: t("progress.prModuleMissing") })); return; }
     var groups = PR_RECORDS.allRecords(workouts || []);
     if (!groups.length) {
-      host.appendChild(el("p", { class: "card-muted", style: "margin:0;", text: "No completed working sets yet. Log weight-and-rep sets in the Tracker and your best set for each rep range will appear here." }));
+      host.appendChild(el("p", { class: "card-muted", style: "margin:0;", text: t("progress.prEmpty") }));
       return;
     }
     var table = el("table", { class: "table" }, [
-      el("thead", {}, [el("tr", {}, ["Exercise"].concat(PR_RECORDS.BUCKETS.map(function (b) { return b.label; })).map(function (h) { return el("th", { text: h }); }))]),
+      el("thead", {}, [el("tr", {}, [t("ui.exercise")].concat(PR_RECORDS.BUCKETS.map(function (b) { return b.label; })).map(function (h) { return el("th", { text: h }); }))]),
       el("tbody", {}, groups.map(function (group) {
         var by = {};
         group.records.forEach(function (r) { by[r.bucket] = r; });
@@ -3027,9 +3218,9 @@
   function renderCoachPanel(host, workouts) {
     if (!host) return;
     host.innerHTML = "";
-    if (!COACH) { host.appendChild(el("p", { class: "card-muted", style: "margin:0;", text: "Local coach module not loaded." })); return; }
+    if (!COACH) { host.appendChild(el("p", { class: "card-muted", style: "margin:0;", text: t("coach.moduleMissing") })); return; }
     var tips = COACH.buildTips({ workouts: coachInputWorkouts(workouts), bodyweight: loadBW() }, { today: todayStr() });
-    if (!tips || !tips.length) { host.appendChild(el("p", { class: "card-muted", style: "margin:0;", text: "Nothing needs attention right now." })); return; }
+    if (!tips || !tips.length) { host.appendChild(el("p", { class: "card-muted", style: "margin:0;", text: t("coach.steady") })); return; }
     var list = el("div", { class: "list" });
     tips.slice(0, 5).forEach(function (tip) {
       var color = tip.level === "warn" ? "var(--warn)" : tip.level === "good" ? "var(--ok)" : "var(--gold)";
@@ -3038,7 +3229,7 @@
         el("div", { class: "content" }, [
           el("h4", { style: "margin:0;", text: tip.title }),
           el("p", { class: "card-muted", style: "margin:2px 0 0;font-size:.8rem;", text: tip.detail }),
-          tip.why ? el("p", { class: "card-muted", style: "margin:2px 0 0;font-size:.7rem;", text: "Why: " + tip.why }) : null
+          tip.why ? el("p", { class: "card-muted", style: "margin:2px 0 0;font-size:.7rem;", text: t("coach.why") + ": " + tip.why }) : null
         ])
       ]));
     });
@@ -3101,6 +3292,7 @@
     CALC_VALUES = {};
     calc.fields.forEach(function (f) {
       var value = f.default != null ? f.default : "";
+      if (CALC_CURRENT === "one-rm" && f.id === "formula") value = getSettings().formula;
       CALC_VALUES[f.id] = value;
       host.appendChild(el("div", { class: "field" }, [
         el("label", { class: "field-label", for: "calc-field-" + f.id, text: f.label }),
@@ -3222,7 +3414,7 @@
     renderBuilder();
     var editor = $("#session-editor");
     if (editor && editor.scrollIntoView) editor.scrollIntoView({ behavior: "smooth", block: "start" });
-    toast("Built a session draft from " + picks.length + " exercises");
+    toast(t("toast.bodyMapBuilt", { count: picks.length }));
   }
 
   function renderBodyMapBuilder() {
@@ -3230,20 +3422,20 @@
     if (!host) return;
     host.innerHTML = "";
     if (!BODY_BUILDER || !MUSC) {
-      host.appendChild(el("p", { class: "card-muted", text: "Body-map builder module not loaded." }));
+      host.appendChild(el("p", { class: "card-muted", text: t("bodyMap.moduleMissing") }));
       return;
     }
     var toolbar = el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;" });
     ["front", "back"].forEach(function (view) {
       toolbar.appendChild(el("button", {
         class: "chip" + (BODY_MAP.view === view ? " active" : ""), type: "button",
-        "aria-pressed": String(BODY_MAP.view === view), text: view === "front" ? "Front" : "Back",
+        "aria-pressed": String(BODY_MAP.view === view), text: view === "front" ? t("bodyMap.front") : t("bodyMap.back"),
         onclick: function () { BODY_MAP.view = view; renderBodyMapBuilder(); }
       }));
     });
     if (BODY_MAP.selected.length) {
       toolbar.appendChild(el("button", {
-        class: "btn btn-ghost btn-sm", type: "button", text: "Clear selection",
+        class: "btn btn-ghost btn-sm", type: "button", text: t("bodyMap.clear"),
         onclick: function () { BODY_MAP.selected = BODY_BUILDER.clearSelection(); renderBodyMapBuilder(); }
       }));
     }
@@ -3271,12 +3463,12 @@
 
     var panel = el("div", { style: "flex:1;min-width:220px;" });
     var selectedLabels = BODY_MAP.selected.map(function (id) { return MUSC.labelOf(id); });
-    panel.appendChild(el("p", { class: "card-muted", style: "margin:0 0 6px;font-size:.78rem;", text: selectedLabels.length ? "Selected: " + selectedLabels.join(", ") : "Tap a region to pick target muscles." }));
+    panel.appendChild(el("p", { class: "card-muted", style: "margin:0 0 6px;font-size:.78rem;", text: selectedLabels.length ? t("bodyMap.selected", { list: selectedLabels.join(", ") }) : t("bodyMap.tap") }));
     if (BODY_MAP.selected.length) {
       var chips = el("div", { class: "tag-row", style: "margin-bottom:8px;" });
       BODY_MAP.selected.forEach(function (id) {
         chips.appendChild(el("button", {
-          class: "tags", type: "button", title: "Remove " + MUSC.labelOf(id), text: MUSC.labelOf(id) + " \u00d7",
+          class: "tags", type: "button", title: t("action.remove") + " " + MUSC.labelOf(id), text: MUSC.labelOf(id) + " \u00d7",
           onclick: function () { BODY_MAP.selected = BODY_MAP.selected.filter(function (x) { return x !== id; }); renderBodyMapBuilder(); }
         }));
       });
@@ -3284,25 +3476,25 @@
     }
     var matches = BODY_MAP.selected.length ? BODY_BUILDER.matchingExercises(allExercises(), BODY_MAP.selected, 12) : [];
     if (!BODY_MAP.selected.length) {
-      panel.appendChild(el("p", { class: "card-muted", style: "font-size:.8rem;", text: "Matching exercises from the library will appear here." }));
+      panel.appendChild(el("p", { class: "card-muted", style: "font-size:.8rem;", text: t("bodyMap.hint") }));
     } else if (!matches.length) {
-      panel.appendChild(el("p", { class: "card-muted", style: "font-size:.8rem;", text: "No library exercises match those muscles yet." }));
+      panel.appendChild(el("p", { class: "card-muted", style: "font-size:.8rem;", text: t("bodyMap.noMatches") }));
     } else {
-      panel.appendChild(el("p", { class: "card-muted", style: "margin:0 0 6px;font-size:.78rem;", text: matches.length + " matching exercise(s)" }));
+      panel.appendChild(el("p", { class: "card-muted", style: "margin:0 0 6px;font-size:.78rem;", text: t("bodyMap.matches", { count: matches.length }) }));
       var list = el("div", { class: "list" });
       matches.slice(0, 8).forEach(function (m) {
         var ex = m.exercise;
         list.appendChild(el("div", { class: "list-item", style: "display:flex;justify-content:space-between;gap:8px;align-items:center;" }, [
           el("div", { class: "content" }, [
             el("h4", { style: "margin:0;font-size:.9rem;", text: ex.name }),
-            el("p", { class: "card-muted", style: "margin:0;font-size:.72rem;", text: (ex.equipment || "No equipment") + " \u00b7 matches " + m.hits.map(function (h) { return MUSC.labelOf(h); }).join(", ") })
+            el("p", { class: "card-muted", style: "margin:0;font-size:.72rem;", text: (ex.equipment || t("library.noEquipment")) + " \u00b7 " + t("bodyMap.matchesLabel") + " " + m.hits.map(function (h) { return MUSC.labelOf(h); }).join(", ") })
           ]),
-          el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Guide", "aria-label": "Preview " + ex.name, onclick: function () { openExerciseModal(ex.id); } })
+          el("button", { class: "btn btn-ghost btn-sm", type: "button", text: t("bodyMap.guide"), "aria-label": t("action.preview") + " " + ex.name, onclick: function () { openExerciseModal(ex.id); } })
         ]));
       });
       panel.appendChild(list);
       var picks = matches.slice(0, 6).map(function (m) { return m.exercise; });
-      var build = el("button", { class: "btn btn-gold btn-sm", type: "button", style: "margin-top:8px;", text: "Build session from " + picks.length + " match" + (picks.length === 1 ? "" : "es") });
+      var build = el("button", { class: "btn btn-gold btn-sm", type: "button", style: "margin-top:8px;", text: t("bodyMap.build", { count: picks.length }) });
       build.addEventListener("click", function () { buildSessionFromBodyMap(picks); });
       panel.appendChild(build);
     }
@@ -3326,9 +3518,9 @@
     var newRegs = res.regiments.filter(function (r) { return !regKnown[r.id]; });
     if (newRegs.length) saveRegiments(regs.concat(newRegs));
     if (newRegs.length) {
-      toast("Created " + newRegs.length + " week regiment(s)" + (fresh.length ? " and " + fresh.length + " deload session(s)" : ""));
+      toast(t("rotation.created", { weeks: newRegs.length, deloads: fresh.length }));
     } else {
-      toast("Those rotation weeks are already in Regiments");
+      toast(t("rotation.alreadyCreated"));
     }
     renderBuilder();
   }
@@ -3337,33 +3529,33 @@
     var host = $("#rotation-planner");
     if (!host) return;
     host.innerHTML = "";
-    if (!CYCLES) { host.appendChild(el("p", { class: "card-muted", text: "Training-cycles module not loaded." })); return; }
-    host.appendChild(el("h3", { class: "card-title", style: "font-size:1rem;", text: "Rotations & deload planner" }));
-    host.appendChild(el("p", { class: "card-muted", style: "margin:0 0 10px;font-size:.8rem;", text: "Cycle saved sessions across weeks and turn every Nth week into a deload (about half the working sets, lower RPE). Creates ordinary regiments you can edit and plan." }));
+    if (!CYCLES) { host.appendChild(el("p", { class: "card-muted", text: t("rotation.moduleMissing") })); return; }
+    host.appendChild(el("h3", { class: "card-title", style: "font-size:1rem;", text: t("rotation.title") }));
+    host.appendChild(el("p", { class: "card-muted", style: "margin:0 0 10px;font-size:.8rem;", text: t("rotation.desc") }));
 
     var controls = el("div", { style: "display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px;" });
-    var nameIn = el("input", { class: "input", type: "text", value: ROTATION.name, placeholder: "Rotation name (e.g. Strength Build)", style: "max-width:240px;", "aria-label": "Rotation name" });
+    var nameIn = el("input", { class: "input", type: "text", value: ROTATION.name, placeholder: t("rotation.namePh"), style: "max-width:240px;", "aria-label": t("rotation.nameAria") });
     nameIn.addEventListener("input", function () { ROTATION.name = nameIn.value; });
     controls.appendChild(nameIn);
     var weeksIn = el("input", { class: "input", type: "number", min: "1", max: "52", value: String(ROTATION.weeks), style: "max-width:78px;", "aria-label": "Rotation weeks" });
     weeksIn.addEventListener("input", function () { ROTATION.weeks = Math.max(1, Math.min(52, parseInt(weeksIn.value, 10) || 4)); });
     weeksIn.addEventListener("change", function () { renderRotationPlanner(); });
-    controls.appendChild(el("label", { style: "font-size:.74rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;" }, [el("span", { text: "Weeks" }), weeksIn]));
+    controls.appendChild(el("label", { style: "font-size:.74rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;" }, [el("span", { text: t("rotation.weeks") }), weeksIn]));
     var deloadIn = el("input", { class: "input", type: "number", min: "0", max: "12", value: String(ROTATION.deloadEvery), style: "max-width:68px;", "aria-label": "Deload every N weeks (0 = off)" });
     deloadIn.addEventListener("input", function () { ROTATION.deloadEvery = Math.max(0, Math.min(12, parseInt(deloadIn.value, 10) || 0)); });
     deloadIn.addEventListener("change", function () { renderRotationPlanner(); });
-    controls.appendChild(el("label", { style: "font-size:.74rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;" }, [el("span", { text: "Deload every" }), deloadIn, el("span", { text: "weeks (0 = off)" })]));
+    controls.appendChild(el("label", { style: "font-size:.74rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;" }, [el("span", { text: t("rotation.deloadEvery") }), deloadIn, el("span", { text: t("rotation.weeksOff") })]));
     var weekendBox = el("input", { type: "checkbox", checked: !!ROTATION.includeWeekends, "aria-label": "Include weekends" });
     weekendBox.addEventListener("change", function () { ROTATION.includeWeekends = weekendBox.checked; renderRotationPlanner(); });
-    controls.appendChild(el("label", { style: "font-size:.74rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;" }, [weekendBox, el("span", { text: "Include weekends" })]));
+    controls.appendChild(el("label", { style: "font-size:.74rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;" }, [weekendBox, el("span", { text: t("rotation.includeWeekends") })]));
     var taperBox = el("input", { type: "checkbox", checked: !!ROTATION.taper, "aria-label": "Taper final week" });
     taperBox.addEventListener("change", function () { ROTATION.taper = taperBox.checked; renderRotationPlanner(); });
-    controls.appendChild(el("label", { style: "font-size:.74rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;" }, [taperBox, el("span", { text: "Taper final week" })]));
+    controls.appendChild(el("label", { style: "font-size:.74rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;" }, [taperBox, el("span", { text: t("rotation.taper") })]));
     host.appendChild(controls);
 
     var sessions = getSessions();
     var chips = el("div", { class: "chip-row", style: "margin:4px 0 10px;" });
-    if (!sessions.length) chips.appendChild(el("p", { class: "card-muted", style: "margin:0;font-size:.8rem;", text: "Save a session first, then pick it for the rotation." }));
+    if (!sessions.length) chips.appendChild(el("p", { class: "card-muted", style: "margin:0;font-size:.8rem;", text: t("rotation.noSessions") }));
     sessions.forEach(function (s) {
       var on = !!ROTATION.selected[s.id];
       chips.appendChild(el("button", {
@@ -3382,14 +3574,14 @@
         var dayText = wk.days.filter(function (d) { return d.sessions.length; }).map(function (d) {
           return d.name + ": " + d.sessions.map(function (id) { return sessionName(id); }).join(", ");
         }).join("  |  ");
-        box.appendChild(el("p", { style: "margin:2px 0;font-size:.78rem;", text: "Week " + wk.week + " (" + wk.phase + (wk.deload ? ", deload" : "") + "): " + dayText }));
+        box.appendChild(el("p", { style: "margin:2px 0;font-size:.78rem;", text: t("rotation.week", { week: wk.week, phase: wk.phase, deload: wk.deload ? t("rotation.deloadSuffix") : "", days: dayText }) }));
       });
-      if (preview.length > 6) box.appendChild(el("p", { class: "card-muted", style: "margin:2px 0;font-size:.74rem;", text: "+" + (preview.length - 6) + " more week(s)" }));
+      if (preview.length > 6) box.appendChild(el("p", { class: "card-muted", style: "margin:2px 0;font-size:.74rem;", text: "+" + (preview.length - 6) + " " + t("rotation.moreWeeks") }));
       host.appendChild(box);
     }
     var create = el("button", {
       class: "btn btn-gold btn-sm", type: "button", disabled: !ids.length,
-      text: ids.length ? "Create rotation (" + ids.length + " session(s), " + opts.weeks + " week(s))" : "Pick sessions to rotate"
+      text: ids.length ? t("rotation.create", { sessions: ids.length, weeks: opts.weeks }) : t("rotation.pick")
     });
     create.addEventListener("click", function () { createRotationFromPlanner(ids, opts); });
     host.appendChild(create);
@@ -3452,6 +3644,351 @@
     shareText("Battle Rhythm", "H2F workout planning and tracking for Army units \u2014 works offline.", location.origin + location.pathname);
   }
 
+  /* ==================== FREESTYLE, CIRCUIT TIMER, PLAN LINKS ==================== */
+
+  /* ---- freestyle session flow (Tracker) ---- */
+  function renderFreestylePanel() {
+    var panel = $("#freestyle-panel");
+    var btn = $("#start-freestyle-btn");
+    if (!panel) return;
+    panel.classList.toggle("hidden", !FREESTYLE.open);
+    if (btn) {
+      btn.textContent = FREESTYLE.open ? t("freestyle.close") : t("freestyle.start");
+      btn.setAttribute("aria-expanded", String(FREESTYLE.open));
+    }
+    if (!FREESTYLE.open) return;
+    panel.innerHTML = "";
+    var pickRow = el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center;" });
+    var sel = el("select", { class: "select", id: "freestyle-exercise", style: "flex:1;min-width:220px;", "aria-label": "Exercise to add" });
+    sel.appendChild(el("option", { value: "", text: t("freestyle.choose") }));
+    allExercises().forEach(function (e) {
+      sel.appendChild(el("option", { value: e.id, text: e.name + " (" + componentLabel(e.component) + ")" }));
+    });
+    var add = el("button", { class: "btn btn-gold btn-sm", type: "button", id: "freestyle-add", text: t("freestyle.add") });
+    add.addEventListener("click", function () {
+      var id = sel.value;
+      if (!id) { toast(t("toast.pickExercise")); return; }
+      if (FREESTYLE.picks.indexOf(id) === -1) FREESTYLE.picks.push(id);
+      renderFreestylePanel();
+    });
+    pickRow.appendChild(sel);
+    pickRow.appendChild(add);
+    panel.appendChild(pickRow);
+
+    if (!FREESTYLE.picks.length) {
+      panel.appendChild(el("p", { class: "card-muted", style: "margin:10px 0 0;font-size:.8rem;", text: t("freestyle.empty") }));
+      return;
+    }
+    var chips = el("div", { class: "chip-row", style: "margin-top:10px;" });
+    FREESTYLE.picks.forEach(function (id) {
+      var ex = exerciseById(id);
+      if (!ex) return;
+      var chip = el("span", { class: "tags", style: "display:inline-flex;align-items:center;gap:6px;" }, [
+        document.createTextNode(ex.name),
+        el("button", { class: "btn-icon", type: "button", text: "\u00d7", title: t("action.remove") + " " + ex.name, "aria-label": t("action.remove") + " " + ex.name, onclick: function () {
+          FREESTYLE.picks = FREESTYLE.picks.filter(function (x) { return x !== id; });
+          renderFreestylePanel();
+        } })
+      ]);
+      chips.appendChild(chip);
+    });
+    panel.appendChild(chips);
+    var start = el("button", { class: "btn btn-gold btn-sm", type: "button", id: "freestyle-start", style: "margin-top:10px;", text: t("freestyle.startCount", { count: FREESTYLE.picks.length }) });
+    start.addEventListener("click", startFreestyleSession);
+    panel.appendChild(start);
+  }
+
+  function startFreestyleSession() {
+    if (!FREESTYLE.picks.length) return;
+    var date = ($("#track-date") && $("#track-date").value) || STATE.date || todayStr();
+    var s = blankSession();
+    s.id = "freestyle-" + uid();
+    s.name = "Freestyle " + fmtDate(date) + " (" + FREESTYLE.picks.length + ")";
+    s.duration = 45;
+    s.rpe = 7;
+    s.format = "session";
+    s.tags = ["Freestyle"];
+    s.notes = "";
+    s.safetyConfirmed = true;
+    s.phases.activity.items = FREESTYLE.picks.map(function (id) {
+      var ex = exerciseById(id);
+      return ex ? newItemFromExercise(ex) : null;
+    }).filter(Boolean);
+    if (!s.phases.activity.items.length) { toast(t("toast.pickOneExercise")); return; }
+    var all = getSessions();
+    all.push(s);
+    saveSessions(all);
+    store(KEYS.trackerActive, { sessionId: s.id, date: date });
+    STATE.date = date;
+    STATE.focus = null;
+    FREESTYLE.open = false;
+    FREESTYLE.picks = [];
+    renderTracker();
+    renderFreestylePanel();
+    toast(t("toast.freestyleStarted", { count: s.phases.activity.items.length }));
+  }
+
+  /* ---- circuit / interval timer (Tracker) ---- */
+  function clearCircuitInterval() {
+    if (CIRCUIT.timerId) { clearInterval(CIRCUIT.timerId); CIRCUIT.timerId = null; }
+  }
+
+  function circuitSeconds(text) {
+    if (TIMER_CORE) return TIMER_CORE.fromDurationStr(String(text == null ? "" : text));
+    var n = parseInt(text, 10);
+    return isFinite(n) && n >= 0 ? n : 0;
+  }
+
+  function parseCircuitInputs() {
+    return {
+      rounds: parseInt(CIRCUIT.inputs.rounds, 10) || 3,
+      work: circuitSeconds(CIRCUIT.inputs.work),
+      rest: circuitSeconds(CIRCUIT.inputs.rest)
+    };
+  }
+
+  function circuitPlan() {
+    if (!CIRCUIT.plan) CIRCUIT.plan = CT.createPlan(parseCircuitInputs());
+    return CIRCUIT.plan;
+  }
+
+  function circuitElapsedNow() {
+    return CIRCUIT.running ? CIRCUIT.elapsed + (performance.now() - CIRCUIT.startedAt) : CIRCUIT.elapsed;
+  }
+
+  function updateCircuitDisplay() {
+    var timeEl = $("#circuit-timer-time");
+    if (!timeEl) return;
+    var plan = circuitPlan();
+    var st = CT.at(plan, circuitElapsedNow());
+    if (st && st.done) {
+      CIRCUIT.elapsed = plan.totalMs;
+      if (CIRCUIT.running) { CIRCUIT.running = false; clearCircuitInterval(); }
+      st = CT.at(plan, plan.totalMs);
+    }
+    var phaseEl = $("#circuit-timer-phase");
+    var statusEl = $("#circuit-timer-status");
+    var toggle = $("#circuit-timer-toggle");
+    timeEl.textContent = CT.format(st ? st.remainingMs : 0);
+    if (phaseEl) {
+      phaseEl.textContent = st.done
+        ? t("circuit.completeRounds", { count: st.totalRounds })
+        : t("circuit.roundOf", { round: st.round, total: st.totalRounds, phase: st.kind === "work" ? t("circuit.work") : t("circuit.rest") });
+    }
+    if (statusEl) statusEl.textContent = st.done ? t("circuit.complete") : (CIRCUIT.running ? t("circuit.running") : (CIRCUIT.elapsed > 0 ? t("circuit.paused") : t("circuit.ready")));
+    if (toggle) toggle.textContent = CIRCUIT.running ? t("circuit.pause") : (st.done ? t("circuit.restart") : (CIRCUIT.elapsed > 0 ? t("circuit.resume") : t("ui.start")));
+  }
+
+  function circuitTick() {
+    var plan = circuitPlan();
+    var st = CT.at(plan, circuitElapsedNow());
+    if (st && st.done) {
+      CIRCUIT.elapsed = plan.totalMs;
+      CIRCUIT.running = false;
+      clearCircuitInterval();
+    }
+    updateCircuitDisplay();
+    if (!CIRCUIT.running) clearCircuitInterval();
+  }
+
+  function toggleCircuitTimer() {
+    var plan = circuitPlan();
+    if (CIRCUIT.running) {
+      CIRCUIT.elapsed = Math.min(plan.totalMs, circuitElapsedNow());
+      CIRCUIT.running = false;
+      clearCircuitInterval();
+      updateCircuitDisplay();
+      return;
+    }
+    /* A fresh start or restart picks up unsaved config edits; a paused
+     * mid-session timer keeps its original plan. */
+    if (CIRCUIT.elapsed === 0 || CIRCUIT.elapsed >= plan.totalMs) {
+      CIRCUIT.plan = CT.createPlan(parseCircuitInputs());
+      plan = CIRCUIT.plan;
+      CIRCUIT.elapsed = 0;
+    }
+    CIRCUIT.running = true;
+    CIRCUIT.startedAt = performance.now();
+    clearCircuitInterval();
+    CIRCUIT.timerId = setInterval(circuitTick, 200);
+    updateCircuitDisplay();
+  }
+
+  function resetCircuitTimerRun() {
+    CIRCUIT.running = false;
+    clearCircuitInterval();
+    CIRCUIT.elapsed = 0;
+    updateCircuitDisplay();
+  }
+
+  function applyCircuitInputs() {
+    CIRCUIT.plan = CT.createPlan(parseCircuitInputs());
+    CIRCUIT.running = false;
+    clearCircuitInterval();
+    CIRCUIT.elapsed = 0;
+    updateCircuitDisplay();
+  }
+
+  function skipCircuitSegment() {
+    var plan = circuitPlan();
+    var now = circuitElapsedNow();
+    var next = CT.nextSegmentStartMs(plan, now);
+    if (CIRCUIT.running) {
+      CIRCUIT.elapsed = next;
+      CIRCUIT.startedAt = performance.now();
+      if (next >= plan.totalMs) { CIRCUIT.elapsed = plan.totalMs; CIRCUIT.running = false; clearCircuitInterval(); }
+    } else {
+      CIRCUIT.elapsed = next;
+    }
+    updateCircuitDisplay();
+  }
+
+  function syncCircuitSession(session) {
+    if (session && session.format === "circuit" && CIRCUIT.sessionId !== session.id) {
+      CIRCUIT.sessionId = session.id;
+      var c = session.circuit || {};
+      CIRCUIT.inputs = {
+        rounds: String(c.rounds || 3),
+        work: String(c.work || "45 sec"),
+        rest: String(c.rest || "30 sec")
+      };
+      CIRCUIT.plan = null;
+      CIRCUIT.elapsed = 0;
+      CIRCUIT.running = false;
+      clearCircuitInterval();
+    } else if (!session) {
+      CIRCUIT.sessionId = null;
+    }
+  }
+
+  function renderCircuitTimer(session) {
+    var host = $("#circuit-timer");
+    if (!host) return;
+    host.innerHTML = "";
+    if (!CT || !TIMER_CORE) {
+      host.appendChild(el("p", { class: "card-muted", style: "margin:0;", text: t("circuit.moduleMissing") }));
+      return;
+    }
+    syncCircuitSession(session);
+    var fields = el("div", { style: "display:flex;gap:10px;flex-wrap:wrap;align-items:end;" });
+    function cfgField(label, key, width) {
+      var input = el("input", { class: "input", type: "text", value: CIRCUIT.inputs[key] || "", "aria-label": label, style: "max-width:" + width + "px;" });
+      input.addEventListener("input", function () { CIRCUIT.inputs[key] = input.value; });
+      return el("label", { style: "font-size:.72rem;color:var(--text-muted);display:flex;flex-direction:column;gap:3px;" }, [
+        el("span", { text: label }), input
+      ]);
+    }
+    fields.appendChild(cfgField(t("circuit.rounds"), "rounds", 70));
+    fields.appendChild(cfgField(t("circuit.workInput"), "work", 130));
+    fields.appendChild(cfgField(t("circuit.restInput"), "rest", 130));
+    var apply = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: t("circuit.apply") });
+    apply.addEventListener("click", applyCircuitInputs);
+    fields.appendChild(apply);
+    host.appendChild(fields);
+
+    var readout = el("div", { style: "display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:12px;" }, [
+      el("time", { id: "circuit-timer-time", role: "timer", "aria-live": "off", style: "font-family:var(--font-display);font-size:2.2rem;font-weight:700;color:var(--gold);line-height:1;" }),
+      el("div", {}, [
+        el("div", { id: "circuit-timer-phase", style: "font-size:.82rem;color:var(--text);" }),
+        el("div", { class: "card-muted", style: "font-size:.74rem;", text: t("circuit.hint") })
+      ])
+    ]);
+    host.appendChild(readout);
+
+    var controls = el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;" });
+    var toggle = el("button", { class: "btn btn-gold btn-sm", type: "button", id: "circuit-timer-toggle", text: t("ui.start") });
+    toggle.addEventListener("click", toggleCircuitTimer);
+    var skip = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: t("circuit.skip") });
+    skip.addEventListener("click", skipCircuitSegment);
+    var reset = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: t("ui.reset") });
+    reset.addEventListener("click", resetCircuitTimerRun);
+    controls.appendChild(toggle);
+    controls.appendChild(skip);
+    controls.appendChild(reset);
+    host.appendChild(controls);
+    updateCircuitDisplay();
+  }
+
+  /* ---- plan link + QR share ---- */
+  function customShareSessions() {
+    return getSessions().filter(function (s) { return !isPreset(s); });
+  }
+
+  function openPlanShareModal() {
+    if (!PLAN || typeof PLAN.encodePlanLink !== "function") { toast(t("plan.moduleMissing")); return; }
+    var custom = customShareSessions();
+    var regiments = getRegiments();
+    if (!custom.length && !regiments.length) { toast(t("plan.nothingToShare")); return; }
+    var payload = PLAN.encodePlanLink(custom, regiments);
+    var url = location.href.split("#")[0] + "#plan=" + payload;
+    var input = $("#plan-share-url");
+    var qrHost = $("#plan-share-qr");
+    var note = $("#plan-share-note");
+    if (input) input.value = url;
+    if (qrHost) qrHost.innerHTML = "";
+    var qrOk = false;
+    if (url.length > 2900) {
+      if (note) note.textContent = t("plan.tooLarge");
+    } else if (!QR) {
+      if (note) note.textContent = t("plan.qrMissing");
+    } else {
+      try {
+        var svg = QR.svg(url, { scale: 4, label: t("plan.qrLabel") });
+        if (qrHost) qrHost.innerHTML = svg;
+        qrOk = true;
+      } catch (e) {
+        if (note) note.textContent = t("plan.qrFailed");
+      }
+    }
+    if (qrOk && note) {
+      note.textContent = t("plan.qrNote", { sessions: custom.length, regiments: regiments.length, length: url.length });
+    }
+    var dl = $("#plan-share-qr-download");
+    if (dl) dl.disabled = !qrOk;
+    $("#plan-share-modal").classList.remove("hidden");
+    if (input) { input.focus(); input.select(); }
+  }
+
+  function closePlanShareModal() {
+    var modal = $("#plan-share-modal");
+    if (modal) modal.classList.add("hidden");
+    if (lastModalFocus && lastModalFocus.focus) lastModalFocus.focus();
+  }
+
+  function downloadPlanQr() {
+    var host = $("#plan-share-qr");
+    var svg = host && host.querySelector("svg");
+    if (!svg) { toast(t("plan.noQrDownload")); return; }
+    var blob = new Blob([svg.outerHTML], { type: "image/svg+xml" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "battle-rhythm-plan-qr.svg";
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function importPlanFromHash() {
+    if (!PLAN || typeof PLAN.importPlanLink !== "function") return false;
+    var hash = window.location.hash || "";
+    if (hash.indexOf("plan=") === -1) return false;
+    var imported = 0;
+    try {
+      var res = PLAN.importPlanLink(hash, { sessions: getSessions(), regiments: getRegiments() });
+      imported = res.added || 0;
+      if (imported) {
+        saveSessions(res.sessions);
+        saveRegiments(res.regiments);
+        toast(t("plan.imported", { count: imported }));
+      } else {
+        toast(t("plan.alreadySaved"));
+      }
+    } catch (e) {
+      toast(t("plan.importFailed", { reason: e && e.message ? e.message : "invalid link" }));
+    }
+    try { history.replaceState(null, "", "#builder"); } catch (err) {}
+    return imported > 0;
+  }
+
   /* ==================== INIT / EVENTS ==================== */
 
   function suggestNext(workouts, exId) {
@@ -3475,12 +4012,12 @@
       : { id: exId, mode: "reps", prog: "linear", sets: done.length, reps: done.reduce(function (m, s) { return Math.max(m, Number(s.r) || 0); }, 0), weight: w, inc: 5 };
     var p = PROG.nextPrescription(workouts, cfg, {});
     if (!p || p.kind === "off") return;
-    var head = p.kind === "deload" ? "Deload to" : p.kind === "up" ? "Suggested next" : "Next target";
+    var head = p.kind === "deload" ? t("progress.deloadTo") : p.kind === "up" ? t("progress.suggestedNext") : t("progress.nextTarget");
     var val = timed ? String(p.sec || cfg.sec) + "s"
       : p.weight ? String(p.weight) + " \u00d7 " + (p.reps || cfg.reps)
       : String(p.reps || cfg.reps) + " reps";
-    var growth = (p.sets && p.sets !== cfg.sets) ? " (" + p.sets + " sets)" : "";
-    el2.textContent = head + ": " + val + growth + " (auto progression)";
+    var growth = (p.sets && p.sets !== cfg.sets) ? " (" + p.sets + " " + t("tracker.sets") + ")" : "";
+    el2.textContent = head + ": " + val + growth + " (" + t("progress.autoProgression") + ")";
   }
 
   /* WCAG 1.4.11: every level-1..4 cell must clear 3:1 against --bg so
@@ -3504,17 +4041,17 @@
         grid.appendChild(el("span", {
           style: "width:9px;height:9px;border-radius:2px;background:" + heatColor(cell.level) + ";",
           title: cell.iso || "",
-          "aria-label": cell.iso || "no training"
+          "aria-label": cell.iso || t("progress.noTraining")
         }));
       });
     });
     host.appendChild(grid);
     var legend = el("div", { style: "display:flex;gap:6px;align-items:center;font-size:.72rem;color:var(--text-muted);margin-top:8px;" });
-    legend.appendChild(el("span", { text: "Less" }));
+    legend.appendChild(el("span", { text: t("progress.less") }));
     [0, 1, 2, 3, 4].forEach(function (l) {
       legend.appendChild(el("span", { style: "width:9px;height:9px;border-radius:2px;background:" + heatColor(l) + ";", "aria-hidden": "true" }));
     });
-    legend.appendChild(el("span", { text: "More" }));
+    legend.appendChild(el("span", { text: t("progress.more") }));
     host.appendChild(legend);
   }
 
@@ -3536,18 +4073,18 @@
     });
     var rec = REC.muscleRecovery(enriched);
     var ids = Object.keys(rec).filter(function (id) { return id !== "_workout_only"; }).sort();
-    if (!ids.length) { host.appendChild(el("p", { class: "card-muted", text: "Log sets to see muscle recovery." })); return; }
-    host.appendChild(el("p", { class: "card-muted", text: "How fresh each muscle group is for your next session." }));
+    if (!ids.length) { host.appendChild(el("p", { class: "card-muted", text: t("recovery.empty") })); return; }
+    host.appendChild(el("p", { class: "card-muted", text: t("recovery.info") }));
     var list = el("div", { class: "list" });
     ids.forEach(function (id) {
       var r = rec[id];
       var color = r.fresh ? "#7fd08b" : r.tired ? "#e07b52" : "#d8b45a";
-      var state = r.fresh ? "Fresh" : r.tired ? "Tired" : "Recovering";
+      var state = r.fresh ? t("recovery.fresh") : r.tired ? t("recovery.tired") : t("recovery.recovering");
       list.appendChild(el("div", { class: "list-item", style: "display:flex;align-items:center;gap:10px;" }, [
         el("span", { style: "width:10px;height:10px;border-radius:50%;background:" + color + ";" }),
         el("div", { class: "content" }, [
           el("h4", { style: "margin:0;", text: MUSC.labelOf(id) || id }),
-          el("p", { class: "card-muted", style: "margin:0;font-size:.74rem;", text: state + " - " + Math.round(r.days) + "d since training, fatigue " + Math.round(r.fatigue * 100) + "%" })
+          el("p", { class: "card-muted", style: "margin:0;font-size:.74rem;", text: t("recovery.line", { state: state, days: Math.round(r.days), fatigue: Math.round(r.fatigue * 100) }) })
         ])
       ]));
     });
@@ -3702,6 +4239,26 @@
     if (calcPick) calcPick.addEventListener("change", function () { CALC_CURRENT = calcPick.value; renderCalcFields(); });
     var calcRun = $("#calc-run");
     if (calcRun) calcRun.addEventListener("click", function () { renderCalcResult(); });
+
+    var startFree = $("#start-freestyle-btn");
+    if (startFree) startFree.addEventListener("click", function () {
+      FREESTYLE.open = !FREESTYLE.open;
+      renderFreestylePanel();
+    });
+
+    var planLinkOpen = $("#plan-link-open");
+    if (planLinkOpen) planLinkOpen.addEventListener("click", openPlanShareModal);
+    var planShareClose = $("#plan-share-close");
+    if (planShareClose) planShareClose.addEventListener("click", closePlanShareModal);
+    var planShareCloseBtn = $("#plan-share-close-btn");
+    if (planShareCloseBtn) planShareCloseBtn.addEventListener("click", closePlanShareModal);
+    var planShareCopy = $("#plan-share-copy");
+    if (planShareCopy) planShareCopy.addEventListener("click", function () {
+      var input = $("#plan-share-url");
+      if (input && input.value) doCopy(input.value);
+    });
+    var planShareDl = $("#plan-share-qr-download");
+    if (planShareDl) planShareDl.addEventListener("click", downloadPlanQr);
 
     var installBtn = $("#install-app-btn");
     if (installBtn) installBtn.addEventListener("click", promptInstall);
@@ -3869,6 +4426,21 @@
     });
 
     /* settings + groups bindings */
+    ["settings-unit", "settings-formula", "settings-effort-scale"].forEach(function (id) {
+      var node = $("#" + id);
+      if (!node) return;
+      node.addEventListener("change", function () {
+        var patch = {};
+        if (id === "settings-unit") patch.unit = node.value;
+        else if (id === "settings-formula") patch.formula = node.value;
+        else patch.effortScale = node.value;
+        saveSettingsPatch(patch);
+        renderSettingsPreferences(t("settings.saved"));
+        if (STATE.view === "progress") renderProgress();
+        else if (STATE.view === "tracker") renderTrackerActive();
+        else if (STATE.view === "home") renderBodyWeight();
+      });
+    });
     $("#settings-btn").addEventListener("click", function () { openSettings(); });
     $("#settings-modal-close").addEventListener("click", function () { $("#settings-modal").classList.add("hidden"); });
     $("#settings-cancel").addEventListener("click", function () { $("#settings-modal").classList.add("hidden"); });
@@ -4063,8 +4635,10 @@
 
   function init() {
     initI18n();
+    applyStaticTranslations();
     startCapabilities();
     seedPresets();
+    importPlanFromHash();
     initInstallPrompt();
     bindEvents();
     nav(initialView());

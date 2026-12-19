@@ -169,10 +169,12 @@ describe('Remaining parity: locales, extras, importers, set types, PRs, coach, c
         .find(c => c.textContent.includes("Goblet Squat")).click();
     `);
     await page.waitFor('!document.querySelector("#ex-modal").classList.contains("hidden")', { label: 'extra exercise guide modal open' });
-    const guide = await page.evaluate('document.querySelector("#ex-modal-body").textContent');
+    const guide = await page.evaluate('document.querySelector("#ex-modal").textContent');
     assert.match(guide, /Goblet Squat/);
     assert.match(guide, /Movement sequence/);
     assert.match(guide, /Coaching steps/);
+    const plateSrc = await page.evaluate('(document.querySelector("#ex-modal-body img.coach-anatomy-plate") || {}).getAttribute ? document.querySelector("#ex-modal-body img.coach-anatomy-plate").getAttribute("src") : ""');
+    assert.match(plateSrc, /assets\/plates\/svg\/fx1-goblet-squat\.svg/);
     await page.run('document.querySelector("#ex-modal-close").click();');
 
     await page.run(`

@@ -193,7 +193,7 @@
       duration: str(it.duration, MAX_TEXT),
       rest: str(it.rest, MAX_TEXT),
       machine: str(it.machine, MAX_TEXT),
-      mode: it.mode === "time" ? "time" : (it.mode === "reps" ? "reps" : (str(it.duration, MAX_TEXT) ? "time" : "reps")),
+      mode: (it.mode === "time" || it.mode === "cardio" || it.mode === "reps") ? it.mode : (str(it.duration, MAX_TEXT) ? "time" : "reps"),
       warmup: !!it.warmup,
       perside: !!it.perside,
       bodyweight: !!it.bodyweight,
@@ -301,6 +301,10 @@
         warmup: setType === "warmup" || !!s.warmup,
         type: setType
       };
+      var setRpe = scalar(s.rpe, MAX_TEXT);
+      var setRir = scalar(s.rir, MAX_TEXT);
+      if (String(setRpe).trim() !== "") row.rpe = setRpe;
+      if (String(setRir).trim() !== "") row.rir = setRir;
       if (String(row.weight) !== "" || String(row.reps) !== "" ||
           String(row.duration) !== "" || String(row.distance) !== "") sets.push(row);
     }
@@ -310,6 +314,7 @@
       weight: scalar(src.weight, MAX_TEXT),
       duration: scalar(src.duration, MAX_TEXT),
       distance: scalar(src.distance, MAX_TEXT),
+      speed: scalar(src.speed, MAX_TEXT),
       rpe: scalar(src.rpe, MAX_TEXT),
       rir: scalar(src.rir, MAX_TEXT),
       notes: str(src.notes, MAX_NOTES)
