@@ -128,7 +128,7 @@ describe('Today dashboard: mobile-first hub, quick start, recap, balance, week s
         routine: document.querySelector('#today-routine').textContent,
         statValues: Array.from(document.querySelectorAll('#today-week-stats .today-stat-value')).map(n => n.textContent.trim()),
         ring: document.querySelector('#today-week-stats .week-ring-label strong').textContent.trim(),
-        legacyStats: document.querySelectorAll('#home-stats .stat').length
+        statsHostRemoved: document.querySelector('#home-stats') === null
       }))()
     `);
     assert.ok(info.dateLabel.length > 5, 'formatted date label');
@@ -144,7 +144,7 @@ describe('Today dashboard: mobile-first hub, quick start, recap, balance, week s
     assert.match(info.routine, /(Start workout|Do again)/);
     assert.deepEqual(info.statValues, ['5,600 lb', '5', '5']);
     assert.equal(info.ring, '1/7');
-    assert.equal(info.legacyStats, 4);
+    assert.equal(info.statsHostRemoved, true);
   });
 
   it('shows the year-in-review recap and structural balance on Progress', async () => {
@@ -308,12 +308,25 @@ describe('Today dashboard: mobile-first hub, quick start, recap, balance, week s
     const mobileHome = await page.evaluate(`
       (() => {
         const today = document.querySelector('#home-today').getBoundingClientRect();
-        const hero = document.querySelector('.hero-dashboard').getBoundingClientRect();
-        return { todayTop: today.top, heroTop: hero.top, quoteHidden: getComputedStyle(document.querySelector('.hero-quote')).display === 'none' };
+        const routines = document.querySelector('#home-routines').getBoundingClientRect();
+        const topbar = document.querySelector('.topbar').getBoundingClientRect();
+        return {
+          todayTop: today.top,
+          routinesTop: routines.top,
+          topbarHeight: topbar.height,
+          menuDisplay: getComputedStyle(document.querySelector('#menu-btn')).display,
+          topNavDisplay: getComputedStyle(document.querySelector('#main-nav')).display,
+          actionsDisplay: getComputedStyle(document.querySelector('.topbar-actions')).display,
+          hero: !!document.querySelector('.hero-dashboard')
+        };
       })()
     `);
-    assert.ok(mobileHome.todayTop < mobileHome.heroTop, 'Today hub leads the mobile home view');
-    assert.equal(mobileHome.quoteHidden, true, 'mobile hero is compact');
+    assert.ok(mobileHome.todayTop < mobileHome.routinesTop, 'Today hub leads the mobile home view');
+    assert.equal(mobileHome.hero, false, 'marketing hero is removed from Home');
+    assert.ok(mobileHome.topbarHeight <= 72, 'mobile top bar stays compact');
+    assert.notEqual(mobileHome.menuDisplay, 'none');
+    assert.equal(mobileHome.topNavDisplay, 'none');
+    assert.equal(mobileHome.actionsDisplay, 'none');
 
     await page.run('document.querySelector("#mobile-start-btn").click();');
     await page.waitFor('!document.querySelector("#start-modal").classList.contains("hidden")', { label: 'mobile FAB opens start modal' });

@@ -31,26 +31,31 @@ describe('UI redesign: dashboard, library pagination, builder/tracker/settings t
     if (site) await site.close();
   });
 
-  it('groups Home into a compact dashboard and moves doctrine overview to Doctrine', async () => {
+  it('keeps Home focused on the Today dashboard and moves doctrine overview to Doctrine', async () => {
     const home = await page.evaluate(`
       (() => ({
         dashboard: !!document.querySelector('.dashboard-grid'),
-        stats: document.querySelectorAll('#home-stats .stat').length,
+        hero: !!document.querySelector('.hero-dashboard'),
+        statsHost: !!document.querySelector('#home-stats'),
+        today: !!document.querySelector('#home-today'),
+        sessionsCollapsed: document.querySelector('#home-sessions-details').open === false,
         weekly: !!document.querySelector('#home-weekly'),
         coach: !!document.querySelector('#home-coach'),
         legacyDomains: !!document.querySelector('#home-domains')
       }))()
     `);
-    assert.deepEqual(home, { dashboard: true, stats: 4, weekly: true, coach: true, legacyDomains: false });
+    assert.deepEqual(home, { dashboard: true, hero: false, statsHost: false, today: true, sessionsCollapsed: true, weekly: true, coach: true, legacyDomains: false });
     await page.run('document.querySelector(\'.nav-btn[data-view="doctrine"]\').click()');
     await page.waitFor(readyFor('doctrine'), { label: 'doctrine view' });
     const doctrine = await page.evaluate(`
       (() => ({
+        quote: document.querySelector('#doctrine-quote').textContent,
         domains: document.querySelectorAll('#doctrine-domains .card').length,
         principles: document.querySelectorAll('#doctrine-principles .card').length,
         session: document.querySelector('#doctrine-session-overview').textContent.length
       }))()
     `);
+    assert.match(doctrine.quote, /movement lethality/);
     assert.ok(doctrine.domains >= 6);
     assert.ok(doctrine.principles >= 3);
     assert.ok(doctrine.session > 50);
@@ -95,6 +100,9 @@ describe('UI redesign: dashboard, library pagination, builder/tracker/settings t
     await page.run('document.querySelector(\'.nav-btn[data-view="tracker"]\').click()');
     await page.waitFor(readyFor('tracker'), { label: 'tracker view' });
     assert.equal(await page.evaluate('document.querySelector("[data-tracker-tool-panel=stopwatch]").classList.contains("active")'), true);
+    assert.equal(await page.evaluate('document.querySelector("#tracker-tools-details").open'), false);
+    assert.equal(await page.evaluate('document.querySelector("#tracker-log-details").open'), false);
+    assert.equal(await page.evaluate('document.querySelector("#tracker-tools-card") === null && document.querySelectorAll("#tracker-tool-tabs").length === 1'), true, 'tools markup is not duplicated');
     await page.run('document.querySelector("#tracker-tool-tabs [data-tracker-tool=circuit]").click();');
     await page.waitFor('document.querySelector("[data-tracker-tool-panel=circuit]").classList.contains("active")', { label: 'circuit tool panel' });
     await page.run('document.querySelector("#tracker-tool-tabs [data-tracker-tool=freestyle]").click();');

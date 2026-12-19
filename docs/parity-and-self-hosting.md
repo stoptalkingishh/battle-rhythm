@@ -37,6 +37,7 @@ working rule.
 | Preferences (unit, 1RM formula, effort scale, week start, dark/light/system theme, 8 accent colors) | `js/app.js` (`br_settings`), `css/styles.css` | Settings → Preferences |
 | UI localization (en/es/fr/de/pt) | `js/data/locale-*.js`, `js/data/i18n.js` | Language selector / static `data-i18n` chrome |
 | Mobile-first Today dashboard (week strip, streak, today's routine, Start workout / Do again, This Week volume/sets/PRs/days ring, routine carousel, bottom nav + Start FAB) | `js/data/activity-insights.js`, `js/app.js` | Home → Today hub and Routines |
+| Mobile-first navigation shell (single app bar, hamburger page drawer with purpose lines/tools, bottom bar Home · Plan · Start · Progress · Library, clear page headers, collapsed Tracker tools/log, Plan tools, Library filters) | `index.html`, `js/app.js`, `css/styles.css` | Header menu button / bottom tab bar; all views |
 | Quick Start workout picker with focus mode, last-time prefills and live New PR callout | `js/data/pr-records.js`, `js/data/set-history.js` | Today hub, routine cards, bottom nav Start FAB |
 | Year-in-review recap with milestone badges | `js/data/activity-insights.js` | Progress → Year in review |
 | Structural-balance ratios between major lifts and weakest-link callout | `js/data/structural-balance.js` | Progress → Structural balance |
