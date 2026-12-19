@@ -374,6 +374,50 @@ describe('Remaining parity: locales, extras, importers, set types, PRs, coach, c
     assert.ok(result.deloadSets.every(sets => Number(sets) <= 1), 'deload halves planned sets');
   });
 
+  it('prefills the tracker result set type from a planned set type', async () => {
+    await page.run('document.querySelector("#new-session-btn").click();');
+    await page.waitFor('!document.querySelector("#session-editor").classList.contains("hidden")', { label: 'new session editor' });
+    await page.run(`
+      const setVal = (el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
+      setVal(document.querySelector("#session-name"), "Planned Set Type Probe");
+      const safety = document.querySelector("#session-safety-confirm");
+      safety.checked = true; safety.dispatchEvent(new Event("change", { bubbles: true }));
+      const activity = document.querySelectorAll("#session-structure > .card")[1];
+      const pick = activity.querySelector(".phase-add select");
+      pick.value = "exercise:s1-deadlift"; pick.dispatchEvent(new Event("change", { bubbles: true }));
+      Array.from(activity.querySelectorAll(".phase-add button")).find(b => b.textContent.trim() === "Add").click();
+    `);
+    await page.waitFor('!!document.querySelector("#session-structure .phase-item")', { label: 'planned deadlift item' });
+    await page.run(`
+      const item = Array.from(document.querySelectorAll("#session-structure .phase-item"))
+        .find(x => x.textContent.includes("Deadlift"));
+      const type = item.querySelector('select[aria-label="Set type for Deadlift"]');
+      type.value = "drop"; type.dispatchEvent(new Event("change", { bubbles: true }));
+      document.querySelector("#session-save").click();
+    `);
+    await page.waitFor('document.querySelector("#session-editor").classList.contains("hidden")', { label: 'session saved' });
+    const sessionId = await page.evaluate('JSON.parse(localStorage.getItem("br_sessions")).find(s => s.name === "Planned Set Type Probe").id');
+
+    await page.run('document.querySelector(\'.nav-btn[data-view="tracker"]\').click();');
+    await page.waitFor(readyFor('tracker'), { label: 'tracker view' });
+    await page.run(`
+      const sel = document.querySelector("#track-session");
+      sel.value = ${JSON.stringify(sessionId)};
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    `);
+    await page.waitFor('document.querySelector("#tracker-active").textContent.includes("Planned Set Type Probe")', { label: 'probe session active' });
+    const prefill = await page.evaluate(`
+      (() => {
+        const row = Array.from(document.querySelectorAll("#tracker-active .tracker-item"))
+          .find(r => r.querySelector(".content h4").textContent === "Deadlift");
+        Array.from(row.querySelectorAll("button")).find(b => b.textContent.trim() === "Log").click();
+        return Array.from(row.querySelector(".log-form").querySelectorAll('select[aria-label="Set type"]')).map(s => s.value);
+      })()
+    `);
+    assert.deepEqual(prefill, ['drop']);
+    await page.run('document.querySelector("#track-date").dispatchEvent(new Event("change", { bubbles: true }));');
+  });
+
   it('shares a session through Web Share and surfaces the install prompt', async () => {
     await page.run('document.querySelector(\'.nav-btn[data-view="home"]\').click()');
     await page.waitFor(readyFor('home'), { label: 'home view' });

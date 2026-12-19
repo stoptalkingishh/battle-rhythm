@@ -191,6 +191,7 @@
       if (/drop/i.test(setType)) type = "drop";
       else if (/fail/i.test(setType)) type = "failure";
       else if (/amrap/i.test(setType)) type = "amrap";
+      else if (/back.?off/i.test(setType)) type = "backoff";
       if (weight == null && !(reps > 0)) { skipped++; return; }
       rowsMap[key].sets.push({
         exercise: exercise,

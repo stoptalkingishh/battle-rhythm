@@ -2179,6 +2179,11 @@
   function buildResultForm(item, res, date, s, onSaved) {
     var kind = TS_OK ? TS.resultKind(item) : "generic";
     var a = (res && res.actual) || {};
+    /* A planned set type (e.g. a drop or back-off set chosen in the Builder)
+     * seeds new result rows; rows already logged keep their own stored types. */
+    var plannedType = "normal";
+    if (item && item.setType) plannedType = SET_TYPES ? SET_TYPES.normalizeType(item.setType) : String(item.setType);
+    else if (item && item.warmup) plannedType = "warmup";
     var form = el("div", { class: "log-form hidden" });
     var inputs = {};
     var fieldBox = function (label, input) {
@@ -2204,7 +2209,7 @@
         rowsHost.appendChild(el("div", { style: "display:flex;gap:8px;align-items:end;flex-wrap:wrap;" }, [fieldBox("Weight", wIn), fieldBox("Reps", rIn), fieldBox("Set type", typeSel), remove]));
       });
       var add = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "+ Set" });
-      add.addEventListener("click", function () { rows.push({ weight: "", reps: "", warmup: false, type: "normal" }); renderRows(); });
+      add.addEventListener("click", function () { rows.push({ weight: "", reps: "", warmup: plannedType === "warmup", type: plannedType }); renderRows(); });
       rowsHost.appendChild(el("div", { style: "margin-top:6px;" }, [add]));
     }
 
@@ -2219,9 +2224,9 @@
         if (sug) {
           var n = Math.max(1, Number(item.sets) || 1);
           rows = [];
-          for (var k = 0; k < n; k++) rows.push({ weight: String(sug.weight), reps: String(sug.reps), warmup: false, type: "normal" });
+          for (var k = 0; k < n; k++) rows.push({ weight: String(sug.weight), reps: String(sug.reps), warmup: plannedType === "warmup", type: plannedType });
         } else {
-          rows = [{ weight: a.weight || "", reps: a.reps || "", warmup: false, type: "normal" }];
+          rows = [{ weight: a.weight || "", reps: a.reps || "", warmup: plannedType === "warmup", type: plannedType }];
         }
       }
       rowsHost = el("div", {});

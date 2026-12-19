@@ -134,3 +134,20 @@ test("workoutsToLogs gives every imported item a store-unique id and accepts ref
   assert.equal(ids.length, 2);
   assert.equal(new Set(ids).size, 2, "imported item ids must not collide across workouts");
 });
+
+test("workout CSV set types map warm-up, drop, AMRAP, failure and back-off", () => {
+  const csv = [
+    "Date,Workout Name,Exercise Name,Weight,Reps,Set Type",
+    "2026-04-01,Types,Deadlift,95,5,warmup",
+    "2026-04-01,Types,Deadlift,185,5,working",
+    "2026-04-01,Types,Deadlift,155,6,backoff",
+    "2026-04-01,Types,Deadlift,135,8,drop set",
+    "2026-04-01,Types,Deadlift,185,3,AMRAP",
+    "2026-04-01,Types,Deadlift,205,1,failure"
+  ].join("\n");
+  const parsed = IMP.parseWorkoutFile(csv);
+  const sets = parsed.workouts[0].entries[0].sets;
+  assert.deepEqual(sets.map((x) => x.type), ["warmup", "normal", "backoff", "drop", "amrap", "failure"]);
+  assert.equal(sets[0].warmup, true);
+  assert.equal(sets[1].warmup, false);
+});
