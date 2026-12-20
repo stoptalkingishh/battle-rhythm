@@ -38,6 +38,7 @@ working rule.
 | UI localization (en/es/fr/de/pt) | `js/data/locale-*.js`, `js/data/i18n.js` | Language selector / static `data-i18n` chrome |
 | Mobile-first Today dashboard (week strip, streak, today's routine, Start workout / Do again, This Week volume/sets/PRs/days ring, routine carousel, bottom nav + Start FAB) | `js/data/activity-insights.js`, `js/app.js` | Home → Today hub and Routines |
 | Mobile-first navigation shell (single app bar, hamburger page drawer with purpose lines/tools, bottom bar Home · Plan · Start · Progress · Library, clear page headers, collapsed Tracker tools/log, Plan tools, Library filters) | `index.html`, `js/app.js`, `css/styles.css` | Header menu button / bottom tab bar; all views |
+| Phase 1 usability fixes (44px-class phone controls, labelled weigh-in/goal fields with validation, weekly plan near Today with Edit schedule + empty Start/Plan actions, Language in Settings, inert/focus-trapped/restoring modals) | `index.html`, `js/app.js`, `css/styles.css` | Home, Settings, Tracker/Plan dialogs |
 | Quick Start workout picker with focus mode, last-time prefills and live New PR callout | `js/data/pr-records.js`, `js/data/set-history.js` | Today hub, routine cards, bottom nav Start FAB |
 | Year-in-review recap with milestone badges | `js/data/activity-insights.js` | Progress → Year in review |
 | Structural-balance ratios between major lifts and weakest-link callout | `js/data/structural-balance.js` | Progress → Structural balance |

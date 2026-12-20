@@ -365,6 +365,8 @@
 
   var copyModalText = "";
   var lastModalFocus = null;
+  var lastModalTrigger = null;
+  var modalIsolated = [];
 
   function hasOpenModal() {
     return $$(".modal").some(function (modal) { return !modal.classList.contains("hidden"); });
@@ -372,17 +374,73 @@
   function rememberModalFocus() {
     if (!hasOpenModal()) lastModalFocus = document.activeElement;
   }
+  function modalFocusable(modal) {
+    if (!modal) return [];
+    return $$("button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])", modal)
+      .filter(function (node) { return node.offsetParent !== null || node === document.activeElement; });
+  }
+  function restoreModalIsolation() {
+    modalIsolated.forEach(function (item) {
+      item.node.inert = item.inert || false;
+      if (item.ariaHidden === null) item.node.removeAttribute("aria-hidden");
+      else item.node.setAttribute("aria-hidden", item.ariaHidden);
+    });
+    modalIsolated = [];
+  }
+  function isolateModalBackground(modal) {
+    restoreModalIsolation();
+    if (!modal) return;
+    Array.prototype.slice.call(document.body.children).forEach(function (node) {
+      if (node === modal || node.classList.contains("modal") || node.id === "toast" || node.id === "print-area" ||
+          node.id === "nav-drawer" || node.id === "drawer-overlay" || node.tagName === "SCRIPT") return;
+      modalIsolated.push({ node: node, inert: node.inert, ariaHidden: node.getAttribute("aria-hidden") });
+      node.inert = true;
+      node.setAttribute("aria-hidden", "true");
+    });
+  }
+  /* Central modal open/close: remembers focus, marks the app background inert
+   * and aria-hidden, locks body scroll, focuses the first useful control, and
+   * restores the trigger when the last dialog closes. */
+  function showModal(modal, focusTarget) {
+    if (!modal) return;
+    if (!hasOpenModal()) {
+      var active = document.activeElement;
+      if (lastModalTrigger && document.contains(lastModalTrigger) && lastModalTrigger.offsetParent !== null) active = lastModalTrigger;
+      else if (!active || active === document.body || active.offsetParent === null) active = $("#menu-btn") || active;
+      lastModalFocus = active;
+    }
+    modal.classList.remove("hidden");
+    modal.removeAttribute("aria-hidden");
+    isolateModalBackground(modal);
+    document.body.classList.add("modal-open");
+    var target = focusTarget || modal.querySelector("[autofocus]") || modalFocusable(modal)[0];
+    if (target && typeof target.focus === "function") {
+      try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+    }
+  }
+  function hideModal(modal, restoreFocus) {
+    if (!modal) return;
+    modal.classList.add("hidden");
+    modal.setAttribute("aria-hidden", "true");
+    if (!hasOpenModal()) {
+      restoreModalIsolation();
+      document.body.classList.remove("modal-open");
+      var ret = lastModalFocus;
+      lastModalFocus = null;
+      lastModalTrigger = null;
+      if (restoreFocus !== false && ret && ret.focus && document.contains(ret)) {
+        try { ret.focus({ preventScroll: true }); } catch (e) { ret.focus(); }
+      }
+    }
+  }
 
   function openCopyModal(text) {
-    rememberModalFocus();
     copyModalText = text;
     $("#copy-area").textContent = text;
-    $("#copy-modal").classList.remove("hidden");
-    $("#copy-btn").focus();
+    showModal($("#copy-modal"), $("#copy-btn"));
   }
   function closeCopyModal() {
-    $("#copy-modal").classList.add("hidden");
-    if (lastModalFocus && lastModalFocus.focus) lastModalFocus.focus();
+    hideModal($("#copy-modal"));
   }
 
   function doCopy(text) {
@@ -476,31 +534,80 @@
     else chartBox.appendChild(el("p", { class: "card-muted", text: t("bw.trendHint") }));
     host.appendChild(chartBox);
 
-    var dateIn = el("input", { class: "input", type: "date", value: todayStr() });
-    var weightIn = el("input", { class: "input", type: "number", step: "0.1", placeholder: t("field.weight") });
-    var unitSel = el("select", { class: "select" });
+    var status = el("p", { class: "card-muted bw-status", id: "bw-status", role: "status", "aria-live": "polite", style: "margin:8px 0 0;font-size:.76rem;" });
+    function setBwStatus(msg, invalid) {
+      status.textContent = msg || "";
+      status.classList.toggle("error-text", !!invalid);
+    }
+    var dateIn = el("input", { class: "input", id: "bw-date", type: "date", value: todayStr() });
+    var weightIn = el("input", { class: "input", id: "bw-weight", type: "number", step: "0.1", placeholder: t("field.weight") });
+    var unitSel = el("select", { class: "select", id: "bw-unit" });
     ["lb", "kg"].forEach(function (u) { unitSel.appendChild(el("option", { value: u, text: u, selected: u === unit ? "selected" : null })); });
-    var noteIn = el("input", { class: "input", type: "text", placeholder: t("bw.notePh") });
-    var logBtn = el("button", { class: "btn btn-gold btn-sm", text: t("bw.log") });
+    var noteIn = el("input", { class: "input", id: "bw-note", type: "text" });
+    var logBtn = el("button", { class: "btn btn-gold btn-sm", id: "bw-log-btn", type: "button", text: t("bw.log") });
     logBtn.addEventListener("click", function () {
       var rec = BW.make({ date: dateIn.value, weight: weightIn.value, unit: unitSel.value, note: noteIn.value });
-      if (!rec) { toast(t("toast.bwInvalid")); return; }
+      if (!rec) {
+        weightIn.setAttribute("aria-invalid", "true");
+        weightIn.focus();
+        setBwStatus(t("toast.bwInvalid"), true);
+        toast(t("toast.bwInvalid"));
+        return;
+      }
+      weightIn.removeAttribute("aria-invalid");
       var r = BW.upsert(loadBW(), rec);
-      if (!r.changed) { toast(t("toast.bwInvalid")); return; }
-      saveBW(r.list); renderBodyWeight(); toast(t("toast.bwLogged"));
+      if (!r.changed) {
+        weightIn.setAttribute("aria-invalid", "true");
+        weightIn.focus();
+        setBwStatus(t("toast.bwInvalid"), true);
+        toast(t("toast.bwInvalid"));
+        return;
+      }
+      saveBW(r.list); renderBodyWeight();
+      var st = $("#bw-status"); if (st) st.textContent = t("toast.bwLogged");
+      toast(t("toast.bwLogged"));
     });
-    host.appendChild(el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;" }, [dateIn, weightIn, unitSel, noteIn, logBtn]));
+    function bwField(id, labelText, control, extraClass) {
+      return el("div", { class: "field " + (extraClass || "") }, [
+        el("label", { class: "field-label", for: id, text: labelText }),
+        control
+      ]);
+    }
+    var logGrid = el("div", { class: "bw-log-grid" }, [
+      bwField("bw-date", t("ui.date"), dateIn, "bw-date-field"),
+      bwField("bw-weight", t("field.weight"), weightIn, "bw-weight-field"),
+      bwField("bw-unit", t("ui.weightUnit"), unitSel, "bw-unit-field"),
+      bwField("bw-note", t("bw.notePh"), noteIn, "bw-note-field"),
+      logBtn
+    ]);
+    host.appendChild(logGrid);
+    host.appendChild(status);
 
-    var goalIn = el("input", { class: "input", type: "number", step: "0.1", placeholder: goal ? String(goal.weight) : t("bw.goalPh") });
-    var goalSet = el("button", { class: "btn btn-ghost btn-sm", text: goal ? t("bw.updateGoal") : t("bw.setGoal") });
+    var goalIn = el("input", { class: "input", id: "bw-goal", type: "number", step: "0.1", placeholder: goal ? String(goal.weight) : t("bw.goalPh") });
+    var goalLabel = el("label", { class: "field-label", for: "bw-goal", text: t("bw.goalPh") + " (" + unit + ")" });
+    unitSel.addEventListener("change", function () { goalLabel.textContent = t("bw.goalPh") + " (" + unitSel.value + ")"; });
+    var goalSet = el("button", { class: "btn btn-ghost btn-sm", id: "bw-goal-set", type: "button", text: goal ? t("bw.updateGoal") : t("bw.setGoal") });
     goalSet.addEventListener("click", function () {
       var v = parseFloat(goalIn.value);
-      if (!isFinite(v) || v <= 0) { toast(t("toast.bwGoalInvalid")); return; }
-      saveBWGoal({ weight: v, unit: unit }); renderBodyWeight(); toast(t("toast.bwGoalSet"));
+      if (!isFinite(v) || v <= 0) {
+        goalIn.setAttribute("aria-invalid", "true");
+        goalIn.focus();
+        setBwStatus(t("toast.bwGoalInvalid"), true);
+        toast(t("toast.bwGoalInvalid"));
+        return;
+      }
+      goalIn.removeAttribute("aria-invalid");
+      saveBWGoal({ weight: v, unit: unitSel.value }); renderBodyWeight();
+      var st = $("#bw-status"); if (st) st.textContent = t("toast.bwGoalSet");
+      toast(t("toast.bwGoalSet"));
     });
-    var goalClear = el("button", { class: "btn btn-ghost btn-sm", text: t("bw.clearGoal"), style: goal ? "" : "display:none;" });
+    var goalClear = el("button", { class: "btn btn-ghost btn-sm", id: "bw-goal-clear", type: "button", text: t("bw.clearGoal"), style: goal ? "" : "display:none;" });
     goalClear.addEventListener("click", function () { clearBWGoal(); renderBodyWeight(); });
-    host.appendChild(el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;" }, [el("span", { class: "card-muted", text: t("bw.goalLabel") }), goalIn, goalSet, goalClear]));
+    host.appendChild(el("div", { class: "bw-goal-row" }, [
+      el("div", { class: "field bw-goal-field" }, [goalLabel, goalIn]),
+      goalSet,
+      goalClear
+    ]));
 
     var recents = deltas.slice(-4).reverse();
     if (recents.length) {
@@ -523,28 +630,21 @@
   }
   function saveWeek(p) { store("br_week", p); }
 
-  /* Language selector. Rendered inside the weekly-plan card rather than a
-   * hidden settings page so the i18n seam is reachable and visible; with one
-   * catalog it is a single-option control, which is honest about how little
-   * is translated so far. */
-  function languageControl() {
-    if (!I18N) return null;
-    var sel = el("select", { class: "select", style: "min-width:110px;", "aria-label": t("language.label") });
+  function populateLanguageSelect() {
+    if (!I18N) return;
+    var sel = $("#settings-language");
+    if (!sel) return;
+    sel.innerHTML = "";
     I18N.locales().forEach(function (tag) {
       sel.appendChild(el("option", { value: tag, text: tag, selected: tag === currentLocale() ? "selected" : null }));
     });
-    sel.addEventListener("change", function () { setLocale(sel.value); });
-    return el("label", { style: "display:flex;align-items:center;gap:6px;font-size:.8rem;" }, [
-      el("span", { class: "card-muted", text: t("language.label") }), sel
-    ]);
+    sel.value = currentLocale();
   }
 
   function renderWeeklyPlan() {
     var host = $("#home-weekly");
     if (!host) return;
     host.innerHTML = "";
-    var lang = languageControl();
-    if (lang) host.appendChild(el("div", { style: "display:flex;justify-content:flex-end;margin:0 0 8px;" }, [lang]));
     if (!WP || !getSessions().length) { host.appendChild(el("p", { class: "card-muted", text: t("weekly.noModule") })); return; }
     var plan = load("br_week", {});
     var sessions = getSessions();
@@ -553,34 +653,56 @@
     var rows = [];
     [0, 1, 2, 3, 4, 5, 6].forEach(function (wd) {
       var ref = plan ? plan[wd] : undefined;
-      var sel = el("select", { class: "select", style: "flex:1;min-width:130px;" });
+      var sel = el("select", {
+        class: "select", id: "week-plan-" + wd, style: "flex:1;min-width:130px;",
+        "aria-label": t("weekly.selectSession", { day: weekdayName(wd) })
+      });
       sel.appendChild(el("option", { value: "", text: t("weekly.noSession") }));
       sessions.forEach(function (s) { sel.appendChild(el("option", { value: s.id, text: s.name, selected: s.id === ref ? "selected" : null })); });
       sel.addEventListener("change", function () {
         var p = sel.value ? WP.assign(plan, wd, sel.value) : WP.clear(plan, wd);
-        saveWeek(p); renderWeeklyPlan();
+        saveWeek(p); renderWeeklyPlan(); renderTodayHub(historyWorkouts());
       });
-      rows.push(el("div", { style: "display:flex;align-items:center;gap:8px;" }, [
-        el("strong", { style: "min-width:72px;font-size:.8rem;", text: weekdayName(wd) }), sel
+      rows.push(el("div", { class: "week-plan-row" }, [
+        el("label", { class: "week-plan-label", for: "week-plan-" + wd, text: weekdayName(wd) }), sel
       ]));
     });
-    host.appendChild(el("div", { style: "display:grid;gap:6px;" }, rows));
+    host.appendChild(el("div", { class: "week-plan-grid" }, rows));
 
     var busy = WP.weekdays(plan);
     if (busy.length) {
-      var fromSel = el("select", { class: "select", style: "min-width:120px;" });
+      var fromSel = el("select", {
+        class: "select", id: "week-move-from", style: "min-width:120px;",
+        "aria-label": t("weekly.moveFrom")
+      });
       busy.forEach(function (wd) { fromSel.appendChild(el("option", { value: String(wd), text: weekdayName(wd) + " (" + sessionName(plan[wd]) + ")" })); });
-      var toSel = el("select", { class: "select", style: "min-width:120px;" });
+      var toSel = el("select", {
+        class: "select", id: "week-move-to", style: "min-width:120px;",
+        "aria-label": t("weekly.moveTo")
+      });
       [0, 1, 2, 3, 4, 5, 6].forEach(function (wd) { toSel.appendChild(el("option", { value: String(wd), text: weekdayName(wd) })); });
-      var mv = el("button", { class: "btn btn-ghost btn-sm", text: t("weekly.reschedule") });
+      var mv = el("button", { class: "btn btn-ghost btn-sm", id: "week-move-btn", type: "button", text: t("weekly.reschedule") });
       mv.addEventListener("click", function () {
         var res = WP.move(plan, Number(fromSel.value), Number(toSel.value));
         if (!res.ok) { toast(t("weekly.moveFailed", { reason: res.reason })); return; }
-        saveWeek(res.plan); renderWeeklyPlan(); toast(t("weekly.rescheduled"));
+        saveWeek(res.plan); renderWeeklyPlan(); renderTodayHub(historyWorkouts()); toast(t("weekly.rescheduled"));
       });
-      host.appendChild(el("div", { style: "display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;" }, [
-        el("span", { class: "card-muted", text: t("weekly.rescheduleLabel") }), fromSel, el("span", { text: "→" }), toSel, mv
+      host.appendChild(el("div", { class: "week-reschedule-row" }, [
+        el("span", { class: "card-muted", text: t("weekly.rescheduleLabel") }), fromSel, el("span", { text: "→", "aria-hidden": "true" }), toSel, mv
       ]));
+    }
+  }
+
+  function focusWeeklySchedule() {
+    var host = $("#home-weekly-section") || $("#home-weekly");
+    if (!host) return;
+    var wd = (WP && WP.weekdayFor) ? WP.weekdayFor(todayStr()) : 0;
+    if (host.scrollIntoView) {
+      try { host.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { host.scrollIntoView(); }
+    }
+    var sel = $("#week-plan-" + wd);
+    if (sel) {
+      try { sel.focus({ preventScroll: true }); } catch (e) { sel.focus(); }
     }
   }
 
@@ -898,14 +1020,13 @@
     $("#ex-modal-add").onclick = function () {
       if (ex) { addToSession(ex.id); }
       else { addDrillToSession(drill.id); }
-      $("#ex-modal").classList.add("hidden");
+      hideModal($("#ex-modal"));
     };
     $("#ex-modal-copy").onclick = function () {
       openCopyModal(ex ? exercisePlainText(ex) : drillPlainText(drill));
-      $("#ex-modal").classList.add("hidden");
+      hideModal($("#ex-modal"), false);
     };
-    $("#ex-modal").classList.remove("hidden");
-    $("#ex-modal-close").focus();
+    showModal($("#ex-modal"), $("#ex-modal-close"));
   }
 
   /* ==================== BUILDER ==================== */
@@ -987,13 +1108,14 @@
     if (weekStart) weekStart.value = s.weekStartsOn;
     if (theme) theme.value = s.theme;
     if (accent) accent.value = s.accent;
+    populateLanguageSelect();
     var st = $("#settings-pref-status");
         if (st) st.textContent = statusText || t("settings.prefStatus", { unit: s.unit, formula: s.formula, effort: s.effortScale });
   }
   function openSettings() {
     renderSettingsPreferences();
     renderDriveSection();
-    $("#settings-modal").classList.remove("hidden");
+    showModal($("#settings-modal"), $("#settings-unit") || $("#settings-modal-close"));
   }
 
   /* ---- Google Drive backup section (Settings modal) ---- */
@@ -1142,7 +1264,7 @@
     STATE.editingGroup = null;
     resetGroupForm();
     renderGroupsModal();
-    $("#groups-modal").classList.remove("hidden");
+    showModal($("#groups-modal"), $("#group-name") || $("#groups-modal-close"));
   }
   function selectedGroupTags() {
     return Array.prototype.slice.call($("#group-tag-picker").querySelectorAll("button.chip.active"))
@@ -1729,8 +1851,7 @@
     addBtn.textContent = allThere ? t("builder.weeksAlready") : t("builder.addAllWeeks");
     addBtn.onclick = function () { addProgramToRegiments(p); };
     $("#program-modal-copy").onclick = function () { openCopyModal(PROGRAMS.text(p, sessionName)); };
-    $("#program-modal").classList.remove("hidden");
-    $("#program-modal-close").focus();
+    showModal($("#program-modal"), $("#program-modal-close"));
   }
 
   function addProgramToRegiments(program) {
@@ -2710,8 +2831,7 @@
     if (inv && !inv.value) inv.value = PLATE.defaultPlates(plateUnit()).join(", ");
     fillPlateBars();
     renderPlateMath();
-    modal.classList.remove("hidden");
-    if (target) target.focus();
+    showModal(modal, target || $("#plate-modal-close"));
   }
 
   /* Printable lane card: a phone-free plan a leader can carry to the lane.
@@ -3471,8 +3591,7 @@
     else if (!CALCS.byId(CALC_CURRENT)) CALC_CURRENT = CALCS.CALCULATORS[0].id;
     sel.value = CALC_CURRENT;
     renderCalcFields();
-    modal.classList.remove("hidden");
-    sel.focus();
+    showModal(modal, sel);
   }
 
   /* ---- CSV/JSON import (workouts + custom exercises) ---- */
@@ -4104,14 +4223,12 @@
     }
     var dl = $("#plan-share-qr-download");
     if (dl) dl.disabled = !qrOk;
-    $("#plan-share-modal").classList.remove("hidden");
-    if (input) { input.focus(); input.select(); }
+    showModal($("#plan-share-modal"), input);
+    if (input) { input.focus(); if (input.select) input.select(); }
   }
 
   function closePlanShareModal() {
-    var modal = $("#plan-share-modal");
-    if (modal) modal.classList.add("hidden");
-    if (lastModalFocus && lastModalFocus.focus) lastModalFocus.focus();
+    hideModal($("#plan-share-modal"));
   }
 
   function downloadPlanQr() {
@@ -4212,6 +4329,13 @@
     var plan = load("br_week", {});
     var sessions = getSessions();
 
+    var ref = WP ? WP.activeFor(plan, today) : null;
+    var s = sessions.filter(function (x) { return x.id === ref; })[0] || null;
+    var entry = s && logs[today] && logs[today].sessions && logs[today].sessions[s.id];
+    var isDone = !!(entry && entry.complete);
+    var changeBtn = $("#today-change-btn");
+    if (changeBtn) changeBtn.classList.toggle("hidden", !s);
+
     var dateEl = $("#today-date-label");
     if (dateEl) dateEl.textContent = formatTodayLabel(today);
 
@@ -4256,10 +4380,6 @@
     var routine = $("#today-routine");
     if (routine) {
       routine.innerHTML = "";
-      var ref = WP ? WP.activeFor(plan, today) : null;
-      var s = sessions.filter(function (x) { return x.id === ref; })[0] || null;
-      var entry = s && logs[today] && logs[today].sessions && logs[today].sessions[s.id];
-      var isDone = !!(entry && entry.complete);
       var count = 0;
       if (s) PHASE_ORDER.forEach(function (k) { if (s.phases && s.phases[k] && s.phases[k].items) count += s.phases[k].items.length; });
       var card = el("div", { class: "today-routine-card" });
@@ -4281,9 +4401,14 @@
         card.appendChild(el("span", { class: "eyebrow", text: t("today.todayRoutine") }));
         card.appendChild(el("h3", { class: "today-routine-title", text: t("today.restDayTitle") }));
         card.appendChild(el("p", { class: "card-muted", style: "margin:4px 0 12px;", text: t("today.restDaySub") }));
+        var emptyActions = el("div", { class: "today-routine-actions" });
         var startEmpty = el("button", { class: "btn btn-gold", type: "button", id: "today-start-btn", text: t("today.startWorkout") });
         startEmpty.addEventListener("click", function () { openStartModal(); });
-        card.appendChild(startEmpty);
+        var planEmpty = el("button", { class: "btn btn-ghost", type: "button", id: "today-plan-btn", text: t("today.planSession") });
+        planEmpty.addEventListener("click", focusWeeklySchedule);
+        emptyActions.appendChild(startEmpty);
+        emptyActions.appendChild(planEmpty);
+        card.appendChild(emptyActions);
       }
       routine.appendChild(card);
     }
@@ -4318,9 +4443,7 @@
   }
 
   function closeStartModal() {
-    var modal = $("#start-modal");
-    if (modal) modal.classList.add("hidden");
-    if (lastModalFocus && lastModalFocus.focus) lastModalFocus.focus();
+    hideModal($("#start-modal"));
   }
 
   function openStartModal(presetSessionId) {
@@ -4360,8 +4483,7 @@
       if (hint) hint.textContent = t("today.startHint");
       if (confirm) confirm.disabled = false;
     }
-    modal.classList.remove("hidden");
-    if (sel) sel.focus();
+    showModal(modal, sel || $("#start-date") || $("#start-modal-close"));
   }
 
   function startWorkoutSession(sessionId, date) {
@@ -4567,6 +4689,11 @@
   }
 
   function bindEvents() {
+    document.addEventListener("click", function (ev) {
+      var target = ev.target;
+      var trigger = target && target.closest ? target.closest("button, a[href], [role='button']") : null;
+      if (trigger && !trigger.closest(".modal")) lastModalTrigger = trigger;
+    }, true);
     $$("button[data-view]").forEach(function (b) {
       b.addEventListener("click", function () { nav(b.dataset.view); });
     });
@@ -4717,9 +4844,9 @@
     var calcProgress = $("#calc-open-progress");
     if (calcProgress) calcProgress.addEventListener("click", function () { openCalculatorModal(); });
     var calcClose = $("#calc-modal-close");
-    if (calcClose) calcClose.addEventListener("click", function () { $("#calc-modal").classList.add("hidden"); });
+    if (calcClose) calcClose.addEventListener("click", function () { hideModal($("#calc-modal")); });
     var calcDone = $("#calc-close");
-    if (calcDone) calcDone.addEventListener("click", function () { $("#calc-modal").classList.add("hidden"); });
+    if (calcDone) calcDone.addEventListener("click", function () { hideModal($("#calc-modal")); });
     var calcPick = $("#calc-pick");
     if (calcPick) calcPick.addEventListener("change", function () { CALC_CURRENT = calcPick.value; renderCalcFields(); });
     var calcRun = $("#calc-run");
@@ -4767,6 +4894,8 @@
 
     var todayChange = $("#today-change-btn");
     if (todayChange) todayChange.addEventListener("click", function () { openStartModal(); });
+    var todaySchedule = $("#today-schedule-btn");
+    if (todaySchedule) todaySchedule.addEventListener("click", focusWeeklySchedule);
     var seeAllRoutines = $("#home-see-all-routines");
     if (seeAllRoutines) seeAllRoutines.addEventListener("click", function () {
       STATE.builderTab = "sessions";
@@ -4932,9 +5061,9 @@
 
     /* Plate / warm-up modal bindings (guarded: the modal is optional markup). */
     var plateClose = $("#plate-modal-close");
-    if (plateClose) plateClose.addEventListener("click", function () { $("#plate-modal").classList.add("hidden"); });
+    if (plateClose) plateClose.addEventListener("click", function () { hideModal($("#plate-modal")); });
     var plateDone = $("#plate-modal-done");
-    if (plateDone) plateDone.addEventListener("click", function () { $("#plate-modal").classList.add("hidden"); });
+    if (plateDone) plateDone.addEventListener("click", function () { hideModal($("#plate-modal")); });
     var plateUnitSel = $("#plate-unit");
     if (plateUnitSel) plateUnitSel.addEventListener("change", function () {
       var inv = $("#plate-inventory");
@@ -4952,23 +5081,22 @@
     $("#stopwatch-lap").addEventListener("click", lapStopwatch);
     $("#stopwatch-reset").addEventListener("click", resetStopwatch);
 
-    $("#ex-modal-close").addEventListener("click", function () {
-      $("#ex-modal").classList.add("hidden");
-      if (lastModalFocus && lastModalFocus.focus) lastModalFocus.focus();
-    });
+    $("#ex-modal-close").addEventListener("click", function () { hideModal($("#ex-modal")); });
     $("#copy-modal-close").addEventListener("click", closeCopyModal);
     $("#copy-btn").addEventListener("click", function () { doCopy(copyModalText); });
     var programClose = $("#program-modal-close");
-    if (programClose) programClose.addEventListener("click", function () {
-      $("#program-modal").classList.add("hidden");
-      if (lastModalFocus && lastModalFocus.focus) lastModalFocus.focus();
-    });
+    if (programClose) programClose.addEventListener("click", function () { hideModal($("#program-modal")); });
 
     /* settings + groups bindings */
-    ["settings-unit", "settings-formula", "settings-effort-scale", "settings-week-start", "settings-theme", "settings-accent"].forEach(function (id) {
+    ["settings-unit", "settings-formula", "settings-effort-scale", "settings-week-start", "settings-theme", "settings-accent", "settings-language"].forEach(function (id) {
       var node = $("#" + id);
       if (!node) return;
       node.addEventListener("change", function () {
+        if (id === "settings-language") {
+          setLocale(node.value);
+          renderSettingsPreferences(t("settings.saved"));
+          return;
+        }
         var patch = {};
         if (id === "settings-unit") patch.unit = node.value;
         else if (id === "settings-formula") patch.formula = node.value;
@@ -4985,11 +5113,11 @@
       });
     });
     $("#settings-btn").addEventListener("click", function () { openSettings(); });
-    $("#settings-modal-close").addEventListener("click", function () { $("#settings-modal").classList.add("hidden"); });
-    $("#settings-cancel").addEventListener("click", function () { $("#settings-modal").classList.add("hidden"); });
+    $("#settings-modal-close").addEventListener("click", function () { hideModal($("#settings-modal")); });
+    $("#settings-cancel").addEventListener("click", function () { hideModal($("#settings-modal")); });
 
     $("#manage-groups-btn").addEventListener("click", function () { openGroupsModal(); });
-    $("#groups-modal-close").addEventListener("click", function () { $("#groups-modal").classList.add("hidden"); });
+    $("#groups-modal-close").addEventListener("click", function () { hideModal($("#groups-modal")); });
     $("#group-add").addEventListener("click", function () {
       var name = $("#group-name").value.trim();
       var tags = selectedGroupTags();
@@ -5031,26 +5159,26 @@
 
     $$(".modal").forEach(function (m) {
       if (m) m.addEventListener("click", function (ev) {
-        if (ev.target.classList.contains("modal")) {
-          ev.target.classList.add("hidden");
-          if (lastModalFocus && lastModalFocus.focus) lastModalFocus.focus();
-        }
+        if (ev.target.classList.contains("modal")) hideModal(ev.target);
       });
     });
     document.addEventListener("keydown", function (event) {
       var openModal = $$(".modal").find(function (modal) { return !modal.classList.contains("hidden"); });
       if (!openModal) return;
-      if (event.key === "Escape" && openModal) {
-        openModal.classList.add("hidden");
-        if (lastModalFocus && lastModalFocus.focus) lastModalFocus.focus();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        hideModal(openModal);
         return;
       }
       if (event.key === "Tab") {
-        var focusable = Array.prototype.slice.call(openModal.querySelectorAll("button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"));
+        var focusable = modalFocusable(openModal);
         if (!focusable.length) return;
         var first = focusable[0];
         var last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
+        if (!openModal.contains(document.activeElement)) {
+          event.preventDefault();
+          first.focus();
+        } else if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
           last.focus();
         } else if (!event.shiftKey && document.activeElement === last) {

@@ -600,6 +600,12 @@
     "ui.workRestRoundsForCircuitsAnd": "Arbeits-/Pausenrunden für Kreisläufe und Intervalle. Lädt die aktive Kreislaufeinheit bei Auswahl.",
     "ui.yourBestCompletedWorkingSetIn": "Dein bester abgeschlossener Arbeitssatz je Wiederholungsbereich. Aufwärmsätze zählen nie.",
     "ui.yourRecordedAftResults": "Deine erfassten AFT-Ergebnisse",
-    "ui.yourSessions": "Deine Einheiten"
+    "ui.yourSessions": "Deine Einheiten",
+    "today.weekGlance": "Die Woche auf einen Blick",
+    "today.editSchedule": "Wochenplan bearbeiten",
+    "today.planSession": "Heutige Einheit planen",
+    "weekly.selectSession": "Einheit für {day}",
+    "weekly.moveFrom": "Einheit verschieben von",
+    "weekly.moveTo": "Einheit verschieben nach"
   };
 });

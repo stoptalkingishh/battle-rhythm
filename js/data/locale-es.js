@@ -600,6 +600,12 @@
     "ui.workRestRoundsForCircuitsAnd": "Rondas de trabajo y descanso para circuitos e intervalos. Carga la sesión de circuito activa al seleccionarla.",
     "ui.yourBestCompletedWorkingSetIn": "Tu mejor serie de trabajo completada en cada rango de repeticiones. Las series de calentamiento no cuentan.",
     "ui.yourRecordedAftResults": "Tus resultados AFT registrados",
-    "ui.yourSessions": "Tus sesiones"
+    "ui.yourSessions": "Tus sesiones",
+    "today.weekGlance": "La semana de un vistazo",
+    "today.editSchedule": "Editar plan semanal",
+    "today.planSession": "Planificar la sesión de hoy",
+    "weekly.selectSession": "Sesión del {day}",
+    "weekly.moveFrom": "Mover sesión desde",
+    "weekly.moveTo": "Mover sesión a"
   };
 });

@@ -3720,6 +3720,117 @@ body.drawer-open { overflow: hidden; }
 :root[data-theme="light"] .collapsible-card:hover { background: linear-gradient(180deg, #FFFFFF, #F7FAFF); }
 :root[data-theme="light"] .filter-count { background: rgba(var(--accent-rgb), .12); color: var(--gold-bright); }
 
+
+/* ==========================================================================
+   PHASE 1 USABILITY: touch targets, form labels, Home rhythm, modal safety
+   ========================================================================== */
+.modal-open { overflow: hidden; }
+.link-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gold-bright);
+  font-family: var(--font-body);
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .015em;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.link-btn:hover { color: var(--gold); }
+.link-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.week-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 7px;
+}
+.week-strip-label {
+  color: var(--text-muted);
+  font-size: .61rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.home-weekly-section { margin: 0 0 24px; }
+.home-weekly-section .section-head.compact { margin-bottom: 9px; }
+.home-weekly-section .card { margin-bottom: 0; }
+.home-support-grid { margin-top: 0; }
+.week-plan-grid { display: grid; gap: 6px; }
+.week-plan-row { display: flex; align-items: center; gap: 8px; }
+.week-plan-label {
+  min-width: 72px;
+  color: var(--text);
+  font-size: .8rem;
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+.week-reschedule-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+
+/* Body weight: labelled, explicit units, visible status */
+.bw-log-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  margin-top: 10px;
+}
+.bw-log-grid .field, .bw-goal-row .field { margin: 0; min-width: 0; }
+.bw-log-grid .input, .bw-log-grid .select { width: 100%; }
+.bw-log-grid > .btn { grid-column: 1 / -1; justify-self: start; }
+.bw-goal-row { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; margin-top: 10px; }
+.bw-goal-field { flex: 1 1 160px; max-width: 240px; }
+.bw-goal-row > .btn { align-self: end; }
+.bw-status:empty { display: none; }
+.error-text { color: var(--danger) !important; }
+
+@media (max-width: 900px) {
+  /* Thumb-friendly controls. Critical actions clear 44px; inputs use 16px
+   * text so iOS does not zoom the page on focus. */
+  .btn, .btn-sm {
+    min-height: 44px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .btn-icon {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
+  .menu-btn { flex-basis: 44px; width: 44px; height: 44px; }
+  .subnav-btn { min-height: 44px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 13px;
+  }
+  .input, .select, textarea, .search-field input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .search-field input { padding-top: 10px; padding-bottom: 10px; }
+  .tracker-toggle { width: 44px; height: 44px; min-width: 44px; }
+  .switch { min-height: 44px; }
+  .link-btn { min-height: 44px; padding-left: 6px; padding-right: 6px; }
+  .week-plan-label { min-width: 64px; }
+  .bw-log-grid > .btn { justify-self: stretch; }
+  .home-weekly-section { margin-bottom: 18px; }
+  .home-support-grid { gap: 0; }
+  .home-support-grid .dashboard-column + .dashboard-column { margin-top: 12px; }
+  .modal-footer .btn { min-height: 44px; }
+}
+
 @media print {
   body {
     background: #fff !important;

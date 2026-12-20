@@ -69,9 +69,12 @@ describe('Feasible parity gaps: localization, preferences, advanced fields, per-
 
   it('switches all static chrome across es/fr/de/pt/en and keeps forms intact', async () => {
     const expected = { es: ['Inicio', 'Biblioteca de ejercicios', 'Configuración'], fr: ['Accueil', "Bibliothèque d'exercices", 'Paramètres'], de: ['Start', 'Übungsbibliothek', 'Einstellungen'], pt: ['Início', 'Biblioteca de exercícios', 'Configurações'] };
+    await page.run('document.querySelector("#settings-btn").click();');
+    await page.waitFor('!document.querySelector("#settings-modal").classList.contains("hidden")', { label: 'settings open for language' });
+    assert.equal(await page.evaluate('document.querySelector("#settings-language") !== null'), true, 'language selector lives in Settings');
     for (const [tag, [nav, libTitle, settingsAria]] of Object.entries(expected)) {
       await page.run(`
-        const sel = document.querySelector("#home-weekly select");
+        const sel = document.querySelector("#settings-language");
         sel.value = ${JSON.stringify(tag)};
         sel.dispatchEvent(new Event("change", { bubbles: true }));
       `);
@@ -94,11 +97,13 @@ describe('Feasible parity gaps: localization, preferences, advanced fields, per-
       assert.ok(info.searchPh && info.searchPh !== 'e.g. deadlift, plank, ruck', `${tag} search placeholder translated`);
     }
     await page.run(`
-      const sel = document.querySelector("#home-weekly select");
+      const sel = document.querySelector("#settings-language");
       sel.value = "en";
       sel.dispatchEvent(new Event("change", { bubbles: true }));
     `);
     await page.waitFor(`document.documentElement.lang === "en" && document.querySelector('#main-nav .nav-btn[data-view="home"]').textContent.trim() === "Home"`, { label: 'back to English' });
+    await page.run('document.querySelector("#settings-cancel").click();');
+    await page.waitFor('document.querySelector("#settings-modal").classList.contains("hidden")', { label: 'settings closed after locale loop' });
     assert.deepEqual(page.pageErrors, []);
     assert.deepEqual(page.consoleErrors, []);
   });

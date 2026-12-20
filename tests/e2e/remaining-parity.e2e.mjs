@@ -125,12 +125,14 @@ describe('Remaining parity: locales, extras, importers, set types, PRs, coach, c
     assert.equal(loaded, true, 'all parity modules are loaded');
   });
 
-  it('offers en/es/fr/de/pt in the language selector and switches the weekly plan copy', async () => {
-    await page.waitFor('!!document.querySelector("#home-weekly select")', { label: 'language selector rendered' });
-    const options = await page.evaluate('Array.from(document.querySelector("#home-weekly select").options).map(o => o.value)');
+  it('offers en/es/fr/de/pt in Settings language and switches the weekly plan copy', async () => {
+    await page.run('document.querySelector("#settings-btn").click();');
+    await page.waitFor('!document.querySelector("#settings-modal").classList.contains("hidden")', { label: 'settings open for language' });
+    assert.equal(await page.evaluate('!!document.querySelector("#home-weekly select#settings-language")'), false, 'language selector is not in Weekly plan');
+    const options = await page.evaluate('Array.from(document.querySelector("#settings-language").options).map(o => o.value)');
     assert.deepEqual(options, ['de', 'en', 'es', 'fr', 'pt']);
     await page.run(`
-      const sel = document.querySelector("#home-weekly select");
+      const sel = document.querySelector("#settings-language");
       sel.value = "fr";
       sel.dispatchEvent(new Event("change", { bubbles: true }));
     `);
@@ -138,11 +140,13 @@ describe('Remaining parity: locales, extras, importers, set types, PRs, coach, c
     const locale = await page.evaluate('window.BR_I18N.getLocale()');
     assert.equal(locale, 'fr');
     await page.run(`
-      const sel = document.querySelector("#home-weekly select");
+      const sel = document.querySelector("#settings-language");
       sel.value = "en";
       sel.dispatchEvent(new Event("change", { bubbles: true }));
     `);
     await page.waitFor('document.querySelector("#home-weekly").textContent.includes("Monday")', { label: 'switched back to English' });
+    await page.run('document.querySelector("#settings-cancel").click();');
+    await page.waitFor('document.querySelector("#settings-modal").classList.contains("hidden")', { label: 'settings closed' });
   });
 
   it('shows the local coach check-in on Home', async () => {

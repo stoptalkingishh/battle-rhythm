@@ -600,6 +600,12 @@
     "ui.workRestRoundsForCircuitsAnd": "Tours travail/repos pour circuits et intervalles. Charge la séance de circuit active lorsqu'elle est sélectionnée.",
     "ui.yourBestCompletedWorkingSetIn": "Votre meilleure série de travail validée par plage de répétitions. Les séries d'échauffement ne comptent pas.",
     "ui.yourRecordedAftResults": "Vos résultats AFT enregistrés",
-    "ui.yourSessions": "Vos séances"
+    "ui.yourSessions": "Vos séances",
+    "today.weekGlance": "La semaine en un coup d'œil",
+    "today.editSchedule": "Modifier le planning hebdomadaire",
+    "today.planSession": "Planifier la séance du jour",
+    "weekly.selectSession": "Séance du {day}",
+    "weekly.moveFrom": "Déplacer la séance de",
+    "weekly.moveTo": "Déplacer la séance vers"
   };
 });
