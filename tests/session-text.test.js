@@ -98,6 +98,14 @@ test("itemText: omitted fields are omitted, not printed empty", () => {
   assert.equal(TEXT.itemText({ duration: "5 min" }), "5 min");
 });
 
+test("itemText: structured fields append per side, superset, and effort", () => {
+  assert.equal(
+    TEXT.itemText({ sets: "3", reps: "10", rest: "90s", machine: "none", perside: true, superset: "B", effort: "RPE 7-8" }),
+    "3 sets, 10 reps, rest 90s, per side, superset B, RPE 7-8"
+  );
+  assert.equal(TEXT.itemText({ sets: "3", reps: "5", superset: "", effort: "", perside: false }), "3 sets, 5 reps");
+});
+
 /* ---------------- exercisePlainText ---------------- */
 
 test("exercisePlainText: full exercise, including the source label", () => {

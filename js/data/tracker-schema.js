@@ -27,7 +27,7 @@
  *                              } } } }
  *   v3 (this PR):           Same shape as v2, plus per-item fields on every
  *                              planned item in `snapshot.phases.*.items[]`:
- *                              mode ('reps'|'time'), warmup, perside,
+ *                              mode ('reps'|'time'|'cardio'), warmup, perside,
  *                              bodyweight, superset (groupId), effort (scale).
  *                              Data is carried forward exactly; v3 only ADDS
  *                              default item fields. Sets still log weight/reps
@@ -50,8 +50,8 @@
   /* H2F session phase keys; keep in canonical order for stable output. */
   var PHASE_ORDER = ["prep", "activity", "recovery"];
 
-  /* Accepted exercise logging modes; v3 addition. */
-  var MODES = ["reps", "time"];
+  /* Accepted exercise logging modes; v3 addition (cardio added later). */
+  var MODES = ["reps", "time", "cardio"];
 
   /* ---- helpers ---- */
   function isObj(v) { return v != null && typeof v === "object" && !Array.isArray(v); }
@@ -81,7 +81,7 @@
       /* A planned duration implies a timed exercise; otherwise default to reps. */
       it.mode = String(it.duration || "").trim() ? "time" : "reps";
     }
-    if (it.mode !== "time") it.mode = "reps";
+    if (it.mode !== "time" && it.mode !== "cardio") it.mode = "reps";
     if (!("warmup" in it)) it.warmup = !!it.warmup;
     else it.warmup = !!it.warmup;
     if (!("perside" in it)) it.perside = !!it.perside;
@@ -92,12 +92,15 @@
     else it.superset = typeof it.superset === "string" ? it.superset : "";
     if (!("effort" in it)) it.effort = "";
     else it.effort = typeof it.effort === "string" ? it.effort : "";
+    if (!("setType" in it)) it.setType = "normal";
+    else it.setType = typeof it.setType === "string" && it.setType ? it.setType : "normal";
     return it;
   }
 
   /* Which actual-result fields a planned item should capture. */
   function resultKind(item) {
     if (!isObj(item)) return "generic";
+    if (item.mode === "cardio") return "cardio";
     var reps = String(item.reps || "").trim();
     var sets = String(item.sets || "").trim();
     var dur = String(item.duration || "").trim();
@@ -116,13 +119,14 @@
   function needsMigration(raw) { return isObj(raw) && version(raw) < SCHEMA_VERSION; }
 
   function blankActual() {
-    return { sets: [], reps: "", weight: "", duration: "", distance: "", rpe: "", rir: "", notes: "" };
+    return { sets: [], reps: "", weight: "", duration: "", distance: "", speed: "", rpe: "", rir: "", notes: "" };
   }
 
   function newResult(item) {
     var r = { done: false, actual: blankActual() };
-    /* Timed exercises log a duration, not reps/weight. */
-    if (isObj(item) && String(item.duration || "").trim()) r.mode = "time";
+    /* Timed and cardio exercises log a duration, not reps/weight. */
+    if (isObj(item) && item.mode === "cardio") r.mode = "cardio";
+    else if (isObj(item) && (item.mode === "time" || String(item.duration || "").trim())) r.mode = "time";
     return r;
   }
 
@@ -157,9 +161,12 @@
     (Array.isArray(a.sets) ? a.sets : []).forEach(function (set) {
       if (!isObj(set)) return;
       var p = [];
+      if (set.type && set.type !== "normal" && set.type !== "warmup") p.push(String(set.type).toUpperCase());
       if (String(set.reps || "").trim()) p.push(String(set.reps).trim() + " reps");
       if (String(set.weight || "").trim()) p.push(String(set.weight).trim());
       if (String(set.rest || "").trim()) p.push("rest " + String(set.rest).trim());
+      if (String(set.rpe || "").trim()) p.push("RPE " + String(set.rpe).trim());
+      if (String(set.rir || "").trim()) p.push("RIR " + String(set.rir).trim());
       if (p.length) parts.push(p.join(" x "));
     });
     if (parts.length) {
@@ -172,6 +179,7 @@
     }
     if (String(a.duration || "").trim()) parts.push(String(a.duration).trim());
     if (String(a.distance || "").trim()) parts.push(String(a.distance).trim());
+    if (String(a.speed || "").trim()) parts.push("@ " + String(a.speed).trim());
     if (String(a.rpe || "").trim()) parts.push("RPE " + String(a.rpe).trim());
     if (String(a.rir || "").trim()) parts.push("RIR " + String(a.rir).trim());
     return parts.join(", ");
@@ -256,6 +264,7 @@
 
   return {
     SCHEMA_VERSION: SCHEMA_VERSION,
+    MODES: MODES.slice(),
     version: version,
     needsMigration: needsMigration,
     migrateToV2: migrateToV2,

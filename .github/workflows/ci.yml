@@ -128,6 +128,9 @@ jobs:
           for entry in index.html assets css js; do
             cp -R "$entry" _site/
           done
+          # PWA shell: the manifest and service worker must sit at the site root
+          # so the worker's scope covers the whole app.
+          cp manifest.webmanifest sw.js _site/
           # Pages runs Jekyll by default, which drops files and directories
           # beginning with an underscore. Nothing here uses that convention,
           # but the marker keeps the publish path stable if that changes.

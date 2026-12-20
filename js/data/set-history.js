@@ -35,7 +35,9 @@
   }
   function isTimed(cfg) { return modeOf(cfg) === "time"; }
 
-  function isWarmupRow(s) { return !!(s && (s.warmup || s.phase === "warmup")); }
+  function isWarmupRow(s) {
+    return !!(s && (s.warmup || s.type === "warmup" || s.phase === "warmup"));
+  }
 
   /* Bodyweight exercises carry no load of their own, so `w` means ADDED weight.
    * A per-side exercise logs the total; the split is derived for display only. */
@@ -171,6 +173,39 @@
     return best;
   }
 
+  /* Parse a stored duration into seconds. Supported forms:
+   *   number / plain digits  -> seconds (legacy numeric duration)
+   *   "30s", "30 sec"        -> 30
+   *   "20 min", "1.5 hours"  -> 1200 / 5400
+   *   "1:30" / "1:02:03"     -> mm:ss or h:mm:ss
+   * Unsupported or ambiguous strings (for example a range "20-30 sec") return
+   * 0 so callers skip them rather than inventing a time. */
+  function parseDurationSeconds(value) {
+    if (typeof value === "number") {
+      return isFinite(value) && value > 0 ? Math.round(value) : 0;
+    }
+    if (typeof value !== "string") return 0;
+    var t = value.trim().toLowerCase();
+    if (!t) return 0;
+    if (/^\d+(\.\d+)?$/.test(t)) {
+      var plain = Number(t);
+      return isFinite(plain) && plain > 0 ? Math.round(plain) : 0;
+    }
+    var colon = /^(\d+):([0-5]?\d)(?::([0-5]?\d))?$/.exec(t);
+    if (colon) {
+      if (colon[3] != null) return parseInt(colon[1], 10) * 3600 + parseInt(colon[2], 10) * 60 + parseInt(colon[3], 10);
+      return parseInt(colon[1], 10) * 60 + parseInt(colon[2], 10);
+    }
+    var m = /^(\d*\.?\d+)\s*(hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)$/.exec(t);
+    if (!m) return 0;
+    var n = parseFloat(m[1]);
+    if (!isFinite(n) || n <= 0) return 0;
+    var unit = m[2];
+    if (/^h/.test(unit)) return Math.round(n * 3600);
+    if (/^m/.test(unit)) return Math.round(n * 60);
+    return Math.round(n);
+  }
+
   /* Adapt a Battle Rhythm stored `actual` result into normalized sets. Predates
    * per-set done/warmup markers, so every reps row is treated as completed
    * work; timed/distance rows become single {sec} / cardio {min} sets. */
@@ -181,17 +216,37 @@
       var w = Number(set && set.weight) || 0;
       var r = Number(set && set.reps) || 0;
       var warm = !!(set && set.warmup);
-      if (set && set.duration) sets.push({ sec: Number(set.duration) || 0, done: true, warmup: warm });
-      else if (set && set.distance) sets.push({ min: Number(set.distance) || 0, speed: 0, done: true, warmup: warm });
-      else sets.push({ w: w, r: r, done: true, warmup: warm });
+      var explicitType = !!(set && typeof set.type === "string" && set.type);
+      if (explicitType && set.type === "warmup") warm = true;
+      var row;
+      var hasDuration = set && set.duration != null && String(set.duration).trim() !== "";
+      var hasDistance = set && set.distance != null && String(set.distance).trim() !== "";
+      if (hasDuration) {
+        var durSec = parseDurationSeconds(set.duration);
+        if (durSec > 0) row = { sec: durSec, done: true, warmup: warm };
+      } else if (hasDistance && !(w > 0) && !(r > 0)) {
+        /* Per-set distance is not a duration; omit the timed row rather than
+         * inventing minutes. Completed sessions still count as activity. */
+        return;
+      } else {
+        row = { w: w, r: r, done: true, warmup: warm };
+      }
+      if (!row) return;
+      if (explicitType && (set.type !== "normal" || warm)) row.type = set.type;
+      var setRpe = set && String(set.rpe == null ? "" : set.rpe).trim();
+      var setRir = set && String(set.rir == null ? "" : set.rir).trim();
+      if (setRpe && isFinite(Number(setRpe))) row.rpe = Number(setRpe);
+      if (setRir && isFinite(Number(setRir))) row.rir = Number(setRir);
+      sets.push(row);
     });
     var scalarW = Number(actual.weight) || 0;
     var scalarR = Number(actual.reps) || 0;
     if (!sets.length && (scalarW || scalarR)) {
       sets.push({ w: scalarW, r: scalarR, done: true });
     }
-    if (!sets.length && Number(actual.duration)) {
-      sets.push({ sec: Number(actual.duration) || 0, done: true });
+    if (!sets.length) {
+      var scalarSec = parseDurationSeconds(actual.duration);
+      if (scalarSec > 0) sets.push({ sec: scalarSec, done: true });
     }
     return sets;
   }
@@ -209,6 +264,7 @@
     capEffort: capEffort,
     setLabel: setLabel,
     exLine: exLine,
+    parseDurationSeconds: parseDurationSeconds,
     workoutVolume: workoutVolume,
     setsDone: setsDone,
     workSetsDone: workSetsDone,

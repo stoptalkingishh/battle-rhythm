@@ -12,7 +12,10 @@ mechanism, out of scope for the translation*. Concretely:
 - A plain lookup module, `js/data/i18n.js` (`window.BR_I18N`), using the same
   UMD `window.BR_*` idiom as every other pure module in `js/data/`.
 - Flat string catalogs as separate modules: `js/data/locale-en.js` (the default
-  bundle) and `js/data/locale-es.js` (a small demonstration catalog).
+  bundle) plus `locale-es.js`, `locale-fr.js`, `locale-de.js`, and
+  `locale-pt.js`. Interface chrome, forms/dialogs and primary dynamic UI
+  strings are catalogued; doctrine quotations, content names and generated
+  training/coaching text remain in their source language.
 - The English copy as the default bundle — every value is the literal text that
   was already inline in the source, so behavior is unchanged.
 - One real surface wired end to end, plus a language selector so the seam is

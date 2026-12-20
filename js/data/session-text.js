@@ -69,6 +69,9 @@
     if (item.rest) parts.push("rest " + item.rest);
     var machine = machineLabel(item.machine);
     if (machine) parts.push("machine: " + machine);
+    if (item.perside) parts.push("per side");
+    if (item.superset) parts.push("superset " + item.superset);
+    if (item.effort) parts.push(item.effort);
     return parts.join(", ");
   }
 

@@ -74,7 +74,7 @@ window.BR_DOCTRINE = {
     },
     {
       title: "Recovery",
-      text: "\u201CRecovery includes all the rest intervals between exercises and the time between exercise sessions.\u201D [PAR] Recovery days use shorter sessions, lower RPE goals, and less intense drills. " + "\u201Cif Friday involves a 10-mile foot march to a range, commanders should not schedule speed work on Thursday.\u201D",
+      text: "\u201CRecovery includes all the rest intervals between exercises and the time between exercise sessions.\u201D [PAR] Recovery days use shorter sessions, lower RPE goals, and less intense drills. " + "\u201CIf Friday involves a 10-mile foot march to a range, commanders should not schedule speed work on Thursday.\u201D",
       citation: "FM 7-22, para 6-26; para 12-18"
     }
   ],
@@ -117,7 +117,7 @@ window.BR_DOCTRINE = {
     {
       id: "power",
       name: "Power",
-      definition: "\u201Cthe application of strength over time... the rate of work per unit of time.\u201D",
+      definition: "\u201CThe application of strength over time—the rate of work per unit of time.\u201D",
       tasks: "Complete short-duration, explosive movements with heavy loads",
       citation: "FM 7-22, para 6-12"
     }
@@ -304,7 +304,7 @@ window.BR_DOCTRINE = {
       name: "PMCS Drill",
       component: "muscular-endurance",
       components: ["muscular-endurance"],
-      description: "\u201Cseries of exercises a Soldier can conduct before physical readiness training or as an enhancement to the stretches performed in the Recovery Drill. The purpose of the PMCS Drill is to check for stiffness or pain around a joint...\u201D",
+      description: "\u201CA series of exercises a Soldier can conduct before physical readiness training or as an enhancement to the stretches performed in the Recovery Drill. The purpose of the PMCS Drill is to check for stiffness or pain around a joint.\u201D",
       exercises: "Joint mobility check: spine, ankle, knee, hip, shoulder, elbow, wrist",
       citation: "FM 7-22, Table 6-2; ATP 7-22.02"
     }
@@ -469,7 +469,7 @@ window.BR_DOCTRINE = {
       },
       {
         name: "Recovery",
-        text: "\u201Cthe period of four to eight weeks... characterized by low workloads and general adaptation and recovery.\u201D",
+        text: "\u201CThe period of four to eight weeks—characterized by low workloads and general adaptation and recovery.\u201D",
         citation: "FM 7-22, para 5-21"
       }
     ],
@@ -508,7 +508,7 @@ window.BR_DOCTRINE = {
     },
     {
       name: "Push-pull",
-      description: "\u201Cstrength training sessions that alternate between agonist and antagonist muscles exercises such as chest and upper back muscles.\u201D",
+      description: "\u201CStrength training sessions that alternate between agonist and antagonist muscle groups, such as chest and upper back muscles.\u201D",
       citation: "FM 7-22, para 6-14"
     },
     {

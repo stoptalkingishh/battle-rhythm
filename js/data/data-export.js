@@ -193,12 +193,13 @@
       duration: str(it.duration, MAX_TEXT),
       rest: str(it.rest, MAX_TEXT),
       machine: str(it.machine, MAX_TEXT),
-      mode: it.mode === "time" ? "time" : (it.mode === "reps" ? "reps" : (str(it.duration, MAX_TEXT) ? "time" : "reps")),
+      mode: (it.mode === "time" || it.mode === "cardio" || it.mode === "reps") ? it.mode : (str(it.duration, MAX_TEXT) ? "time" : "reps"),
       warmup: !!it.warmup,
       perside: !!it.perside,
       bodyweight: !!it.bodyweight,
       superset: str(it.superset, MAX_REF),
-      effort: str(it.effort, MAX_TEXT)
+      effort: str(it.effort, MAX_TEXT),
+      setType: str(it.setType, 20) || "normal"
     };
   }
 
@@ -287,14 +288,23 @@
       /* The row shape the tracker writes: { weight, reps, warmup }; timed and
        * distance rows carry duration/distance instead. Anything else is not a
        * logged set and is dropped. */
+      var setType = str(s.type, 20).toLowerCase();
+      if (["normal", "warmup", "drop", "amrap", "failure", "backoff"].indexOf(setType) === -1) {
+        setType = s.warmup ? "warmup" : "normal";
+      }
       var row = {
         weight: scalar(s.weight, MAX_TEXT),
         reps: scalar(s.reps, MAX_TEXT),
         duration: scalar(s.duration, MAX_TEXT),
         distance: scalar(s.distance, MAX_TEXT),
         rest: scalar(s.rest, MAX_TEXT),
-        warmup: !!s.warmup
+        warmup: setType === "warmup" || !!s.warmup,
+        type: setType
       };
+      var setRpe = scalar(s.rpe, MAX_TEXT);
+      var setRir = scalar(s.rir, MAX_TEXT);
+      if (String(setRpe).trim() !== "") row.rpe = setRpe;
+      if (String(setRir).trim() !== "") row.rir = setRir;
       if (String(row.weight) !== "" || String(row.reps) !== "" ||
           String(row.duration) !== "" || String(row.distance) !== "") sets.push(row);
     }
@@ -304,6 +314,7 @@
       weight: scalar(src.weight, MAX_TEXT),
       duration: scalar(src.duration, MAX_TEXT),
       distance: scalar(src.distance, MAX_TEXT),
+      speed: scalar(src.speed, MAX_TEXT),
       rpe: scalar(src.rpe, MAX_TEXT),
       rir: scalar(src.rir, MAX_TEXT),
       notes: str(src.notes, MAX_NOTES)

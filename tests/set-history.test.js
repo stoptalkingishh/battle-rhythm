@@ -88,3 +88,32 @@ test("setsFromActual adapts stored Battle Rhythm actuals into normalized sets", 
   assert.deepEqual(timed, [{ sec: 90, done: true }]);
   assert.deepEqual(SH.setsFromActual(null), []);
 });
+test("parseDurationSeconds and setsFromActual handle timed/cardio values without inventing time", () => {
+  assert.equal(SH.parseDurationSeconds("20 min"), 1200);
+  assert.equal(SH.parseDurationSeconds("30 sec"), 30);
+  assert.equal(SH.parseDurationSeconds("1:30"), 90);
+  assert.equal(SH.parseDurationSeconds("1:02:03"), 3723);
+  assert.equal(SH.parseDurationSeconds(90), 90);
+  assert.equal(SH.parseDurationSeconds("90"), 90);
+  assert.equal(SH.parseDurationSeconds("1.5 min"), 90);
+  assert.equal(SH.parseDurationSeconds("20-30 sec"), 0, "ranges are ambiguous, not guessed");
+  assert.equal(SH.parseDurationSeconds("per side"), 0);
+  assert.equal(SH.parseDurationSeconds(-5), 0);
+
+  assert.deepEqual(SH.setsFromActual({ sets: [], duration: "20 min" }), [{ sec: 1200, done: true }]);
+  assert.deepEqual(SH.setsFromActual({ sets: [], duration: 90 }), [{ sec: 90, done: true }]);
+  assert.deepEqual(SH.setsFromActual({ sets: [{ duration: "20 min" }] }), [{ sec: 1200, done: true, warmup: false }]);
+  assert.deepEqual(SH.setsFromActual({ sets: [], duration: "20-30 sec" }), [], "unparseable duration creates no timed set");
+  assert.deepEqual(SH.setsFromActual({ sets: [], distance: "2 mi", speed: "6 mph" }), [], "distance-only has no invented duration");
+});
+
+test("per-set distance is never converted into invented minutes", () => {
+  assert.deepEqual(SH.setsFromActual({ sets: [{ distance: "2" }] }), [], "numeric per-set distance omitted");
+  assert.deepEqual(SH.setsFromActual({ sets: [{ distance: "2 mi" }] }), [], "unit-bearing per-set distance omitted");
+  assert.deepEqual(SH.setsFromActual({ sets: [{ distance: 2 }] }), [], "numeric number distance omitted");
+  assert.deepEqual(SH.setsFromActual({ sets: [], distance: "2 mi" }), [], "scalar distance-only omitted");
+  assert.deepEqual(SH.setsFromActual({ sets: [{ weight: "135", reps: "5", distance: "2 mi" }] }),
+    [{ w: 135, r: 5, done: true, warmup: false }], "a real reps set is preserved");
+  assert.deepEqual(SH.setsFromActual({ sets: [{ duration: "20 min", distance: "2 mi" }] }),
+    [{ sec: 1200, done: true, warmup: false }], "parseable duration still yields a timed set");
+});

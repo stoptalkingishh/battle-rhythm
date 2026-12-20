@@ -7,11 +7,15 @@
   <meta name="theme-color" content="#0B0C0F" />
   <title>Battle Rhythm — H2F Workout Planning &amp; Tracking</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%277%27%20fill%3D%27%230B0C0F%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%2720%27%20width%3D%274%27%20height%3D%276%27%20rx%3D%271%27%20fill%3D%27%23D4A644%27%2F%3E%3Crect%20x%3D%2711%27%20y%3D%2714%27%20width%3D%274%27%20height%3D%2712%27%20rx%3D%271%27%20fill%3D%27%23D4A644%27%2F%3E%3Crect%20x%3D%2717%27%20y%3D%2712%27%20width%3D%274%27%20height%3D%2714%27%20rx%3D%271%27%20fill%3D%27%23D4A644%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%2716%27%20width%3D%274%27%20height%3D%2710%27%20rx%3D%271%27%20fill%3D%27%23D4A644%27%2F%3E%3C%2Fsvg%3E" />
-  <link rel="stylesheet" href="css/styles.css?v=battle-rhythm-50" />
+  <link rel="stylesheet" href="css/styles.css?v=battle-rhythm-68" />
+  <link rel="manifest" href="manifest.webmanifest?v=battle-rhythm-68" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png?v=battle-rhythm-68" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Battle Rhythm" />
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#home" data-view-link="home" aria-label="Battle Rhythm home">
+    <a class="brand" href="#home" data-view-link="home" aria-label="Battle Rhythm home" data-i18n-aria="aria.home">
       <svg width="34" height="34" viewBox="0 0 32 32" fill="none" aria-hidden="true">
         <rect width="32" height="32" rx="7" fill="#0B0C0F" stroke="#D4A644" stroke-width="1.5"/>
         <rect x="5" y="20" width="4" height="6" rx="1" fill="#D4A644"/>
@@ -21,352 +25,599 @@
       </svg>
       <span>
         <span class="brand-name">Battle Rhythm</span>
-        <span class="brand-tag">H2F Workout Planner</span>
+        <span class="brand-tag" data-i18n="ui.h2fWorkoutPlanner">H2F Workout Planner</span>
       </span>
     </a>
-    <nav class="nav" id="main-nav" aria-label="Primary">
-      <button class="nav-btn active" data-view="home">Home</button>
-      <button class="nav-btn" data-view="library">Library</button>
-      <button class="nav-btn" data-view="builder">Builder</button>
-      <button class="nav-btn" data-view="tracker">Tracker</button>
-      <button class="nav-btn" data-view="doctrine">Doctrine</button>
-      <button class="nav-btn" data-view="progress">Progress</button>
+    <nav class="nav" id="main-nav" aria-label="Primary" data-i18n-aria="aria.primary">
+      <button class="nav-btn active" data-view="home" data-i18n="ui.home">Home</button>
+      <button class="nav-btn" data-view="builder" data-i18n="today.plan">Plan</button>
+      <button class="nav-btn" data-view="tracker" data-i18n="page.trainTitle">Train &amp; Log</button>
+      <button class="nav-btn" data-view="progress" data-i18n="ui.progress">Progress</button>
+      <button class="nav-btn" data-view="library" data-i18n="ui.library">Library</button>
+      <button class="nav-btn" data-view="doctrine" data-i18n="ui.doctrine">Doctrine</button>
     </nav>
-    <button class="btn-icon topbar-settings" id="settings-btn" aria-label="Settings" title="Settings">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" id="calc-open-btn" type="button" title="Offline training calculators" data-i18n-title="aria.calculators" data-i18n="ui.calculators">Calculators</button>
+      <button class="btn-icon topbar-settings" id="settings-btn" aria-label="Settings" data-i18n-aria="ui.settings" title="Settings" data-i18n-title="ui.settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+    <button class="btn-icon menu-btn" id="menu-btn" type="button" aria-label="Open menu" data-i18n-aria="aria.openMenu" aria-expanded="false" aria-controls="nav-drawer" title="Menu" data-i18n-title="menu.title">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
   </header>
+
+  <!-- Mobile navigation drawer (hamburger menu) -->
+  <div class="drawer-overlay hidden" id="drawer-overlay" aria-hidden="true"></div>
+  <aside class="nav-drawer hidden" id="nav-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+      <div>
+        <p class="drawer-kicker" data-i18n="ui.h2fWorkoutPlanner">H2F Workout Planner</p>
+        <h2 id="drawer-title" data-i18n="menu.title">Menu</h2>
+      </div>
+      <button class="btn-icon" id="drawer-close" type="button" aria-label="Close menu" data-i18n-aria="aria.closeMenu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <nav class="drawer-nav" aria-label="Pages" data-i18n-aria="aria.pages">
+        <button class="drawer-link active" data-view="home" type="button">
+          <span class="drawer-link-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>
+          <span class="drawer-link-copy"><strong data-i18n="ui.home">Home</strong><span data-i18n="menu.homeDesc">Today's workout, plan, and weekly rhythm.</span></span>
+        </button>
+        <button class="drawer-link" data-view="builder" type="button">
+          <span class="drawer-link-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+          <span class="drawer-link-copy"><strong data-i18n="today.plan">Plan</strong><span data-i18n="menu.planDesc">Build sessions, programs, and unit training plans.</span></span>
+        </button>
+        <button class="drawer-link" data-view="tracker" type="button">
+          <span class="drawer-link-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg></span>
+          <span class="drawer-link-copy"><strong data-i18n="page.trainTitle">Train &amp; Log</strong><span data-i18n="menu.trainDesc">Start or log a workout and review past sessions.</span></span>
+        </button>
+        <button class="drawer-link" data-view="progress" type="button">
+          <span class="drawer-link-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+          <span class="drawer-link-copy"><strong data-i18n="ui.progress">Progress</strong><span data-i18n="menu.progressDesc">PRs, trends, balance, and readiness.</span></span>
+        </button>
+        <button class="drawer-link" data-view="library" type="button">
+          <span class="drawer-link-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg></span>
+          <span class="drawer-link-copy"><strong data-i18n="ui.library">Library</strong><span data-i18n="menu.libraryDesc">Find exercises and movement guides.</span></span>
+        </button>
+        <button class="drawer-link" data-view="doctrine" type="button">
+          <span class="drawer-link-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6.5C10.5 5 8.5 4 6 4H3v14h3c2.5 0 4.5 1 6 2.5 1.5-1.5 3.5-2.5 6-2.5h3V4h-3c-2.5 0-4.5 1-6 2.5z"/><path d="M12 6.5v14"/></svg></span>
+          <span class="drawer-link-copy"><strong data-i18n="ui.doctrine">Doctrine</strong><span data-i18n="menu.doctrineDesc">FM 7-22 standards, AFT, and safety.</span></span>
+        </button>
+      </nav>
+      <div class="drawer-section">
+        <p class="drawer-section-title" data-i18n="menu.tools">Tools</p>
+        <div class="drawer-tools">
+          <button class="drawer-tool" id="drawer-calc" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h.01M8 15h2M12 15h2M16 15h.01"/></svg>
+            <span data-i18n="ui.calculators">Calculators</span>
+          </button>
+          <button class="drawer-tool" id="drawer-settings" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+            <span data-i18n="ui.settings">Settings</span>
+          </button>
+          <button class="drawer-tool hidden" id="drawer-install" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+            <span data-i18n="ui.installApp">Install app</span>
+          </button>
+        </div>
+      </div>
+      <p class="drawer-foot" data-i18n="menu.foot">Battle Rhythm · offline H2F planner</p>
+    </div>
+  </aside>
+
 
   <main class="container">
 
     <!-- ============ HOME ============ -->
     <section class="view active" data-view="home">
-      <div class="hero">
-        <p class="hero-kicker">Holistic Health &amp; Fitness</p>
-        <h1 class="hero-title">Train the whole Soldier.</h1>
-        <p class="hero-sub" id="home-hero-sub"></p>
-        <blockquote class="hero-quote" id="home-hero-quote"></blockquote>
-        <div class="chip-row" style="justify-content:center; margin-top:22px;">
-          <button class="btn btn-gold" data-view="builder">Build a Session</button>
-          <button class="btn btn-ghost" data-view="library">Browse the Library</button>
+      <section class="card today-hub" id="home-today" aria-labelledby="today-hub-title">
+        <div class="today-head">
+          <div>
+            <p class="today-date" id="today-date-label"></p>
+            <h2 class="section-title" id="today-hub-title" data-i18n="today.title">Today</h2>
+          </div>
+          <div class="today-head-actions">
+            <span class="streak-pill" id="today-streak"></span>
+            <button class="btn btn-ghost btn-sm" id="today-change-btn" type="button" data-i18n="today.change">Choose a different workout</button>
+          </div>
         </div>
-      </div>
+        <div class="week-strip-head">
+          <span class="week-strip-label" data-i18n="today.weekGlance">This week at a glance</span>
+          <button class="link-btn" id="today-schedule-btn" type="button" data-i18n="today.editSchedule">Edit weekly schedule</button>
+        </div>
+        <div class="week-strip" id="today-week-strip" role="list" aria-label="This week"></div>
+        <div class="today-grid">
+          <div class="today-routine" id="today-routine"></div>
+          <div class="today-week-stats" id="today-week-stats"></div>
+        </div>
+      </section>
 
-      <div class="stat-grid" id="home-stats"></div>
+      <section class="home-weekly-section" id="home-weekly-section" aria-labelledby="home-weekly-title">
+        <div class="section-head compact">
+          <div>
+            <h2 class="section-title" id="home-weekly-title" data-i18n="ui.weeklyPlan">Weekly plan</h2>
+            <p class="section-sub" data-i18n="ui.assignASavedSessionToEach">Assign a saved session to each weekday; reschedule any day.</p>
+          </div>
+        </div>
+        <div class="card" id="home-weekly"></div>
+        <div id="home-notifications"></div>
+      </section>
 
-      <div class="section-head">
+      <div class="section-head home-routines-head">
         <div>
-          <h2 class="section-title">Physical Readiness Components</h2>
-          <p class="section-sub">FM 7-22 components that help shape the physical activity block of a complete H2F session.</p>
+          <h2 class="section-title" data-i18n="today.routines">Routines</h2>
+          <p class="section-sub" data-i18n="today.routinesSub">Jump into a saved or built-in session with one tap.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="home-see-all-routines" type="button" data-i18n="today.seeAll">See all</button>
+      </div>
+      <div class="routine-tools">
+        <div class="search-field">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="home-routines-search" type="search" placeholder="Search routines" data-i18n-placeholder="ph.searchRoutines" aria-label="Search routines" data-i18n-aria="ph.searchRoutines">
+        </div>
+        <select class="select" id="home-routines-filter" aria-label="Filter routines" data-i18n-aria="routines.filterLabel"></select>
+      </div>
+      <div class="routine-carousel" id="home-routines"></div>
+      <div class="empty-state hidden" id="home-routines-empty"><p data-i18n="routines.empty">No routines match your search.</p></div>
+
+      <div class="dashboard-grid home-support-grid">
+        <div class="dashboard-column">
+          <div class="section-head compact">
+            <div>
+              <h2 class="section-title" data-i18n="ui.bodyWeight">Body weight</h2>
+              <p class="section-sub" data-i18n="ui.logDailyWeighInsAndTrack">Log daily weigh-ins and track progress toward a goal.</p>
+            </div>
+          </div>
+          <div class="card" id="home-bodyweight"></div>
+        </div>
+        <div class="dashboard-column">
+          <div class="section-head compact">
+            <div>
+              <h2 class="section-title" data-i18n="ui.coachCheckIn">Coach check-in</h2>
+              <p class="section-sub" data-i18n="ui.offlineRulesBasedTipsFromYour">Offline, rules-based tips from your logged training. Not medical advice.</p>
+            </div>
+          </div>
+          <div class="card" id="home-coach"></div>
         </div>
       </div>
-      <div class="card-grid" id="home-domains"></div>
 
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">Principles of Training</h2>
-          <p class="section-sub">How H2F says we should train.</p>
+      <details class="card collapsible-card home-sessions-details" id="home-sessions-details">
+        <summary class="collapsible-summary">
+          <div>
+            <span class="section-title summary-title" style="font-size:1.05rem;margin:0;" data-i18n="ui.yourSessions">Your Sessions</span>
+            <p class="collapsible-sub" data-i18n="ui.quickAccessToEverySavedAnd">Quick access to every saved and built-in workout. Open one to edit or copy it.</p>
+          </div>
+          <span class="collapsible-chevron" aria-hidden="true">+</span>
+        </summary>
+        <div class="collapsible-body">
+          <div class="chip-row" id="home-group-filter" style="margin-bottom:12px;"></div>
+          <div class="home-sessions-scroll"><div id="home-saved-sessions"></div></div>
+          <div class="empty-state hidden" id="home-sessions-empty"><p data-i18n="ui.noSessionsYetBuildYourFirst">No sessions yet. Build your first one.</p></div>
         </div>
-      </div>
-      <div class="card-grid" id="home-principles"></div>
-
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">The Three Elements of a Session</h2>
-          <p class="section-sub">Every training session is built from preparation, activity, and recovery.</p>
-        </div>
-      </div>
-      <div class="card card-accent" id="home-session"></div>
-
-      <div class="section-head"><div><h2 class="section-title">Body weight</h2><p class="section-sub">Log daily weigh-ins and track progress toward a goal.</p></div></div>
-      <div class="card" id="home-bodyweight"></div>
-
-      <div class="section-head"><div><h2 class="section-title">Weekly plan</h2><p class="section-sub">Assign a saved session to each weekday; reschedule any day.</p></div></div>
-      <div class="card" id="home-weekly"></div>
-      <div id="home-notifications"></div>
-
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">Your Sessions</h2>
-          <p class="section-sub">Quick access to every saved and built-in workout. Open one to edit or copy it.</p>
-        </div>
-      </div>
-      <div class="chip-row" id="home-group-filter" style="margin-bottom:12px;"></div>
-      <div id="home-saved-sessions"></div>
-      <div class="empty-state hidden" id="home-sessions-empty"><p>No sessions yet. Build your first one.</p></div>
+      </details>
     </section>
 
     <!-- ============ LIBRARY ============ -->
     <section class="view" data-view="library">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">Exercise Library</h2>
-          <p class="section-sub">FM 7-22 &amp; ATP 7-22.02 exercises and activities, mapped to physical components.</p>
+      <div class="section-head page-head">
+        <div class="page-head-copy">
+          <p class="page-eyebrow" data-i18n="page.libraryKicker">Exercise Catalog</p>
+          <h2 class="section-title page-title" data-i18n="ui.exerciseLibrary">Exercise Library</h2>
+          <p class="section-sub page-sub" data-i18n="page.libraryPurpose">Find exercises, form cues, and substitutions mapped to H2F components and AFT events.</p>
         </div>
         <span class="tags" id="lib-count"></span>
       </div>
 
-      <div class="card card-accent" style="margin-bottom:20px;" id="custom-exercises-card">
-              <h3 class="section-title" style="font-size:1rem;">Custom exercises</h3>
-              <p class="card-muted" style="margin:4px 0 10px;font-size:.8rem;">Add your own movements — they appear in the library below and can be added to sessions.</p>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <input class="input" id="cex-name" placeholder="Name (required)" style="flex:1;min-width:160px;" />
-                <input class="input" id="cex-equipment" placeholder="Equipment" style="max-width:150px;" />
-                <input class="input" id="cex-muscles" placeholder="Muscles, e.g. Chest, triceps" style="flex:1;min-width:180px;" />
-                <select class="input" id="cex-component" style="max-width:190px;">
-                  <option value="">Component…</option>
-                </select>
-                <button class="btn btn-gold btn-sm" id="cex-add">Add</button>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;">
-                <input class="input" id="cex-cues" placeholder="Form cues — one per semicolon" style="flex:1;min-width:220px;" />
-                <input class="input" id="cex-safety" placeholder="Safety notes" style="flex:1;min-width:200px;" />
-                <input class="input" id="cex-programming" placeholder="Programming, e.g. 3x8 @ 60s" style="flex:1;min-width:190px;" />
-                <input class="input" id="cex-plate" placeholder="Plate image URL (optional)" style="flex:1;min-width:200px;" />
-              </div>
-              <p class="card-muted" style="margin:8px 0 0;font-size:.74rem;">Custom entries carry no doctrine citation, so they are labelled as your own. With no plate image a generic card is generated from the fields above.</p>
-              <div class="list" id="cex-list" style="margin-top:12px;"></div>
-              <p class="card-muted" id="cex-status" style="margin:8px 0 0;font-size:.74rem;"></p>
+      <div class="card filter-toolbar" id="library-filter-toolbar" style="margin-bottom:16px;">
+        <div class="library-search-row">
+          <label class="sr-only" for="search-input" data-i18n="ui.search">Search</label>
+          <div class="search-field">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input id="search-input" type="search" placeholder="e.g. deadlift, plank, ruck" data-i18n-placeholder="ph.search">
+          </div>
+          <button class="btn btn-ghost btn-sm filter-toggle" id="library-filter-toggle" type="button" aria-expanded="false" aria-controls="library-more-filters">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            <span data-i18n="ui.filters">Filters</span>
+            <span class="filter-count" id="library-filter-count"></span>
+          </button>
+        </div>
+        <div class="filter-more" id="library-more-filters">
+          <div class="form-grid">
+            <div class="field filter-component-field">
+              <label class="field-label" for="filter-component" data-i18n="ui.physicalComponent">Physical Component</label>
+              <select id="filter-component" class="select" tabindex="-1" aria-hidden="true"></select>
             </div>
-
-      <div class="card" style="margin-bottom:20px;">
-        <div class="form-grid">
-          <div class="field">
-            <label class="field-label" for="search-input">Search</label>
-            <div class="search-field">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-              <input id="search-input" type="search" placeholder="e.g. deadlift, plank, ruck" />
+            <div class="field">
+              <label class="field-label" for="filter-aft" data-i18n="ui.aftEvent">AFT Event</label>
+              <select id="filter-aft" class="select"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="filter-equipment" data-i18n="ui.equipment">Equipment</label>
+              <select id="filter-equipment" class="select"></select>
             </div>
           </div>
-          <div class="field">
-            <label class="field-label" for="filter-component">Physical Component</label>
-            <select id="filter-component" class="select"></select>
-          </div>
-          <div class="field">
-            <label class="field-label" for="filter-aft">AFT Event</label>
-            <select id="filter-aft" class="select"></select>
-          </div>
-          <div class="field">
-            <label class="field-label" for="filter-equipment">Equipment</label>
-            <select id="filter-equipment" class="select"></select>
-          </div>
+          <div class="chip-row filter-chips" id="component-chips"></div>
         </div>
       </div>
 
-      <div class="chip-row" id="component-chips"></div>
-
-      <div class="card-grid" id="exercise-grid"></div>
+      <div class="card-grid exercise-grid" id="exercise-grid"></div>
+      <div class="library-more" id="library-more"></div>
       <div class="empty-state hidden" id="library-empty">
-        <p>No exercises match your filters.</p>
+        <p data-i18n="ui.noExercisesMatchYourFilters">No exercises match your filters.</p>
       </div>
+
+      <details class="card collapsible-card" id="custom-exercises-card" style="margin-top:24px;">
+        <summary class="collapsible-summary">
+          <div>
+            <span class="section-title summary-title" style="font-size:1rem;" data-i18n="ui.customExercises">Custom exercises</span>
+            <p class="card-muted" style="margin:4px 0 0;font-size:.8rem;" data-i18n="ui.addYourOwnMovementsTheyAppear">Add your own movements — they appear in the library below and can be added to sessions.</p>
+          </div>
+          <span class="collapsible-chevron" aria-hidden="true">+</span>
+        </summary>
+        <div class="collapsible-body">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input class="input" id="cex-name" placeholder="Name (required)" style="flex:1;min-width:160px;" data-i18n-placeholder="ph.nameRequired">
+            <input class="input" id="cex-equipment" placeholder="Equipment" style="max-width:150px;" data-i18n-placeholder="ph.equipment">
+            <input class="input" id="cex-muscles" placeholder="Muscles, e.g. Chest, triceps" style="flex:1;min-width:180px;" data-i18n-placeholder="ph.muscles">
+            <select class="select" id="cex-component" style="max-width:190px;">
+              <option value="" data-i18n="ui.component">Component…</option>
+            </select>
+            <button class="btn btn-gold btn-sm" id="cex-add" data-i18n="ui.add">Add</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;">
+            <input class="input" id="cex-cues" placeholder="Form cues — one per semicolon" style="flex:1;min-width:220px;" data-i18n-placeholder="ph.cues">
+            <input class="input" id="cex-safety" placeholder="Safety notes" style="flex:1;min-width:200px;" data-i18n-placeholder="ph.safetyNotes">
+            <input class="input" id="cex-programming" placeholder="Programming, e.g. 3x8 @ 60s" style="flex:1;min-width:190px;" data-i18n-placeholder="ph.programming">
+            <input class="input" id="cex-plate" placeholder="Plate image URL (optional)" style="flex:1;min-width:200px;" data-i18n-placeholder="ph.plateUrl">
+          </div>
+          <p class="card-muted" style="margin:8px 0 0;font-size:.74rem;" data-i18n="ui.customEntriesCarryNoDoctrineCitation">Custom entries carry no doctrine citation, so they are labelled as your own. With no plate image a generic card is generated from the fields above.</p>
+          <div class="list" id="cex-list" style="margin-top:12px;"></div>
+          <p class="card-muted" id="cex-status" style="margin:8px 0 0;font-size:.74rem;"></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+            <label class="btn btn-ghost btn-sm" style="display:inline-flex;cursor:pointer;margin:0;"><span data-i18n="ui.importExercisesJsonCsv">Import exercises (JSON/CSV)</span>
+              <input type="file" id="library-import-exercises" accept=".json,.csv,application/json,text/csv" style="display:none;" />
+            </label>
+            <span class="card-muted" id="library-import-status" style="font-size:.74rem;"></span>
+          </div>
+        </div>
+      </details>
     </section>
 
     <!-- ============ BUILDER ============ -->
     <section class="view" data-view="builder">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">Session Builder</h2>
-          <p class="section-sub">Compose a training session — preparation, activity, recovery — from the library. Group sessions into a regiment.</p>
+      <div class="section-head page-head">
+        <div class="page-head-copy">
+          <p class="page-eyebrow" data-i18n="page.planKicker">Training Plan</p>
+          <h2 class="section-title page-title" data-i18n="today.plan">Plan</h2>
+          <p class="section-sub page-sub" data-i18n="page.planPurpose">Build sessions, organize programs and regiments, and shape unit training.</p>
         </div>
-        <button class="btn btn-ghost btn-sm" id="new-session-btn">+ New Session</button>
+        <button class="btn btn-gold btn-sm" id="new-session-btn" data-i18n="ui.newSession">+ New Session</button>
       </div>
 
-      <div class="builder-layout">
-        <!-- Session editor -->
-        <div class="card card-accent hidden" id="session-editor">
-          <div class="form-grid">
-            <div class="field">
-              <label class="field-label" for="session-name">Session Name</label>
-              <input class="input" id="session-name" type="text" placeholder="e.g. AFT MDL Block 2" />
+      <div class="subnav" id="builder-tabs" role="tablist" aria-label="Builder sections">
+        <button class="subnav-btn active" type="button" role="tab" aria-selected="true" data-builder-tab="sessions"><span data-i18n="builder.tabSessions">My Sessions</span> <span class="subnav-count" id="builder-count-sessions"></span></button>
+        <button class="subnav-btn" type="button" role="tab" aria-selected="false" data-builder-tab="programs"><span data-i18n="builder.tabPrograms">Programs</span> <span class="subnav-count" id="builder-count-programs"></span></button>
+        <button class="subnav-btn" type="button" role="tab" aria-selected="false" data-builder-tab="regiments"><span data-i18n="builder.tabRegiments">Regiments &amp; rotations</span> <span class="subnav-count" id="builder-count-regiments"></span></button>
+        <button class="subnav-btn" type="button" role="tab" aria-selected="false" data-builder-tab="bodymap"><span data-i18n="builder.tabBodyMap">Body map</span></button>
+      </div>
+
+      <div class="builder-panel active" id="builder-panel-sessions" data-builder-panel="sessions" role="tabpanel">
+        <div class="builder-layout">
+          <!-- Session editor -->
+          <div class="card card-accent hidden" id="session-editor">
+            <div class="form-grid">
+              <div class="field">
+                <label class="field-label" for="session-name" data-i18n="ui.sessionName">Session Name</label>
+                <input class="input" id="session-name" type="text" placeholder="e.g. AFT MDL Block 2" data-i18n-placeholder="ph.sessionName">
+              </div>
+              <div class="field">
+                <label class="field-label" for="session-duration" data-i18n="ui.durationMin">Duration (min)</label>
+                <input class="input" id="session-duration" type="number" min="10" max="180" value="60" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label class="field-label" for="session-focus" data-i18n="ui.primaryFocus">Primary Focus</label>
+                <select class="select" id="session-focus"></select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="session-rpe" data-i18n="ui.targetRpe">Target RPE</label>
+                <select class="select" id="session-rpe"></select>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label class="field-label" for="session-format" data-i18n="ui.trainingFormat">Training Format</label>
+                <select class="select" id="session-format">
+                  <option value="session" data-i18n="ui.trainingSession">Training Session</option>
+                  <option value="circuit" data-i18n="ui.activeRecoveryCircuit">Active-Recovery Circuit</option>
+                </select>
+              </div>
+              <div class="field" id="circuit-round-field">
+                <label class="field-label" for="circuit-rounds" data-i18n="ui.circuitRounds">Circuit Rounds</label>
+                <input class="input" id="circuit-rounds" type="number" min="1" max="10" value="3" />
+              </div>
+            </div>
+            <div class="form-grid" id="circuit-fields">
+              <div class="field">
+                <label class="field-label" for="circuit-work" data-i18n="ui.workPerStation">Work per Station</label>
+                <input class="input" id="circuit-work" type="text" value="45 sec" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="circuit-rest" data-i18n="ui.transitionRest">Transition / Rest</label>
+                <input class="input" id="circuit-rest" type="text" value="30 sec" />
+              </div>
             </div>
             <div class="field">
-              <label class="field-label" for="session-duration">Duration (min)</label>
-              <input class="input" id="session-duration" type="number" min="10" max="180" value="60" />
+              <label class="field-label" for="session-notes" data-i18n="ui.notesBrief">Notes / Brief</label>
+              <textarea class="input" id="session-notes" rows="2" placeholder="Equipment layout, safety brief, accountability..." data-i18n-placeholder="ph.notes"></textarea>
+            </div>
+            <div class="field">
+              <label class="field-label" for="session-tags" data-i18n="ui.tags">Tags</label>
+              <input class="input" id="session-tags" type="text" placeholder="e.g. Strength, Cardio, Combat" data-i18n-placeholder="ph.tags">
+              <p class="card-muted" style="margin:4px 0 0;font-size:.74rem;" data-i18n="ui.commaSeparatedUseTagsToGroup">Comma-separated. Use tags to group workouts and filter by grouping.</p>
+            </div>
+            <label class="switch" for="session-safety-confirm">
+              <input id="session-safety-confirm" type="checkbox" />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-label" data-i18n="ui.iAccountedForProfilesSupervisionRisk">I accounted for profiles, supervision, risk controls, and environmental conditions.</span>
+            </label>
+
+            <div class="divider"></div>
+
+            <div class="coach-warning hidden" id="session-lock-banner" style="margin:12px 0;"></div>
+
+            <h3 class="section-title" style="font-size:1.05rem;" data-i18n="ui.sessionStructure">Session Structure</h3>
+            <div id="session-structure"></div>
+
+            <div class="divider"></div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
+              <button class="btn btn-ghost" id="session-cancel" data-i18n="ui.cancel">Cancel</button>
+              <button class="btn btn-gold" id="session-duplicate" style="display:none;" data-i18n="ui.duplicateAndEdit">Duplicate &amp; Edit</button>
+              <button class="btn btn-gold" id="session-save" data-i18n="ui.saveSession">Save Session</button>
             </div>
           </div>
-          <div class="form-grid">
-            <div class="field">
-              <label class="field-label" for="session-focus">Primary Focus</label>
-              <select class="select" id="session-focus"></select>
+
+          <!-- Saved sessions list -->
+          <div id="saved-sessions">
+            <div class="saved-sessions-head">
+              <h3 class="section-title" style="font-size:1rem;margin:0;" data-i18n="ui.savedSessions">Saved Sessions</h3>
+              <details class="saved-tools">
+                <summary class="btn btn-ghost btn-sm" data-i18n="plan.tools">Plan tools</summary>
+                <div class="saved-tools-panel">
+                  <label class="btn btn-ghost btn-sm" style="display:inline-flex;cursor:pointer;margin:0;"><span data-i18n="ui.importPlan">Import plan</span>
+                    <input type="file" id="plan-import" accept=".json,application/json" style="display:none;" />
+                  </label>
+                  <button class="btn btn-ghost btn-sm" id="plan-export" type="button" data-i18n="ui.exportPlan">Export plan</button>
+                  <button class="btn btn-ghost btn-sm" id="plan-link-open" type="button" data-i18n="ui.sharePlanLinkQr">Share plan link / QR</button>
+                  <button class="btn btn-ghost btn-sm" id="manage-groups-btn" type="button" data-i18n="ui.manageGroups">+ Manage Groups</button>
+                </div>
+              </details>
             </div>
-            <div class="field">
-              <label class="field-label" for="session-rpe">Target RPE</label>
-              <select class="select" id="session-rpe"></select>
+            <div class="session-search-row">
+              <div class="search-field">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input id="sessions-search" type="search" placeholder="Search sessions" data-i18n-placeholder="ph.searchSessions" aria-label="Search sessions" data-i18n-aria="ph.searchSessions">
+              </div>
+              <select class="select" id="sessions-filter" aria-label="Filter sessions" data-i18n-aria="routines.filterLabel"></select>
+            </div>
+            <div class="chip-row" id="session-group-filter" style="margin-bottom:12px;"></div>
+            <div class="list" id="sessions-list"></div>
+            <div class="empty-state hidden" id="sessions-empty">
+              <p data-i18n="ui.noSavedSessionsYetStartBuilding">No saved sessions yet. Start building one.</p>
             </div>
           </div>
-          <div class="form-grid">
-            <div class="field">
-              <label class="field-label" for="session-format">Training Format</label>
-              <select class="select" id="session-format">
-                <option value="session">Training Session</option>
-                <option value="circuit">Active-Recovery Circuit</option>
-              </select>
-            </div>
-            <div class="field">
-              <label class="field-label" for="circuit-rounds">Circuit Rounds</label>
-              <input class="input" id="circuit-rounds" type="number" min="1" max="10" value="3" />
+        </div>
+      </div>
+
+      <div class="builder-panel" id="builder-panel-programs" data-builder-panel="programs" role="tabpanel">
+        <!-- Training programs: curated multi-week plans built from presets -->
+        <div class="section-head" style="margin-top:6px;">
+          <div>
+            <h2 class="section-title" style="font-size:1.2rem;" data-i18n="ui.trainingPrograms">Training Programs</h2>
+            <p class="section-sub" data-i18n="ui.goalDrivenMultiWeekPlansBuilt">Goal-driven multi-week plans built from the complete preset workouts. Open a program to see its weeks, add it to Regiments, or load one week into the Home weekly plan.</p>
+          </div>
+        </div>
+        <div class="card-grid" id="programs-list"></div>
+        <div class="section-head" style="margin-top:22px;">
+          <div>
+            <h3 class="section-title" style="font-size:1.05rem;margin-bottom:4px;" data-i18n="ui.standaloneSessions">Standalone sessions</h3>
+            <p class="section-sub" data-i18n="ui.nicheOrLocationSpecificPresetsThat">Niche or location-specific presets that sit outside the core programs.</p>
+          </div>
+        </div>
+        <div class="card-grid" id="standalone-list"></div>
+      </div>
+
+      <div class="builder-panel" id="builder-panel-bodymap" data-builder-panel="bodymap" role="tabpanel">
+        <div class="card card-accent" id="body-map-card" style="margin-bottom:20px;">
+          <div class="section-head" style="margin-bottom:10px;">
+            <div>
+              <h2 class="section-title" style="font-size:1.15rem;" data-i18n="ui.bodyMapBuilder">Body-map builder</h2>
+              <p class="section-sub" data-i18n="ui.tapMusclesOnTheFrontOr">Tap muscles on the front or back figure to find matching exercises, then build a session draft from your picks.</p>
             </div>
           </div>
-          <div class="form-grid" id="circuit-fields">
+          <div id="body-map-builder"></div>
+        </div>
+      </div>
+
+      <div class="builder-panel" id="builder-panel-regiments" data-builder-panel="regiments" role="tabpanel">
+        <div class="divider"></div>
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" data-i18n="ui.regiments">Regiments</h2>
+            <p class="section-sub" data-i18n="ui.groupSavedSessionsIntoAPeriodized">Group saved sessions into a periodized regiment for a week or block.</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="new-regiment-btn" data-i18n="ui.newRegiment">+ New Regiment</button>
+        </div>
+        <div class="card" id="rotation-planner" style="margin-bottom:16px;"></div>
+        <div class="card card-accent hidden" id="regiment-editor">
+          <div class="form-grid">
             <div class="field">
-              <label class="field-label" for="circuit-work">Work per Station</label>
-              <input class="input" id="circuit-work" type="text" value="45 sec" />
+              <label class="field-label" for="regiment-name" data-i18n="ui.regimentName">Regiment Name</label>
+              <input class="input" id="regiment-name" type="text" placeholder="e.g. Ruck Program — Build Phase" data-i18n-placeholder="ph.regimentName">
             </div>
             <div class="field">
-              <label class="field-label" for="circuit-rest">Transition / Rest</label>
-              <input class="input" id="circuit-rest" type="text" value="30 sec" />
+              <label class="field-label" for="regiment-period" data-i18n="ui.period">Period</label>
+              <select class="select" id="regiment-period"></select>
             </div>
           </div>
           <div class="field">
-            <label class="field-label" for="session-notes">Notes / Brief</label>
-            <textarea class="input" id="session-notes" rows="2" placeholder="Equipment layout, safety brief, accountability..."></textarea>
+            <label class="field-label" data-i18n="ui.schedule">Schedule</label>
+            <div id="regiment-schedule"></div>
           </div>
-          <div class="field">
-            <label class="field-label" for="session-tags">Tags</label>
-            <input class="input" id="session-tags" type="text" placeholder="e.g. Strength, Cardio, Combat" />
-            <p class="card-muted" style="margin:4px 0 0;font-size:.74rem;">Comma-separated. Use tags to group workouts and filter by grouping.</p>
-          </div>
-          <label class="switch" for="session-safety-confirm">
-            <input id="session-safety-confirm" type="checkbox" />
-            <span class="switch-track" aria-hidden="true"></span>
-            <span class="switch-label">I accounted for profiles, supervision, risk controls, and environmental conditions.</span>
-          </label>
-
-          <div class="divider"></div>
-
-          <div class="coach-warning hidden" id="session-lock-banner" style="margin:12px 0;"></div>
-
-          <h3 class="section-title" style="font-size:1.05rem;">Session Structure</h3>
-          <div id="session-structure"></div>
-
-          <div class="divider"></div>
-
           <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
-            <button class="btn btn-ghost" id="session-cancel">Cancel</button>
-            <button class="btn btn-gold" id="session-duplicate" style="display:none;">Duplicate &amp; Edit</button>
-            <button class="btn btn-gold" id="session-save">Save Session</button>
+            <button class="btn btn-ghost" id="regiment-cancel" data-i18n="ui.cancel">Cancel</button>
+            <button class="btn btn-gold" id="regiment-save" data-i18n="ui.saveRegiment">Save Regiment</button>
           </div>
         </div>
-
-        <!-- Saved sessions list -->
-        <div id="saved-sessions">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-            <h3 class="section-title" style="font-size:1rem;margin:0;">Saved Sessions</h3>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <label class="btn btn-ghost btn-sm" style="display:inline-flex;cursor:pointer;margin:0;">Import plan
-                <input type="file" id="plan-import" accept=".json,application/json" style="display:none;" />
-              </label>
-              <button class="btn btn-ghost btn-sm" id="plan-export">Export plan</button>
-              <button class="btn btn-ghost btn-sm" id="manage-groups-btn">+ Manage Groups</button>
-            </div>
-          </div>
-          <div class="chip-row" id="session-group-filter" style="margin-bottom:12px;"></div>
-          <div class="list" id="sessions-list"></div>
-          <div class="empty-state hidden" id="sessions-empty">
-            <p>No saved sessions yet. Start building one.</p>
-          </div>
-        </div>
+        <div class="card-grid" id="regiments-list"></div>
+        <div class="empty-state hidden" id="regiments-empty"><p data-i18n="ui.noRegimentsYetGroupYourSessions">No regiments yet. Group your sessions into a plan.</p></div>
       </div>
-
-      <!-- Regiments (grouped sessions) -->
-      <div class="divider"></div>
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">Regiments</h2>
-          <p class="section-sub">Group saved sessions into a periodized regiment for a week or block.</p>
-        </div>
-        <button class="btn btn-ghost btn-sm" id="new-regiment-btn">+ New Regiment</button>
-      </div>
-      <div class="card card-accent hidden" id="regiment-editor">
-        <div class="form-grid">
-          <div class="field">
-            <label class="field-label" for="regiment-name">Regiment Name</label>
-            <input class="input" id="regiment-name" type="text" placeholder="e.g. Ruck Program — Build Phase" />
-          </div>
-          <div class="field">
-            <label class="field-label" for="regiment-period">Period</label>
-            <select class="select" id="regiment-period"></select>
-          </div>
-        </div>
-        <div class="field">
-          <label class="field-label">Schedule</label>
-          <div id="regiment-schedule"></div>
-        </div>
-        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
-          <button class="btn btn-ghost" id="regiment-cancel">Cancel</button>
-          <button class="btn btn-gold" id="regiment-save">Save Regiment</button>
-        </div>
-      </div>
-      <div class="card-grid" id="regiments-list"></div>
-      <div class="empty-state hidden" id="regiments-empty"><p>No regiments yet. Group your sessions into a plan.</p></div>
     </section>
 
     <!-- ============ TRACKER ============ -->
     <section class="view" data-view="tracker">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">Tracker</h2>
-          <p class="section-sub">Log a session and record what you actually ran — sets, reps, load, timed results, and notes.</p>
+      <div class="section-head page-head">
+        <div class="page-head-copy">
+          <p class="page-eyebrow" data-i18n="page.trainKicker">Log Workout</p>
+          <h2 class="section-title page-title" data-i18n="page.trainTitle">Train &amp; Log</h2>
+          <p class="section-sub page-sub" data-i18n="page.trainPurpose">Log what you actually ran — pick a date and session, then check off sets in focus mode.</p>
         </div>
       </div>
 
-      <section class="card session-stopwatch" aria-labelledby="stopwatch-title">
-        <div class="session-stopwatch-head">
-          <h3 class="card-title" id="stopwatch-title">Session Stopwatch</h3>
-          <p class="card-muted" id="stopwatch-status" role="status">Stopwatch stopped.</p>
-        </div>
-        <time class="stopwatch-display" id="stopwatch-display" aria-label="Elapsed time 00:00.0">00:00.0</time>
-        <div class="stopwatch-actions" aria-label="Stopwatch controls">
-          <button class="btn btn-gold" id="stopwatch-start" type="button" aria-pressed="false">Start</button>
-          <button class="btn btn-ghost" id="stopwatch-lap" type="button" disabled>Lap</button>
-          <button class="btn btn-ghost" id="stopwatch-reset" type="button">Reset</button>
-        </div>
-        <div class="stopwatch-laps" aria-labelledby="stopwatch-laps-title">
-          <h4 id="stopwatch-laps-title">Laps</h4>
-          <ol id="stopwatch-lap-list"></ol>
-        </div>
-      </section>
-
-      <div class="card" style="margin-bottom:20px;">
+      <div class="card tracker-setup-card" style="margin-bottom:14px;">
         <div class="form-grid">
           <div class="field">
-            <label class="field-label" for="track-date">Date</label>
+            <label class="field-label" for="track-date" data-i18n="ui.date">Date</label>
             <input class="input" id="track-date" type="date" />
           </div>
           <div class="field">
-            <label class="field-label" for="track-session">Session</label>
+            <label class="field-label" for="track-session" data-i18n="ui.session">Session</label>
             <select class="select" id="track-session"></select>
           </div>
         </div>
       </div>
 
-      <div class="card" id="tracker-active"></div>
+      <div class="card tracker-active-card" id="tracker-active"></div>
 
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">Training Log</h2>
-          <p class="section-sub">History of completed sessions.</p>
+      <details class="card collapsible-card tracker-tools-details" id="tracker-tools-details">
+        <summary class="collapsible-summary">
+          <div>
+            <span class="card-title summary-title" style="font-size:1rem;margin:0;" data-i18n="builder.tabTools">Session tools</span>
+            <p class="collapsible-sub" data-i18n="ui.trackerToolsHint">Stopwatch, circuit timer, and freestyle sessions live here so the active session stays front and center.</p>
+          </div>
+          <span class="collapsible-chevron" aria-hidden="true">+</span>
+        </summary>
+        <div class="collapsible-body">
+          <div class="subnav subnav-compact" id="tracker-tool-tabs" role="tablist" aria-label="Session tools">
+            <button class="subnav-btn active" type="button" role="tab" aria-selected="true" data-tracker-tool="stopwatch"><span data-i18n="ui.sessionStopwatch">Stopwatch</span></button>
+            <button class="subnav-btn" type="button" role="tab" aria-selected="false" data-tracker-tool="circuit"><span data-i18n="ui.circuitIntervalTimer">Circuit / interval timer</span></button>
+            <button class="subnav-btn" type="button" role="tab" aria-selected="false" data-tracker-tool="freestyle"><span data-i18n="ui.freestyleSession">Freestyle session</span></button>
+          </div>
+          <div class="tracker-tool-panel active" data-tracker-tool-panel="stopwatch" role="tabpanel">
+            <div class="session-stopwatch" aria-labelledby="stopwatch-title">
+              <div class="session-stopwatch-head">
+                <h3 class="card-title" id="stopwatch-title" data-i18n="ui.sessionStopwatch">Session Stopwatch</h3>
+                <p class="card-muted" id="stopwatch-status" role="status">Stopwatch stopped.</p>
+              </div>
+              <time class="stopwatch-display" id="stopwatch-display" aria-label="Elapsed time 00:00.0">00:00.0</time>
+              <div class="stopwatch-actions" aria-label="Stopwatch controls">
+                <button class="btn btn-gold" id="stopwatch-start" type="button" aria-pressed="false" data-i18n="ui.start">Start</button>
+                <button class="btn btn-ghost" id="stopwatch-lap" type="button" disabled data-i18n="ui.lap">Lap</button>
+                <button class="btn btn-ghost" id="stopwatch-reset" type="button" data-i18n="ui.reset">Reset</button>
+              </div>
+              <div class="stopwatch-laps" aria-labelledby="stopwatch-laps-title">
+                <h4 id="stopwatch-laps-title" data-i18n="ui.laps">Laps</h4>
+                <ol id="stopwatch-lap-list"></ol>
+              </div>
+            </div>
+          </div>
+          <div class="tracker-tool-panel" data-tracker-tool-panel="circuit" role="tabpanel">
+            <div class="tool-panel-head">
+              <div>
+                <h3 class="card-title" id="circuit-timer-title" style="font-size:1rem;" data-i18n="ui.circuitIntervalTimer">Circuit / interval timer</h3>
+                <p class="card-muted" style="margin:0;font-size:.8rem;" data-i18n="ui.workRestRoundsForCircuitsAnd">Work/rest rounds for circuits and intervals. Loads the active circuit session when selected.</p>
+              </div>
+              <span class="tags" id="circuit-timer-status" role="status">Ready</span>
+            </div>
+            <div id="circuit-timer"></div>
+          </div>
+          <div class="tracker-tool-panel" data-tracker-tool-panel="freestyle" role="tabpanel">
+            <div class="tracker-tool-inner" id="freestyle-card">
+              <div class="tool-panel-head">
+                <div>
+                  <h3 class="card-title" style="font-size:1rem;" data-i18n="ui.freestyleSession">Freestyle session</h3>
+                  <p class="card-muted" style="margin:0;font-size:.8rem;" data-i18n="ui.startAnUnscheduledSessionAddExercises">Start an unscheduled session, add exercises on the fly, and prefill from your last logged values and progression.</p>
+                </div>
+                <button class="btn btn-gold btn-sm" id="start-freestyle-btn" type="button" aria-expanded="false" data-i18n="ui.startFreestyle">Start freestyle</button>
+              </div>
+              <div id="freestyle-panel" class="hidden" style="margin-top:12px;"></div>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="list" id="tracker-log"></div>
-      <div class="empty-state hidden" id="tracker-empty"><p>Nothing logged yet.</p></div>
+      </details>
+
+      <details class="card collapsible-card tracker-log-details" id="tracker-log-details">
+        <summary class="collapsible-summary">
+          <div>
+            <span class="section-title summary-title" style="font-size:1.05rem;margin:0;" data-i18n="ui.trainingLog">Training Log</span>
+            <p class="collapsible-sub" data-i18n="ui.historyOfCompletedSessions">History of completed sessions.</p>
+          </div>
+          <span class="collapsible-chevron" aria-hidden="true">+</span>
+        </summary>
+        <div class="collapsible-body">
+          <div class="tracker-log-tools">
+            <label class="btn btn-ghost btn-sm" style="display:inline-flex;cursor:pointer;margin:0;"><span data-i18n="ui.importWorkoutFileCsv">Import workout file (CSV)</span>
+              <input type="file" id="tracker-import-workout" accept=".csv,text/csv" style="display:none;" />
+            </label>
+            <span class="card-muted" id="tracker-import-status" style="font-size:.74rem;"></span>
+          </div>
+          <div class="list" id="tracker-log"></div>
+          <div class="empty-state hidden" id="tracker-empty"><p data-i18n="ui.nothingLoggedYet">Nothing logged yet.</p></div>
+        </div>
+      </details>
     </section>
 
     <!-- ============ DOCTRINE ============ -->
     <section class="view" data-view="doctrine">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">Doctrine</h2>
-          <p class="section-sub">The authoritative source behind Battle Rhythm — quoted from FM 7-22 and companion publications.</p>
+      <div class="section-head page-head">
+        <div class="page-head-copy">
+          <p class="page-eyebrow" data-i18n="page.doctrineKicker">Reference</p>
+          <h2 class="section-title page-title" data-i18n="ui.doctrine">Doctrine</h2>
+          <p class="section-sub page-sub" data-i18n="page.doctrinePurpose">FM 7-22 standards, AFT scoring, and safety guidance behind every session.</p>
         </div>
       </div>
+      <blockquote class="doctrine-quote" id="doctrine-quote"></blockquote>
 
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-i18n="ui.physicalReadinessComponents">Physical Readiness Components</h2>
+          <p class="section-sub" data-i18n="ui.fm722ComponentsThatHelp">FM 7-22 components that help shape the physical activity block of a complete H2F session.</p>
+        </div>
+      </div>
+      <div class="card-grid" id="doctrine-domains"></div>
+
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-i18n="ui.principlesOfTraining">Principles of Training</h2>
+          <p class="section-sub" data-i18n="ui.howH2fSaysWeShouldTrain">How H2F says we should train.</p>
+        </div>
+      </div>
+      <div class="card-grid" id="doctrine-principles"></div>
+
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-i18n="ui.armyFitnessTestAft">Army Fitness Test (AFT)</h2>
+        </div>
+      </div>
       <div class="card card-accent">
-        <h3 class="section-title" style="font-size:1.1rem;">Army Fitness Test (AFT)</h3>
         <p class="card-muted" id="aft-summary"></p>
         <div class="table-wrap" style="margin-top:16px;">
           <table class="table">
-            <thead><tr><th>Event</th><th>Component</th><th>Secondary</th></tr></thead>
+            <thead><tr><th data-i18n="ui.event">Event</th><th data-i18n="ui.component2">Component</th><th data-i18n="ui.secondary">Secondary</th></tr></thead>
             <tbody id="aft-table"></tbody>
           </table>
         </div>
@@ -375,108 +626,174 @@
 
       <div class="section-head">
         <div>
-          <h2 class="section-title">Your recorded AFT results</h2>
-          <p class="section-sub">Keep your own dated event results in your Battle Rhythm Drive data. These are personal records, not an official score or medical readiness determination.</p>
+          <h2 class="section-title" data-i18n="ui.yourRecordedAftResults">Your recorded AFT results</h2>
+          <p class="section-sub" data-i18n="ui.keepYourOwnDatedEventResults">Keep your own dated event results in your Battle Rhythm Drive data. These are personal records, not an official score or medical readiness determination.</p>
         </div>
       </div>
       <div class="card" style="margin-bottom:16px;">
-        <form id="aft-result-form">
+        <form id="aft-result-form" novalidate>
           <input id="aft-result-id" type="hidden" />
           <div class="form-grid">
-            <div class="field"><label class="field-label" for="aft-result-event">Event</label><select class="select" id="aft-result-event"></select></div>
-            <div class="field"><label class="field-label" for="aft-result-date">Date</label><input class="input" id="aft-result-date" type="date" required /></div>
-            <div class="field"><label class="field-label" for="aft-result-value">Result</label><input class="input" id="aft-result-value" placeholder="e.g. 12:45 or 245" required /></div>
-            <div class="field"><label class="field-label" for="aft-result-unit">Unit</label><input class="input" id="aft-result-unit" placeholder="e.g. reps, lb, min:sec" /></div>
+            <div class="field"><label class="field-label" for="aft-result-event" data-i18n="ui.event">Event</label><select class="select" id="aft-result-event"></select></div>
+            <div class="field"><label class="field-label" for="aft-result-date" data-i18n="ui.date">Date</label><input class="input" id="aft-result-date" type="date" required /></div>
+            <div class="field"><label class="field-label" for="aft-result-value" data-i18n="ui.result">Result</label><input class="input" id="aft-result-value" placeholder="e.g. 12:45 or 245" required data-i18n-placeholder="ph.aftResult"></div>
+            <div class="field"><label class="field-label" for="aft-result-unit" data-i18n="ui.unit">Unit</label><input class="input" id="aft-result-unit" placeholder="e.g. reps, lb, min:sec" data-i18n-placeholder="ph.aftUnit"></div>
           </div>
-          <div class="field" style="margin-top:10px;"><label class="field-label" for="aft-result-note">Personal note (optional)</label><input class="input" id="aft-result-note" maxlength="500" /></div>
-          <div style="display:flex;gap:10px;margin-top:12px;"><button class="btn btn-gold btn-sm" type="submit">Save result</button><button class="btn btn-ghost btn-sm" id="aft-result-cancel" type="button">Clear</button></div>
+          <div class="field" style="margin-top:10px;"><label class="field-label" for="aft-result-note" data-i18n="ui.personalNoteOptional">Personal note (optional)</label><input class="input" id="aft-result-note" maxlength="500" /></div>
+          <div style="display:flex;gap:10px;margin-top:12px;"><button class="btn btn-gold btn-sm" type="submit" data-i18n="ui.saveResult">Save result</button><button class="btn btn-ghost btn-sm" id="aft-result-cancel" type="button" data-i18n="ui.clear">Clear</button></div>
+          <p class="card-muted" id="aft-result-status" role="status" aria-live="polite" style="margin:8px 0 0;font-size:.76rem;"></p>
         </form>
       </div>
       <p class="card-muted" id="aft-results-summary"></p>
       <div class="list" id="aft-results-list"></div>
 
       <div class="section-head">
-        <div><h2 class="section-title">Session Structure</h2></div>
+        <div><h2 class="section-title" data-i18n="ui.sessionStructure">Session Structure</h2></div>
       </div>
       <div class="card card-accent">
         <ul class="timeline" id="doctrine-session"></ul>
       </div>
 
       <div class="section-head">
-        <div><h2 class="section-title">Drills &amp; Activities</h2></div>
+        <div><h2 class="section-title" data-i18n="ui.drillsAndActivities">Drills &amp; Activities</h2></div>
       </div>
       <div class="card-grid" id="doctrine-drills"></div>
 
       <div class="section-head">
-        <div><h2 class="section-title">Programming</h2></div>
+        <div><h2 class="section-title" data-i18n="ui.programming">Programming</h2></div>
       </div>
       <div class="card" id="doctrine-programming"></div>
 
       <div class="section-head">
-        <div><h2 class="section-title">Training Strategies</h2></div>
+        <div><h2 class="section-title" data-i18n="ui.trainingStrategies">Training Strategies</h2></div>
       </div>
       <div class="card-grid" id="doctrine-strategies"></div>
 
       <div class="section-head">
-        <div><h2 class="section-title">Safety &amp; Compliance</h2></div>
+        <div><h2 class="section-title" data-i18n="ui.safetyAndCompliance">Safety &amp; Compliance</h2></div>
       </div>
       <div class="card" id="doctrine-safety"></div>
 
       <div class="section-head">
-        <div><h2 class="section-title">Sources</h2></div>
+        <div><h2 class="section-title" data-i18n="ui.sources">Sources</h2></div>
       </div>
       <div class="card" id="doctrine-sources"></div>
 
-      <div class="card" style="border-color: var(--warn);">
-        <p id="doctrine-disclaimer" style="font-size:.85rem; color: var(--text-muted); line-height:1.6; margin:0;"></p>
-      </div>
     </section>
 
     <!-- Progress (openGym-style charts + rep history) -->
     <section class="view" data-view="progress">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">Progress</h2>
-          <p class="section-sub">Track estimated 1RM increases and rep/volume history over time. Data comes from sessions you log in the Tracker.</p>
+      <div class="section-head page-head">
+        <div class="page-head-copy">
+          <p class="page-eyebrow" data-i18n="page.progressKicker">Training Data</p>
+          <h2 class="section-title page-title" data-i18n="ui.progress">Progress</h2>
+          <p class="section-sub page-sub" data-i18n="page.progressPurpose">See strength trends, personal records, balance, and readiness from the workouts you log.</p>
         </div>
       </div>
 
-      <div class="card card-accent">
-        <div class="field" style="max-width:340px;">
-          <label class="field-label" for="progress-ex">Exercise</label>
-          <select class="select" id="progress-ex"></select>
-          <p class="card-muted" style="margin:8px 0 0;font-size:.76rem;">Exercises you have logged weight sets for appear here.</p>
+      <div class="subnav subnav-compact progress-tabs" id="progress-tabs" role="tablist" aria-label="Progress sections" data-i18n-aria="progress.tabsLabel" aria-orientation="horizontal">
+        <button class="subnav-btn active" type="button" role="tab" id="progress-tab-overview" aria-selected="true" aria-controls="progress-panel-overview" tabindex="0" data-progress-tab="overview"><span data-i18n="progress.tabOverview">Overview</span></button>
+        <button class="subnav-btn" type="button" role="tab" id="progress-tab-strength" aria-selected="false" aria-controls="progress-panel-strength" tabindex="-1" data-progress-tab="strength"><span data-i18n="progress.tabStrength">Strength</span></button>
+        <button class="subnav-btn" type="button" role="tab" id="progress-tab-endurance" aria-selected="false" aria-controls="progress-panel-endurance" tabindex="-1" data-progress-tab="endurance"><span data-i18n="progress.tabEndurance">Endurance</span></button>
+        <button class="subnav-btn" type="button" role="tab" id="progress-tab-readiness" aria-selected="false" aria-controls="progress-panel-readiness" tabindex="-1" data-progress-tab="readiness"><span data-i18n="progress.tabReadiness">Readiness</span></button>
+      </div>
+
+      <div class="progress-panel active" id="progress-panel-overview" data-progress-panel="overview" role="tabpanel" aria-labelledby="progress-tab-overview" tabindex="0">
+        <div class="card progress-first-run hidden" id="progress-first-run">
+          <p class="page-eyebrow" data-i18n="progress.firstRunKicker">Get started</p>
+          <h3 class="card-title" data-i18n="progress.firstRunTitle">Nothing logged yet</h3>
+          <p class="card-muted" data-i18n="progress.firstRunBody">Start a workout or log a completed session in Train &amp; Log. Your activity summary, coach check-in, milestones, and charts will appear here as you train.</p>
+          <div class="chip-row" style="margin-top:12px;">
+            <button class="btn btn-gold btn-sm" id="progress-start-btn" type="button" data-i18n="today.startWorkout">Start workout</button>
+          </div>
         </div>
-        <div id="progress-chart" style="margin-top:16px;"></div>
-        <p class="card-muted" id="progress-best"></p>
-        <p class="card-muted" id="progress-next"></p>
-      </div>
 
-      <div class="section-head"><div><h2 class="section-title">Rep &amp; set history</h2></div></div>
-      <div class="card">
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>Date</th><th>Sets</th><th>Reps</th><th>Volume (unit×reps)</th><th>Best e1RM</th></tr></thead>
-            <tbody id="progress-history"></tbody>
-          </table>
+        <div id="progress-overview-content">
+          <div class="section-head"><div><h2 class="section-title" data-i18n="progress.activitySummary">Weekly &amp; monthly activity</h2><p class="section-sub" data-i18n="progress.activitySummarySub">Consistency, volume, working sets, and PRs from your logged sessions.</p></div></div>
+          <div class="card" id="progress-overview-summary"></div>
+
+          <div class="section-head"><div><h2 class="section-title" data-i18n="progress.coachTitle">Coach check-in</h2><p class="section-sub" data-i18n="ui.offlineRulesBasedTipsFromYour2">Offline rules-based tips from your logged training. Not medical advice.</p></div></div>
+          <div class="card" id="progress-coach"></div>
+
+          <div class="section-head"><div><h2 class="section-title" data-i18n="progress.yearTitle">Year in review</h2><p class="section-sub" data-i18n="progress.yearSub">A year-at-a-glance summary of your logged training and milestones.</p></div></div>
+          <div class="card" id="progress-year"></div>
+
+          <div class="section-head"><div><h2 class="section-title" data-i18n="ui.activityLast12Months">Activity — last 12 months</h2></div></div>
+          <div class="card"><div id="progress-heat"></div></div>
         </div>
-        <p class="card-muted" id="progress-empty" style="margin:12px 0 0;"></p>
       </div>
 
-      <div class="section-head"><div><h2 class="section-title">Block analytics</h2></div></div>
-      <div class="card card-accent">
-        <p class="card-muted" style="margin:0 0 12px;">Is this regiment's block working? Volume and estimated strength across the whole block, read against the period (phase) you tagged it with. Only data you have actually logged is counted.</p>
-        <div id="regiment-analytics"></div>
+      <div class="progress-panel" id="progress-panel-strength" data-progress-panel="strength" role="tabpanel" aria-labelledby="progress-tab-strength" tabindex="0" hidden>
+        <div class="card progress-first-run" id="progress-strength-empty">
+          <p class="page-eyebrow" data-i18n="progress.strengthEmptyKicker">Strength data</p>
+          <h3 class="card-title" data-i18n="progress.strengthEmptyTitle">No weighted sets logged yet</h3>
+          <p class="card-muted" data-i18n="progress.strengthEmptyBody">Log working sets with weight and reps in Train &amp; Log to unlock estimated 1RM trends, rep-range PRs, and structural-balance comparisons.</p>
+        </div>
+        <div id="progress-strength-content">
+          <div class="progress-top-grid">
+            <div class="card card-accent progress-chart-card">
+              <div class="field" style="max-width:340px;">
+                <label class="field-label" for="progress-ex" data-i18n="ui.exercise">Exercise</label>
+                <select class="select" id="progress-ex"></select>
+                <p class="card-muted" style="margin:8px 0 0;font-size:.76rem;" data-i18n="ui.exercisesYouHaveLoggedWeightSets">Exercises you have logged weight sets for appear here.</p>
+              </div>
+              <div id="progress-chart" style="margin-top:16px;"></div>
+              <p class="card-muted" id="progress-best"></p>
+              <p class="card-muted" id="progress-next"></p>
+            </div>
+          </div>
+
+          <div class="section-head"><div><h2 class="section-title" data-i18n="ui.repAndSetHistory">Rep &amp; set history</h2></div></div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th data-i18n="ui.date">Date</th><th data-i18n="ui.sets">Sets</th><th data-i18n="ui.reps">Reps</th><th data-i18n="ui.volumeUnitReps">Volume (unit×reps)</th><th data-i18n="ui.bestE1rm">Best e1RM</th></tr></thead>
+                <tbody id="progress-history"></tbody>
+              </table>
+            </div>
+            <p class="card-muted" id="progress-empty" style="margin:12px 0 0;"></p>
+          </div>
+
+          <div class="section-head"><div><h2 class="section-title" data-i18n="ui.personalRecordsByRepRange">Personal records by rep range</h2><p class="section-sub" data-i18n="ui.yourBestCompletedWorkingSetIn">Your best completed working set in each rep bucket. Warm-up sets never count.</p></div></div>
+          <div class="card" id="progress-prs"></div>
+
+          <div class="section-head"><div><h2 class="section-title" data-i18n="progress.balanceTitle">Structural balance</h2><p class="section-sub" data-i18n="progress.balanceSub">Estimated 1RM ratios between major lifts compared with common strength-coach ranges. A training heuristic, not doctrine or medical advice.</p></div></div>
+          <div class="card" id="progress-balance"></div>
+        </div>
       </div>
 
-      <div class="section-head"><div><h2 class="section-title">Activity — last 12 months</h2></div></div>
-      <div class="card">
-        <div id="progress-heat"></div>
+      <div class="progress-panel" id="progress-panel-endurance" data-progress-panel="endurance" role="tabpanel" aria-labelledby="progress-tab-endurance" tabindex="0" hidden>
+        <div class="section-head"><div><h2 class="section-title" data-i18n="progress.enduranceTitle">Endurance &amp; cardio history</h2><p class="section-sub" data-i18n="progress.enduranceSub">Duration, distance, and speed recorded on cardio, run, and ruck results.</p></div></div>
+        <p class="card-muted" id="progress-endurance-summary" style="margin:0 0 10px;"></p>
+        <div class="card" id="progress-endurance-table-card">
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th data-i18n="ui.date">Date</th><th data-i18n="progress.enduranceExercise">Exercise</th><th data-i18n="progress.enduranceResult">Logged result</th></tr></thead>
+              <tbody id="progress-endurance-list"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card progress-first-run" id="progress-endurance-empty">
+          <p class="page-eyebrow" data-i18n="progress.enduranceEmptyKicker">Cardio data</p>
+          <h3 class="card-title" data-i18n="progress.enduranceEmptyTitle">No cardio results logged yet</h3>
+          <p class="card-muted" data-i18n="progress.enduranceEmptyBody">Log duration, distance, or speed on a run, ruck, or cardio exercise in Train &amp; Log. Those results will collect here for review; no pace is invented when distance or time is missing.</p>
+        </div>
       </div>
 
-      <div class="section-head"><div><h2 class="section-title">Body readiness</h2></div></div>
-      <div class="card">
-        <div id="progress-recovery"></div>
+      <div class="progress-panel" id="progress-panel-readiness" data-progress-panel="readiness" role="tabpanel" aria-labelledby="progress-tab-readiness" tabindex="0" hidden>
+        <div class="section-head"><div><h2 class="section-title" data-i18n="ui.bodyReadiness">Body readiness</h2><p class="section-sub" data-i18n="progress.readinessSub">Estimated freshness by muscle group from your recent logged working sets. A training heuristic, not medical advice.</p></div></div>
+        <div class="card"><div id="progress-recovery"></div></div>
+
+        <div class="section-head"><div><h2 class="section-title" data-i18n="progress.aftTitle">AFT history</h2><p class="section-sub" data-i18n="progress.aftSub">Your recorded AFT personal results. These are not official scores or a medical readiness determination.</p></div></div>
+        <div class="card">
+          <p class="card-muted" id="progress-aft-summary" style="margin:0 0 10px;"></p>
+          <div class="list" id="progress-aft-list"></div>
+          <p class="card-muted hidden" id="progress-aft-empty" style="margin:0;" data-i18n="progress.aftEmpty">No personal AFT results recorded yet. Record results with their date and unit in Doctrine → Your recorded AFT results.</p>
+          <button class="btn btn-ghost btn-sm" id="progress-aft-open" type="button" style="margin-top:10px;" data-i18n="progress.openDoctrine">Open Doctrine</button>
+        </div>
+
+        <div class="section-head"><div><h2 class="section-title" data-i18n="ui.blockAnalytics">Block analytics</h2><p class="section-sub" data-i18n="progress.blockSub">Training balance across a tagged regiment block, based only on actually logged sessions.</p></div></div>
+        <div class="card card-accent"><div id="regiment-analytics"></div></div>
       </div>
     </section>
 
@@ -484,11 +801,153 @@
 
   <footer class="footer">
     <div class="container">
-      <p>Battle Rhythm — an unofficial H2F workout planning and tracking tool for Army units.</p>
+      <p data-i18n="ui.battleRhythmAnUnofficialH2fWorkout">Battle Rhythm — an unofficial H2F workout planning and tracking tool for Army units.</p>
       <p id="footer-disclaimer"></p>
-      <p>Quotations are from <a href="https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN44522-FM_7-22-002-WEB-7.pdf" target="_blank" rel="noopener">FM 7-22</a> and companion publications. Not an official Department of the Army product.</p>
+      <p><span data-i18n="ui.quotationsAreFrom">Quotations are from</span> <a href="https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN44522-FM_7-22-002-WEB-7.pdf" target="_blank" rel="noopener">FM 7-22</a> <span data-i18n="ui.andCompanionPublications">and companion publications. Not an official Department of the Army product.</span></p>
     </div>
   </footer>
+
+  <!-- Mobile bottom navigation -->
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Mobile navigation">
+    <button class="bottom-nav-btn active" data-view="home" type="button" aria-label="Home" data-i18n-aria="ui.home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      <span data-i18n="ui.home">Home</span>
+    </button>
+    <button class="bottom-nav-btn" data-view="builder" type="button" aria-label="Plan" data-i18n-aria="today.plan">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+      <span data-i18n="today.plan">Plan</span>
+    </button>
+    <button class="bottom-nav-fab" id="mobile-start-btn" type="button" aria-label="Start workout" data-i18n-aria="today.startWorkoutTitle">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <button class="bottom-nav-btn" data-view="progress" type="button" aria-label="Progress" data-i18n-aria="ui.progress">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span data-i18n="ui.progress">Progress</span>
+    </button>
+    <button class="bottom-nav-btn" data-view="library" type="button" aria-label="Library" data-i18n-aria="ui.library">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg>
+      <span data-i18n="ui.library">Library</span>
+    </button>
+  </nav>
+
+  <!-- Start workout modal -->
+  <div class="modal hidden" id="start-modal" role="dialog" aria-modal="true" aria-labelledby="start-modal-title">
+    <div class="modal-card" style="max-width:480px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="start-modal-title" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;" data-i18n="today.startWorkoutTitle">Start a workout</h3>
+          <p class="card-muted" style="margin:4px 0 0;" data-i18n="today.startWorkoutSub">Pick a session and date, then jump straight into focused logging with last-time values prefilled.</p>
+        </div>
+        <button class="btn-icon" id="start-modal-close" aria-label="Close" data-i18n-aria="ui.close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label class="field-label" for="start-date" data-i18n="ui.date">Date</label>
+          <input class="input" id="start-date" type="date" />
+        </div>
+        <div class="field" style="margin-top:12px;">
+          <span class="field-label" id="start-session-label" data-i18n="ui.session">Session</span>
+          <button class="session-pick-trigger" id="start-session-pick" type="button" aria-labelledby="start-session-label start-session-pick-name">
+            <span class="session-pick-copy">
+              <strong id="start-session-pick-name"></strong>
+              <span class="session-pick-meta" id="start-session-pick-meta"></span>
+            </span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <select class="select select-hidden" id="start-session" tabindex="-1" aria-hidden="true"></select>
+        </div>
+        <p class="card-muted" id="start-hint" style="margin:10px 0 0;font-size:.76rem;"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" id="start-cancel" type="button" data-i18n="ui.cancel">Cancel</button>
+        <button class="btn btn-gold btn-sm" id="start-confirm" type="button" data-i18n="today.startWorkout">Start workout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared searchable session picker modal (Start workout + weekly schedule) -->
+  <div class="modal hidden" id="session-picker-modal" role="dialog" aria-modal="true" aria-labelledby="session-picker-title">
+    <div class="modal-card session-picker-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="session-picker-title" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;" data-i18n="picker.title">Choose a session</h3>
+          <p class="card-muted" id="session-picker-sub" style="margin:4px 0 0;" data-i18n="picker.sub">Search built-in and personal sessions by name, tag, focus, or duration.</p>
+        </div>
+        <button class="btn-icon" id="session-picker-close" type="button" aria-label="Close" data-i18n-aria="ui.close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="search-field picker-search-field">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="session-picker-search" type="search" placeholder="Search sessions" data-i18n-placeholder="picker.search" data-i18n-aria="picker.search" autocomplete="off">
+        </div>
+        <div class="chip-row picker-cats" id="session-picker-cats" role="group" aria-label="Filter sessions" data-i18n-aria="picker.filterLabel"></div>
+        <p class="card-muted picker-count" id="session-picker-count" role="status" aria-live="polite"></p>
+        <div class="picker-list" id="session-picker-list" role="listbox" aria-label="Sessions" data-i18n-aria="picker.listLabel"></div>
+        <div class="empty-state hidden" id="session-picker-empty"><p data-i18n="picker.empty">No sessions match your search.</p></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" id="session-picker-clear" type="button" data-i18n="picker.clear">No session / rest day</button>
+        <button class="btn btn-ghost btn-sm" id="session-picker-cancel" type="button" data-i18n="picker.cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Read-only workout preview modal -->
+  <div class="modal hidden" id="session-preview-modal" role="dialog" aria-modal="true" aria-labelledby="session-preview-title">
+    <div class="modal-card session-preview-card">
+      <div class="modal-header">
+        <div class="session-preview-heading">
+          <p class="page-eyebrow" data-i18n="preview.kicker">Workout details</p>
+          <h3 id="session-preview-title"></h3>
+          <div class="tag-row" id="session-preview-tags"></div>
+        </div>
+        <button class="btn-icon" id="session-preview-close" type="button" aria-label="Close" data-i18n-aria="ui.close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="session-preview-body"></div>
+      <div class="modal-footer session-preview-actions">
+        <button class="btn btn-ghost btn-sm" id="session-preview-back" type="button" data-i18n="preview.back">← Back to routines</button>
+        <span class="session-preview-actions-end">
+          <button class="btn btn-ghost btn-sm" id="session-preview-copy" type="button" data-i18n="preview.copy">Copy to Notes</button>
+          <button class="btn btn-ghost btn-sm" id="session-preview-share" type="button" data-i18n="action.share">Share</button>
+          <button class="btn btn-ghost btn-sm" id="session-preview-schedule" type="button" data-i18n="preview.schedule">Schedule</button>
+          <button class="btn btn-ghost btn-sm" id="session-preview-duplicate" type="button" data-i18n="preview.duplicate">Duplicate &amp; edit</button>
+          <button class="btn btn-gold btn-sm" id="session-preview-start" type="button" data-i18n="today.startWorkout">Start workout</button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule the previewed workout on a chosen weekday -->
+  <div class="modal hidden" id="preview-schedule-modal" role="dialog" aria-modal="true" aria-labelledby="preview-schedule-title" aria-describedby="preview-schedule-note">
+    <div class="modal-card preview-schedule-card">
+      <div class="modal-header">
+        <div>
+          <p class="page-eyebrow" data-i18n="preview.scheduleKicker">Schedule workout</p>
+          <h3 id="preview-schedule-title" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;"></h3>
+          <p class="card-muted" id="preview-schedule-meta" style="margin:4px 0 0;"></p>
+        </div>
+        <button class="btn-icon" id="preview-schedule-close" type="button" aria-label="Close" data-i18n-aria="ui.close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="field-label" id="preview-schedule-day-label" data-i18n="preview.scheduleDayLabel">Choose a day</p>
+        <div class="schedule-day-list" id="preview-schedule-days" role="radiogroup" aria-labelledby="preview-schedule-day-label"></div>
+        <p class="preview-schedule-note" id="preview-schedule-note" role="status" aria-live="polite"></p>
+      </div>
+      <div class="modal-footer preview-schedule-actions">
+        <button class="btn btn-ghost btn-sm" id="preview-schedule-clear" type="button" data-i18n="preview.scheduleClear">Clear day (rest day)</button>
+        <button class="btn btn-ghost btn-sm" id="preview-schedule-cancel" type="button" data-i18n="ui.cancel">Cancel</button>
+        <button class="btn btn-gold btn-sm" id="preview-schedule-confirm" type="button" data-i18n="preview.scheduleConfirm">Schedule workout</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Exercise detail modal -->
   <div class="modal hidden" id="ex-modal" role="dialog" aria-modal="true" aria-labelledby="ex-modal-name">
@@ -498,14 +957,14 @@
           <h3 id="ex-modal-name" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;"></h3>
           <div class="tag-row" id="ex-modal-tags" style="margin-top:8px;"></div>
         </div>
-        <button class="btn-icon" id="ex-modal-close" aria-label="Close">
+        <button class="btn-icon" id="ex-modal-close" aria-label="Close" data-i18n-aria="ui.close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="modal-body" id="ex-modal-body"></div>
       <div class="modal-footer">
-        <button class="btn btn-ghost btn-sm" id="ex-modal-copy">Copy to Notes</button>
-        <button class="btn btn-gold btn-sm" id="ex-modal-add">Add to Session</button>
+        <button class="btn btn-ghost btn-sm" id="ex-modal-copy" data-i18n="ui.copyToNotes">Copy to Notes</button>
+        <button class="btn btn-gold btn-sm" id="ex-modal-add" data-i18n="ui.addToSession">Add to Session</button>
       </div>
     </div>
   </div>
@@ -515,10 +974,10 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3 id="copy-modal-title" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;">Copy to Notes</h3>
-          <p class="card-muted" style="margin:4px 0 0;">Ready to paste into your notes app.</p>
+          <h3 id="copy-modal-title" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;" data-i18n="ui.copyToNotes">Copy to Notes</h3>
+          <p class="card-muted" style="margin:4px 0 0;" data-i18n="ui.readyToPasteIntoYourNotes">Ready to paste into your notes app.</p>
         </div>
-        <button class="btn-icon" id="copy-modal-close" aria-label="Close">
+        <button class="btn-icon" id="copy-modal-close" aria-label="Close" data-i18n-aria="ui.close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -526,7 +985,27 @@
         <pre class="copy-area" id="copy-area"></pre>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-gold btn-sm" id="copy-btn">Copy to Clipboard</button>
+        <button class="btn btn-gold btn-sm" id="copy-btn" data-i18n="ui.copyToClipboard">Copy to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Program detail modal -->
+  <div class="modal hidden" id="program-modal" role="dialog" aria-modal="true" aria-labelledby="program-modal-title">
+    <div class="modal-card" style="max-width:760px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="program-modal-title" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;"></h3>
+          <div class="tag-row" id="program-modal-tags" style="margin-top:8px;"></div>
+        </div>
+        <button class="btn-icon" id="program-modal-close" aria-label="Close" data-i18n-aria="ui.close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="program-modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" id="program-modal-copy" data-i18n="ui.copyProgram">Copy program</button>
+        <button class="btn btn-gold btn-sm" id="program-modal-add" data-i18n="ui.addAllWeeksToRegiments">Add all weeks to Regiments</button>
       </div>
     </div>
   </div>
@@ -536,63 +1015,254 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3 id="settings-modal-title" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;">Settings</h3>
-          <p class="card-muted" style="margin:4px 0 0;">Back up your training data to Google Drive, or download it as a JSON file.</p>
+          <h3 id="settings-modal-title" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;" data-i18n="ui.settings">Settings</h3>
+          <p class="card-muted" style="margin:4px 0 0;" data-i18n="ui.backUpYourTrainingDataTo">Back up your training data to Google Drive, or download it as a JSON file.</p>
         </div>
-        <button class="btn-icon" id="settings-modal-close" aria-label="Close">
+        <button class="btn-icon" id="settings-modal-close" aria-label="Close" data-i18n-aria="ui.close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="modal-body">
-        <h4 style="font-family:var(--font-display);text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;color:var(--gold);margin:0 0 8px;">Google Drive backup</h4>
-        <p class="card-muted" id="drive-status" style="margin:0 0 10px;"></p>
-        <p class="card-muted hidden" id="drive-error" role="status" style="margin:0 0 10px;"></p>
-        <div id="drive-auth-area" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"></div>
-        <div class="divider" style="margin:16px 0;"></div>
-        <h4 style="font-family:var(--font-display);text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;color:var(--gold);margin:0 0 8px;">Data backup (JSON)</h4>
-        <p class="card-muted" style="margin:0 0 10px;">Download every session, regiment, log entry, weigh-in, AFT result and setting as one JSON file. Works in guest mode, no Google Drive needed. Restoring a file replaces the stored data on this device.</p>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <button class="btn btn-ghost btn-sm" id="data-export">Export all data</button>
-          <label class="btn btn-ghost btn-sm" style="display:inline-flex;cursor:pointer;margin:0;">Import data
-            <input type="file" id="data-import" accept=".json,application/json" style="display:none;" />
-          </label>
+        <div class="subnav subnav-compact modal-tabs" id="settings-tabs" role="tablist" aria-label="Settings sections">
+          <button class="subnav-btn active" type="button" role="tab" aria-selected="true" data-settings-tab="preferences"><span data-i18n="ui.preferences">Preferences</span></button>
+          <button class="subnav-btn" type="button" role="tab" aria-selected="false" data-settings-tab="backup"><span data-i18n="ui.googleDriveBackup">Google Drive backup</span></button>
+          <button class="subnav-btn" type="button" role="tab" aria-selected="false" data-settings-tab="import"><span data-i18n="ui.importWorkoutsAndExercises">Import workouts &amp; exercises</span></button>
+        </div>
+        <div class="settings-panel active" data-settings-panel="preferences" role="tabpanel">
+          <h4 style="font-family:var(--font-display);text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;color:var(--gold);margin:0 0 8px;" data-i18n="ui.preferences">Preferences</h4>
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="settings-unit" data-i18n="ui.weightUnit">Weight unit</label>
+              <select class="select" id="settings-unit">
+                <option value="lb" data-i18n="ui.poundsLb">Pounds (lb)</option>
+                <option value="kg" data-i18n="ui.kilogramsKg">Kilograms (kg)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="settings-formula" data-i18n="ui.1rmFormula">1RM formula</label>
+              <select class="select" id="settings-formula">
+                <option value="epley" data-i18n="ui.epley">Epley</option>
+                <option value="brzycki" data-i18n="ui.brzycki">Brzycki</option>
+                <option value="lombardi" data-i18n="ui.lombardi">Lombardi</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="settings-effort-scale" data-i18n="ui.effortTracking">Effort tracking</label>
+              <select class="select" id="settings-effort-scale">
+                <option value="both" data-i18n="ui.rpeAndRir">RPE and RIR</option>
+                <option value="rpe" data-i18n="ui.rpeOnly">RPE only</option>
+                <option value="rir" data-i18n="ui.rirOnly">RIR only</option>
+                <option value="none" data-i18n="ui.off">Off</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="settings-week-start" data-i18n="ui.weekStart">Week starts on</label>
+              <select class="select" id="settings-week-start">
+                <option value="monday" data-i18n="ui.monday">Monday</option>
+                <option value="sunday" data-i18n="ui.sunday">Sunday</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="settings-theme" data-i18n="ui.theme">Appearance</label>
+              <select class="select" id="settings-theme">
+                <option value="dark" data-i18n="ui.themeDark">Dark</option>
+                <option value="light" data-i18n="ui.themeLight">Light</option>
+                <option value="system" data-i18n="ui.themeSystem">Match system</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="settings-accent" data-i18n="ui.accent">Accent color</label>
+              <select class="select" id="settings-accent">
+                <option value="gold" data-i18n="ui.accentGold">Gold</option>
+                <option value="blue" data-i18n="ui.accentBlue">Blue</option>
+                <option value="green" data-i18n="ui.accentGreen">Green</option>
+                <option value="red" data-i18n="ui.accentRed">Red</option>
+                <option value="purple" data-i18n="ui.accentPurple">Purple</option>
+                <option value="teal" data-i18n="ui.accentTeal">Teal</option>
+                <option value="orange" data-i18n="ui.accentOrange">Orange</option>
+                <option value="pink" data-i18n="ui.accentPink">Pink</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="settings-language" data-i18n="language.label">Language</label>
+              <select class="select" id="settings-language"></select>
+            </div>
+          </div>
+          <p class="card-muted" id="settings-pref-status" style="margin:8px 0 0;font-size:.74rem;"></p>
+        </div>
+        <div class="settings-panel" data-settings-panel="backup" role="tabpanel">
+          <h4 style="font-family:var(--font-display);text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;color:var(--gold);margin:0 0 8px;" data-i18n="ui.googleDriveBackup">Google Drive backup</h4>
+          <p class="card-muted" id="drive-status" style="margin:0 0 10px;"></p>
+          <p class="card-muted hidden" id="drive-error" role="status" style="margin:0 0 10px;"></p>
+          <div id="drive-auth-area" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"></div>
+          <div class="divider" style="margin:16px 0;"></div>
+          <h4 style="font-family:var(--font-display);text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;color:var(--gold);margin:0 0 8px;" data-i18n="ui.dataBackupJson">Data backup (JSON)</h4>
+          <p class="card-muted" style="margin:0 0 10px;" data-i18n="ui.downloadEverySessionRegimentLogEntry">Download every session, regiment, log entry, weigh-in, AFT result and setting as one JSON file. Works in guest mode, no Google Drive needed. Restoring a file replaces the stored data on this device.</p>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" id="data-export" data-i18n="ui.exportAllData">Export all data</button>
+            <label class="btn btn-ghost btn-sm" style="display:inline-flex;cursor:pointer;margin:0;"><span data-i18n="ui.importData">Import data</span>
+              <input type="file" id="data-import" accept=".json,application/json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+        <div class="settings-panel" data-settings-panel="import" role="tabpanel">
+          <h4 style="font-family:var(--font-display);text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;color:var(--gold);margin:0 0 8px;" data-i18n="ui.importWorkoutsAndExercises">Import workouts &amp; exercises</h4>
+          <p class="card-muted" style="margin:0 0 10px;" data-i18n="ui.bringInAWorkoutHistoryCsv">Bring in a workout history CSV (Strong, Hevy, FitNotes, or a generic Date/Exercise/Weight/Reps file) as completed tracker entries, or import custom exercises from CSV/JSON. Imports are cleaned and capped, and importing the same workout file twice does not duplicate entries.</p>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label class="btn btn-ghost btn-sm" style="display:inline-flex;cursor:pointer;margin:0;"><span data-i18n="ui.importWorkoutHistoryCsv">Import workout history (CSV)</span>
+              <input type="file" id="settings-import-workout" accept=".csv,text/csv" style="display:none;" />
+            </label>
+            <label class="btn btn-ghost btn-sm" style="display:inline-flex;cursor:pointer;margin:0;"><span data-i18n="ui.importExercisesJsonCsv">Import exercises (JSON/CSV)</span>
+              <input type="file" id="settings-import-exercises" accept=".json,.csv,application/json,text/csv" style="display:none;" />
+            </label>
+          </div>
+          <p class="card-muted" id="settings-import-status" style="margin:8px 0 0;font-size:.74rem;"></p>
+          <div class="divider" style="margin:16px 0;"></div>
+          <h4 style="font-family:var(--font-display);text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;color:var(--gold);margin:0 0 8px;" data-i18n="ui.installAndShare">Install &amp; share</h4>
+          <p class="card-muted" style="margin:0 0 10px;" data-i18n="ui.battleRhythmIsANoBuild">Battle Rhythm is a no-build static site: install it as an offline app from the browser prompt, share a session with the Web Share button in Saved Sessions, or self-host the repository on any static host (see README and docs/parity-and-self-hosting.md).</p>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm hidden" id="settings-install-btn" type="button" data-i18n="ui.installApp">Install app</button>
+            <button class="btn btn-ghost btn-sm" id="settings-share-btn" type="button" data-i18n="ui.shareApp">Share app</button>
+          </div>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-ghost btn-sm" id="settings-cancel">Close</button>
+        <button class="btn btn-ghost btn-sm" id="settings-cancel" data-i18n="ui.close">Close</button>
       </div>
     </div>
   </div>
+
+  <!-- Plate / warm-up math modal -->
+  <div class="modal hidden" id="plate-modal" role="dialog" aria-modal="true" aria-labelledby="plate-modal-title">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="plate-modal-title" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;" data-i18n="ui.plateAndWarmUpMath">Plate &amp; Warm-Up Math</h3>
+          <p class="card-muted" style="margin:4px 0 0;" data-i18n="ui.perSideLoadingAndAWarm">Per-side loading and a warm-up ramp for the plates you actually have.</p>
+        </div>
+        <button class="btn-icon" id="plate-modal-close" aria-label="Close" data-i18n-aria="ui.close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label" for="plate-unit" data-i18n="ui.unit">Unit</label>
+            <select class="select" id="plate-unit">
+              <option value="lb" data-i18n="ui.poundsLb">Pounds (lb)</option>
+              <option value="kg" data-i18n="ui.kilogramsKg">Kilograms (kg)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="plate-bar" data-i18n="ui.bar">Bar</label>
+            <select class="select" id="plate-bar"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="plate-target" data-i18n="ui.targetWeight">Target weight</label>
+          <input class="input" id="plate-target" type="number" inputmode="decimal" step="0.5" min="0" placeholder="e.g. 225" data-i18n-placeholder="ph.weight">
+        </div>
+        <div class="field">
+          <label class="field-label" for="plate-inventory" data-i18n="ui.platesAvailablePerSideLargestFirst">Plates available (per side, largest first)</label>
+          <input class="input" id="plate-inventory" type="text" placeholder="45, 35, 25, 10, 5, 2.5" />
+          <p class="card-muted" style="margin:6px 0 0;font-size:.74rem;" data-i18n="ui.editThisListToMatchA">Edit this list to match a field gym or armory plate tree.</p>
+        </div>
+        <div class="plate-output" id="plate-output" role="status" aria-live="polite"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" id="plate-modal-done" type="button" data-i18n="ui.close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculator center modal -->
+  <div class="modal hidden" id="calc-modal" role="dialog" aria-modal="true" aria-labelledby="calc-modal-title">
+    <div class="modal-card" style="max-width:620px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="calc-modal-title" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;" data-i18n="ui.trainingCalculators">Training Calculators</h3>
+          <p class="card-muted" style="margin:4px 0 0;" data-i18n="ui.twelveOfflineCalculatorsForLoadVolume">Twelve offline calculators for load, volume, pace, body composition and units. Estimates only — not medical advice.</p>
+        </div>
+        <button class="btn-icon" id="calc-modal-close" aria-label="Close" data-i18n-aria="ui.close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label class="field-label" for="calc-pick" data-i18n="ui.calculator">Calculator</label>
+          <select class="select" id="calc-pick"></select>
+        </div>
+        <p class="card-muted" id="calc-blurb" style="margin:8px 0 12px;"></p>
+        <div id="calc-fields" class="form-grid"></div>
+        <div class="plate-output" id="calc-result" role="status" aria-live="polite"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" id="calc-close" type="button" data-i18n="ui.close">Close</button>
+        <button class="btn btn-gold btn-sm" id="calc-run" type="button" data-i18n="ui.calculate">Calculate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plan link / QR share modal -->
+  <div class="modal hidden" id="plan-share-modal" role="dialog" aria-modal="true" aria-labelledby="plan-share-title">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="plan-share-title" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;" data-i18n="ui.sharePlanLink">Share plan link</h3>
+          <p class="card-muted" style="margin:4px 0 0;" data-i18n="ui.customSessionsAndRegimentsEncodedIn">Custom sessions and regiments encoded in the URL fragment — no server involved.</p>
+        </div>
+        <button class="btn-icon" id="plan-share-close" aria-label="Close" data-i18n-aria="ui.close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label class="field-label" for="plan-share-url" data-i18n="ui.planLink">Plan link</label>
+          <input class="input" id="plan-share-url" type="text" readonly />
+        </div>
+        <div id="plan-share-qr" style="margin:14px 0;display:flex;justify-content:center;"></div>
+        <p class="card-muted" id="plan-share-note" style="margin:0 0 8px;font-size:.78rem;"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" id="plan-share-qr-download" type="button" data-i18n="ui.downloadQr">Download QR</button>
+        <button class="btn btn-ghost btn-sm" id="plan-share-close-btn" type="button" data-i18n="ui.close">Close</button>
+        <button class="btn btn-gold btn-sm" id="plan-share-copy" type="button" data-i18n="ui.copyLink">Copy link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print-only lane card; populated by printLaneCard() in js/app.js -->
+  <div id="print-area" aria-hidden="true"></div>
 
   <!-- Manage groups modal -->
   <div class="modal hidden" id="groups-modal" role="dialog" aria-modal="true" aria-labelledby="groups-modal-title">
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3 id="groups-modal-title" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;">Manage Groups</h3>
-          <p class="card-muted" style="margin:4px 0 0;">Each group bundles tags; filter the sessions list by a group.</p>
+          <h3 id="groups-modal-title" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;" data-i18n="ui.manageGroups2">Manage Groups</h3>
+          <p class="card-muted" style="margin:4px 0 0;" data-i18n="ui.eachGroupBundlesTagsFilterThe">Each group bundles tags; filter the sessions list by a group.</p>
         </div>
-        <button class="btn-icon" id="groups-modal-close" aria-label="Close">
+        <button class="btn-icon" id="groups-modal-close" aria-label="Close" data-i18n-aria="ui.close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="modal-body">
         <div class="field">
-          <label class="field-label" for="group-name">Group name</label>
-          <input class="input" id="group-name" type="text" placeholder="e.g. Combat Conditioning" />
+          <label class="field-label" for="group-name" data-i18n="ui.groupName">Group name</label>
+          <input class="input" id="group-name" type="text" placeholder="e.g. Combat Conditioning" data-i18n-placeholder="ph.groupName">
         </div>
         <div class="field" style="margin-top:10px;">
-          <label class="field-label">Included tags</label>
+          <label class="field-label" data-i18n="ui.includedTags">Included tags</label>
           <div class="chip-row" id="group-tag-picker"></div>
-          <p class="card-muted" style="margin:8px 0 0;font-size:.76rem;">Pick the tags that belong to this group. Sessions with any of these tags will appear when the group is selected.</p>
+          <p class="card-muted" style="margin:8px 0 0;font-size:.76rem;" data-i18n="ui.pickTheTagsThatBelongTo">Pick the tags that belong to this group. Sessions with any of these tags will appear when the group is selected.</p>
         </div>
         <div style="display:flex;gap:10px;margin-top:14px;">
-          <button class="btn btn-gold btn-sm" id="group-add">Add Group</button>
-          <button class="btn btn-ghost btn-sm" id="group-update">Update Group</button>
-          <button class="btn btn-danger btn-sm" id="group-delete">Delete Group</button>
+          <button class="btn btn-gold btn-sm" id="group-add" data-i18n="ui.addGroup">Add Group</button>
+          <button class="btn btn-ghost btn-sm" id="group-update" data-i18n="ui.updateGroup">Update Group</button>
+          <button class="btn btn-danger btn-sm" id="group-delete" data-i18n="ui.deleteGroup">Delete Group</button>
         </div>
         <div class="divider"></div>
-        <h4 style="font-family:var(--font-display);text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;color:var(--gold);margin:0 0 8px;">Existing groups</h4>
+        <h4 style="font-family:var(--font-display);text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;color:var(--gold);margin:0 0 8px;" data-i18n="ui.existingGroups">Existing groups</h4>
         <div class="list" id="groups-list"></div>
       </div>
     </div>
@@ -600,52 +1270,71 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data/exercises.js?v=battle-rhythm-50"></script>
-  <script src="js/data/exercises-atp.js?v=battle-rhythm-50"></script>
-  <script src="js/data/doctrine.js?v=battle-rhythm-50"></script>
-  <script src="js/data/movement-guides.js?v=battle-rhythm-50"></script>
-  <script src="js/data/muscle-maps.js?v=battle-rhythm-50"></script>
-  <script src="assets/plates/ai/registry.js?v=battle-rhythm-50"></script>
-  <script src="js/data/workout-cards.js?v=battle-rhythm-50"></script>
-  <script src="js/data/aft-standards.js?v=battle-rhythm-50"></script>
-  <script src="js/run-visual.js?v=battle-rhythm-50"></script>
-  <script src="js/data/atp-figures.js?v=battle-rhythm-50"></script>
-  <script src="js/exercise-coach.js?v=battle-rhythm-50"></script>
-  <script src="js/data/preset-workouts.js?v=battle-rhythm-50"></script>
-  <script src="js/data/aft-results.js?v=battle-rhythm-50"></script>
-  <script src="js/data/tracker-schema.js?v=battle-rhythm-50"></script>
-  <script src="js/data/timer-core.js?v=battle-rhythm-50"></script>
-  <script src="js/config.js?v=battle-rhythm-50"></script>
-  <script src="js/sync-core.js?v=battle-rhythm-50"></script>
-  <script src="js/drive.js?v=battle-rhythm-50"></script>
-  <script src="js/cloud.js?v=battle-rhythm-50"></script>
-  <script src="js/timer.js?v=battle-rhythm-50"></script>
-  <script src="js/data/set-history.js?v=battle-rhythm-50"></script>
-  <script src="js/data/progression.js?v=battle-rhythm-50"></script>
-  <script src="js/data/onerm.js?v=battle-rhythm-50"></script>
-  <script src="js/data/muscle-groups.js?v=battle-rhythm-50"></script>
-  <script src="js/data/history-adapter.js?v=battle-rhythm-50"></script>
-  <script src="js/data/wakelock.js?v=battle-rhythm-50"></script>
-  <script src="js/data/heatmap.js?v=battle-rhythm-50"></script>
-  <script src="js/data/plan-share.js?v=battle-rhythm-50"></script>
-  <script src="js/data/recovery.js?v=battle-rhythm-50"></script>
-  <script src="js/data/bodyweight.js?v=battle-rhythm-50"></script>
-  <script src="js/data/supersets.js?v=battle-rhythm-50"></script>
-  <script src="js/data/weekly-plan.js?v=battle-rhythm-50"></script>
-  <script src="js/data/regiment-analytics.js?v=battle-rhythm-50"></script>
-  <script src="js/data/freestyle-prefill.js?v=battle-rhythm-50"></script>
-  <script src="js/data/custom-exercises.js?v=battle-rhythm-50"></script>
-  <script src="js/data/notifications.js?v=battle-rhythm-50"></script>
-  <script src="js/chart.js?v=battle-rhythm-50"></script>
-  <script src="js/data/dom-attrs.js?v=battle-rhythm-50"></script>
-  <script src="js/data/filters.js?v=battle-rhythm-50"></script>
-  <script src="js/data/session-text.js?v=battle-rhythm-50"></script>
-  <script src="js/data/capabilities.js?v=battle-rhythm-50"></script>
-  <script src="js/data/data-export.js?v=battle-rhythm-50"></script>
-  <script src="js/data/drive-status.js?v=battle-rhythm-50"></script>
-  <script src="js/data/i18n.js?v=battle-rhythm-50"></script>
-  <script src="js/data/locale-en.js?v=battle-rhythm-50"></script>
-  <script src="js/data/locale-es.js?v=battle-rhythm-50"></script>
-  <script src="js/app.js?v=battle-rhythm-50"></script>
+  <script src="js/data/exercises.js?v=battle-rhythm-68"></script>
+  <script src="js/data/exercises-atp.js?v=battle-rhythm-68"></script>
+  <script src="js/data/exercise-extras.js?v=battle-rhythm-68"></script>
+  <script src="js/data/doctrine.js?v=battle-rhythm-68"></script>
+  <script src="js/data/movement-guides.js?v=battle-rhythm-68"></script>
+  <script src="js/data/muscle-maps.js?v=battle-rhythm-68"></script>
+  <script src="assets/plates/ai/registry.js?v=battle-rhythm-68"></script>
+  <script src="js/data/workout-cards.js?v=battle-rhythm-68"></script>
+  <script src="js/data/aft-standards.js?v=battle-rhythm-68"></script>
+  <script src="js/run-visual.js?v=battle-rhythm-68"></script>
+  <script src="js/data/atp-figures.js?v=battle-rhythm-68"></script>
+  <script src="js/exercise-coach.js?v=battle-rhythm-68"></script>
+  <script src="js/data/preset-workouts.js?v=battle-rhythm-68"></script>
+  <script src="js/data/preset-programs.js?v=battle-rhythm-68"></script>
+  <script src="js/data/aft-results.js?v=battle-rhythm-68"></script>
+  <script src="js/data/tracker-schema.js?v=battle-rhythm-68"></script>
+  <script src="js/data/timer-core.js?v=battle-rhythm-68"></script>
+  <script src="js/data/circuit-timer.js?v=battle-rhythm-68"></script>
+  <script src="js/data/plate-math.js?v=battle-rhythm-68"></script>
+  <script src="js/data/focus-session.js?v=battle-rhythm-68"></script>
+  <script src="js/config.js?v=battle-rhythm-68"></script>
+  <script src="js/sync-core.js?v=battle-rhythm-68"></script>
+  <script src="js/drive.js?v=battle-rhythm-68"></script>
+  <script src="js/cloud.js?v=battle-rhythm-68"></script>
+  <script src="js/timer.js?v=battle-rhythm-68"></script>
+  <script src="js/data/set-history.js?v=battle-rhythm-68"></script>
+  <script src="js/data/set-types.js?v=battle-rhythm-68"></script>
+  <script src="js/data/pr-records.js?v=battle-rhythm-68"></script>
+  <script src="js/data/session-picker.js?v=battle-rhythm-68"></script>
+  <script src="js/data/activity-insights.js?v=battle-rhythm-68"></script>
+  <script src="js/data/structural-balance.js?v=battle-rhythm-68"></script>
+  <script src="js/data/local-coach.js?v=battle-rhythm-68"></script>
+  <script src="js/data/calculators.js?v=battle-rhythm-68"></script>
+  <script src="js/data/progression.js?v=battle-rhythm-68"></script>
+  <script src="js/data/onerm.js?v=battle-rhythm-68"></script>
+  <script src="js/data/muscle-groups.js?v=battle-rhythm-68"></script>
+  <script src="js/data/body-map-builder.js?v=battle-rhythm-68"></script>
+  <script src="js/data/history-adapter.js?v=battle-rhythm-68"></script>
+  <script src="js/data/wakelock.js?v=battle-rhythm-68"></script>
+  <script src="js/data/heatmap.js?v=battle-rhythm-68"></script>
+  <script src="js/data/plan-share.js?v=battle-rhythm-68"></script>
+  <script src="js/data/recovery.js?v=battle-rhythm-68"></script>
+  <script src="js/data/bodyweight.js?v=battle-rhythm-68"></script>
+  <script src="js/data/supersets.js?v=battle-rhythm-68"></script>
+  <script src="js/data/weekly-plan.js?v=battle-rhythm-68"></script>
+  <script src="js/data/regiment-analytics.js?v=battle-rhythm-68"></script>
+  <script src="js/data/freestyle-prefill.js?v=battle-rhythm-68"></script>
+  <script src="js/data/custom-exercises.js?v=battle-rhythm-68"></script>
+  <script src="js/data/importers.js?v=battle-rhythm-68"></script>
+  <script src="js/data/notifications.js?v=battle-rhythm-68"></script>
+  <script src="js/data/training-cycles.js?v=battle-rhythm-68"></script>
+  <script src="js/data/qr-code.js?v=battle-rhythm-68"></script>
+  <script src="js/chart.js?v=battle-rhythm-68"></script>
+  <script src="js/data/dom-attrs.js?v=battle-rhythm-68"></script>
+  <script src="js/data/filters.js?v=battle-rhythm-68"></script>
+  <script src="js/data/session-text.js?v=battle-rhythm-68"></script>
+  <script src="js/data/capabilities.js?v=battle-rhythm-68"></script>
+  <script src="js/data/data-export.js?v=battle-rhythm-68"></script>
+  <script src="js/data/drive-status.js?v=battle-rhythm-68"></script>
+  <script src="js/data/i18n.js?v=battle-rhythm-68"></script>
+  <script src="js/data/locale-en.js?v=battle-rhythm-68"></script>
+  <script src="js/data/locale-es.js?v=battle-rhythm-68"></script>
+  <script src="js/data/locale-fr.js?v=battle-rhythm-68"></script>
+  <script src="js/data/locale-de.js?v=battle-rhythm-68"></script>
+  <script src="js/data/locale-pt.js?v=battle-rhythm-68"></script>
+  <script src="js/app.js?v=battle-rhythm-68"></script>
 </body>
 </html>

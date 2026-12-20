@@ -80,8 +80,9 @@ const documentStub = { createTextNode: function (text) { return { tag: "#text", 
 
 /* Instantiate the real machineField with its four captured dependencies. */
 const machineFieldSrc = extractFunction(APP, "machineField");
-const machineField = new Function("el", "document", "MACHINE_OPTIONS", "return (" + machineFieldSrc + ");")(
-  el, documentStub, TEXT.MACHINE_OPTIONS
+const identityT = function (key, vars) { return vars && vars.default ? vars.default : key; };
+const machineField = new Function("el", "document", "MACHINE_OPTIONS", "t", "return (" + machineFieldSrc + ");")(
+  el, documentStub, TEXT.MACHINE_OPTIONS, identityT
 );
 
 function render(item) {
