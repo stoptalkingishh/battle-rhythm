@@ -164,6 +164,8 @@ Code is MIT licensed (see [`LICENSE`](LICENSE)). The imagery above carries its o
 
 ## Development workflow
 
+The [website audit handoff](docs/website-audit-handoff.md) records the original findings and acceptance criteria. The [implementation summary](docs/website-audit-implementation.md) records the changes, automated verification, and remaining manual checks.
+
 - **Cache busting:** every script/link tag in `index.html` carries `?v=battle-rhythm-N`. Bump N on any change so GitHub Pages serves fresh assets — and bump it on **every** tag in the same commit, not just the file you touched. Mismatched versions let a warm browser cache pair a new `js/app.js` with an old `js/sync-core.js`, which fails at runtime rather than at build time. `node scripts/check-cache-buster.mjs` (run in CI) fails the build if the versions disagree.
 - **Tests:** pure logic lives in dependency-free modules (no browser globals) and is unit-tested with Node's built-in `node:test` — no installs, no build step. Coverage spans the sync queue/merge/reconcile math in `js/sync-core.js`, 1RM estimation, the activity heatmap, body-weight tracking, supersets, plan sharing, notifications, the screen wake lock, and a DOM-shimmed timer test. `tests/data-integrity.test.js` additionally checks cross-references in the data blobs (unique ids, no collisions between the two exercise libraries, valid components, no dangling plate or figure references):
 
