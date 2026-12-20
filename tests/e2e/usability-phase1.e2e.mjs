@@ -78,7 +78,7 @@ describe('Phase 1 usability: touch targets, Home rhythm, labels, language settin
     assert.deepEqual(before.todayButtons.map(b => b.text), ['Start workout', "Plan today's session"]);
     assert.deepEqual(before.todayButtons.map(b => b.id), ['today-start-btn', 'today-plan-btn']);
 
-    /* Edit weekly schedule / Plan today focus today's select */
+    /* Edit weekly schedule moves keyboard focus to today's row. */
     await page.run('document.querySelector("#today-schedule-btn").click();');
     await page.waitFor('document.activeElement && /^week-plan-btn-[0-6]$/.test(document.activeElement.id)', { label: 'schedule action focuses a weekday picker button' });
     const focused = await page.evaluate('document.activeElement.id');
@@ -92,6 +92,7 @@ describe('Phase 1 usability: touch targets, Home rhythm, labels, language settin
     const result = await page.evaluate(`document.querySelector('#session-picker-list .picker-option-copy strong').textContent.trim()`);
     await page.run('document.querySelector("#session-picker-list .picker-option").click();');
     await page.waitFor('document.querySelector("#session-picker-modal").classList.contains("hidden")', { label: 'picker closes after choosing' });
+    assert.equal(await page.evaluate('document.activeElement.id'), 'week-plan-btn-' + todayWeekday, 'focus returns to the updated weekday');
     await page.waitFor('!document.querySelector("#today-change-btn").classList.contains("hidden")', { label: 'change button appears when scheduled' });
     await page.waitFor(`document.querySelector('#today-routine').textContent.includes(${JSON.stringify(result)})`, { label: 'today routine shows scheduled session' });
     const state = await page.evaluate(`
@@ -123,6 +124,32 @@ describe('Phase 1 usability: touch targets, Home rhythm, labels, language settin
       })()
     `);
     for (const [sel, h] of Object.entries(sizes)) assert.ok(h >= 44, `${sel} should be >= 44px tall (got ${h})`);
+  });
+
+  it('opens today’s picker directly and requires an explicit choice when multiple sessions match', async () => {
+    await page.run(`
+      document.querySelector('#week-plan-btn-${todayWeekday}').click();
+      document.querySelector('#session-picker-clear').click();
+    `);
+    assert.equal(await page.evaluate('document.activeElement.id'), 'week-plan-btn-' + todayWeekday);
+    await page.run('document.querySelector("#today-plan-btn").click();');
+    const picker = await page.run(`
+      const search = document.querySelector('#session-picker-search');
+      search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      const open = !document.querySelector('#session-picker-modal').classList.contains('hidden');
+      search.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      const options = Array.from(document.querySelectorAll('#session-picker-list .picker-option'));
+      return {
+        open,
+        active: options.indexOf(document.activeElement),
+        tabbable: options.filter(option => option.tabIndex === 0).length
+      };
+    `);
+    assert.deepEqual(picker, { open: true, active: 1, tabbable: 1 });
+    await page.run('document.activeElement.click();');
+    assert.equal(await page.evaluate('document.activeElement.id'), 'today-start-btn');
+    assert.ok(await page.evaluate(`JSON.parse(localStorage.getItem('br_week'))[${todayWeekday}]`));
   });
 
   it('associates labels with weigh-in and goal controls and gives visible validation feedback', async () => {

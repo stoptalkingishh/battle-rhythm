@@ -393,7 +393,7 @@
   function modalFocusable(modal) {
     if (!modal) return [];
     return $$("button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])", modal)
-      .filter(function (node) { return node.offsetParent !== null || node === document.activeElement; });
+      .filter(function (node) { return node.tabIndex >= 0 && (node.offsetParent !== null || node === document.activeElement); });
   }
   function restoreModalIsolation() {
     modalIsolated.forEach(function (item) {
@@ -696,7 +696,8 @@
       var currentParts = current ? sessionTitleParts(current) : null;
       var pick = el("button", {
         class: "week-plan-pick" + (current ? "" : " is-empty"), type: "button", id: "week-plan-btn-" + wd,
-        "aria-labelledby": "week-day-" + wd + " week-plan-btn-" + wd
+        "aria-labelledby": "week-day-" + wd + " week-plan-btn-" + wd + "-name",
+        "aria-haspopup": "dialog"
       });
       pick.appendChild(el("span", { class: "week-plan-pick-copy" }, [
         el("strong", { class: "week-plan-pick-name", id: "week-plan-btn-" + wd + "-name", text: current ? currentParts.title : t("weekly.noSession") }),
@@ -709,14 +710,7 @@
         html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>'
       }));
       pick.addEventListener("click", function () {
-        openSessionPicker({
-          mode: "schedule", weekday: wd, selectedId: ref || "",
-          onPick: function (id) {
-            var p = id ? WP.assign(plan, wd, id) : WP.clear(plan, wd);
-            saveWeek(p); renderWeeklyPlan(); renderTodayHub(activityWorkouts());
-            if (id) toast(t("weekly.scheduledToast", { name: sessionName(id) }));
-          }
-        });
+        openWeeklyPicker(wd, pick.id);
       });
       rows.push(el("div", { class: "week-plan-row" }, [
         el("span", { class: "week-plan-label", id: "week-day-" + wd, text: weekdayName(wd) }), pick, sel
@@ -738,9 +732,10 @@
       [0, 1, 2, 3, 4, 5, 6].forEach(function (wd) { toSel.appendChild(el("option", { value: String(wd), text: weekdayName(wd) })); });
       var mv = el("button", { class: "btn btn-ghost btn-sm", id: "week-move-btn", type: "button", text: t("weekly.reschedule") });
       mv.addEventListener("click", function () {
-        var res = WP.move(plan, Number(fromSel.value), Number(toSel.value));
+        var res = WP.move(load("br_week", {}), Number(fromSel.value), Number(toSel.value));
         if (!res.ok) { toast(t("weekly.moveFailed", { reason: res.reason })); return; }
         saveWeek(res.plan); renderWeeklyPlan(); renderTodayHub(activityWorkouts()); toast(t("weekly.rescheduled"));
+        focusIfVisible($("#week-move-btn"));
       });
       host.appendChild(el("div", { class: "week-reschedule-row" }, [
         el("span", { class: "card-muted", text: t("weekly.rescheduleLabel") }), fromSel, el("span", { text: "→", "aria-hidden": "true" }), toSel, mv
@@ -748,16 +743,30 @@
     }
   }
 
+  function openWeeklyPicker(weekday, returnFocusId) {
+    if (!WP) return;
+    openSessionPicker({
+      mode: "schedule", weekday: weekday, selectedId: load("br_week", {})[weekday] || "",
+      onPick: function (id) {
+        var plan = load("br_week", {});
+        saveWeek(id ? WP.assign(plan, weekday, id) : WP.clear(plan, weekday));
+        renderWeeklyPlan();
+        renderTodayHub(activityWorkouts());
+        if (id) toast(t("weekly.scheduledToast", { name: sessionName(id) }));
+        return document.getElementById(returnFocusId);
+      }
+    });
+  }
+
   function focusWeeklySchedule() {
     var host = $("#home-weekly-section") || $("#home-weekly");
     if (!host) return;
     var wd = (WP && WP.weekdayFor) ? WP.weekdayFor(todayStr()) : 0;
-    if (host.scrollIntoView) {
-      try { host.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { host.scrollIntoView(); }
-    }
-    var sel = $("#week-plan-btn-" + wd) || $("#week-plan-" + wd);
-    if (sel) {
-      try { sel.focus({ preventScroll: true }); } catch (e) { sel.focus(); }
+    var pick = $("#week-plan-btn-" + wd);
+    if (focusIfVisible(pick)) {
+      pick.scrollIntoView({ block: "center" });
+    } else {
+      host.scrollIntoView({ block: "start" });
     }
   }
 
@@ -4639,7 +4648,7 @@
       ]);
       card.appendChild(top);
       card.appendChild(el("h3", { class: "routine-card-title", text: parts.title }));
-      card.appendChild(el("p", { class: "card-muted", style: "margin:2px 0 10px;font-size:.74rem;", text: count + " " + t("tracker.items") + " \u00b7 RPE " + s.rpe + " \u00b7 " + componentLabel(s.focus) }));
+      card.appendChild(el("p", { class: "card-muted", style: "margin:2px 0 10px;font-size:.74rem;", text: count + " " + t("tracker.items") + " \u00b7 RPE " + s.rpe }));
       var actions = el("div", { class: "routine-card-actions" });
       var start = el("button", { class: "btn btn-gold btn-sm", type: "button", text: t("today.startWorkout") });
       start.addEventListener("click", function () { openStartModal(s.id); });
@@ -4737,10 +4746,12 @@
         var emptyActions = el("div", { class: "today-routine-actions" });
         var startEmpty = el("button", { class: "btn btn-gold", type: "button", id: "today-start-btn", text: t("today.startWorkout") });
         startEmpty.addEventListener("click", function () { openStartModal(); });
-        var planEmpty = el("button", { class: "btn btn-ghost", type: "button", id: "today-plan-btn", text: t("today.planSession") });
-        planEmpty.addEventListener("click", focusWeeklySchedule);
         emptyActions.appendChild(startEmpty);
-        emptyActions.appendChild(planEmpty);
+        if (WP && sessions.length) {
+          var planEmpty = el("button", { class: "btn btn-ghost", type: "button", id: "today-plan-btn", "aria-haspopup": "dialog", text: t("today.planSession") });
+          planEmpty.addEventListener("click", function () { openWeeklyPicker(WP.weekdayFor(today), "today-start-btn"); });
+          emptyActions.appendChild(planEmpty);
+        }
         card.appendChild(emptyActions);
       }
       routine.appendChild(card);
@@ -4862,7 +4873,11 @@
       });
       chip.addEventListener("click", function () {
         PICKER.category = cat.id;
-        renderPickerCategories();
+        $$("button", host).forEach(function (button) {
+          var active = button === chip;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
         renderSessionPickerList();
       });
       host.appendChild(chip);
@@ -4872,11 +4887,13 @@
   function choosePickerSession(id) {
     var mode = PICKER.mode;
     var cb = PICKER.onPick;
+    var focusTarget = null;
     if (mode === "start") {
       var sel = $("#start-session");
       if (sel) { sel.value = id; syncStartSessionDisplay(); }
-    } else if (typeof cb === "function") cb(id);
+    } else if (typeof cb === "function") focusTarget = cb(id);
     hideModal($("#session-picker-modal"));
+    if (focusTarget) focusIfVisible(focusTarget);
   }
 
   function renderSessionPickerList() {
@@ -4889,13 +4906,14 @@
       : sessions;
     $("#session-picker-empty").classList.toggle("hidden", filtered.length > 0);
     $("#session-picker-count").textContent = t("picker.count", { count: filtered.length });
-    filtered.forEach(function (s) {
+    var activeIndex = filtered.findIndex(function (s) { return s.id === PICKER.selectedId; });
+    filtered.forEach(function (s, index) {
       var parts = sessionTitleParts(s);
       var selected = s.id === PICKER.selectedId;
       var tags = sessionTags(s).slice(0, 3);
       var btn = el("button", {
         class: "picker-option" + (selected ? " selected" : ""), type: "button", role: "option",
-        "aria-selected": String(selected), "data-session-id": s.id
+        "aria-selected": String(selected), "data-session-id": s.id, tabindex: index === Math.max(0, activeIndex) ? "0" : "-1"
       });
       btn.appendChild(el("span", { class: "picker-option-mark", "aria-hidden": "true", text: selected ? "\u2713" : "S" }));
       var copy = el("span", { class: "picker-option-copy" }, [
@@ -4912,6 +4930,13 @@
       btn.addEventListener("click", function () { choosePickerSession(s.id); });
       host.appendChild(btn);
     });
+  }
+
+  function focusPickerOption(option) {
+    var prev = $("#session-picker-list .picker-option[tabindex='0']");
+    if (prev) prev.tabIndex = -1;
+    option.tabIndex = 0;
+    option.focus();
   }
 
   function openSessionPicker(opts) {
@@ -5639,8 +5664,7 @@
     if (pickerCancel) pickerCancel.addEventListener("click", function () { hideModal($("#session-picker-modal")); });
     var pickerClear = $("#session-picker-clear");
     if (pickerClear) pickerClear.addEventListener("click", function () {
-      if (PICKER.mode === "schedule" && typeof PICKER.onPick === "function") PICKER.onPick("");
-      hideModal($("#session-picker-modal"));
+      if (PICKER.mode === "schedule") choosePickerSession("");
     });
     var pickerSearch = $("#session-picker-search");
     if (pickerSearch) {
@@ -5651,10 +5675,10 @@
       pickerSearch.addEventListener("keydown", function (ev) {
         if (ev.key === "ArrowDown") {
           var firstOpt = $("#session-picker-list .picker-option");
-          if (firstOpt) { ev.preventDefault(); firstOpt.focus(); }
+          if (firstOpt) { ev.preventDefault(); focusPickerOption(firstOpt); }
         } else if (ev.key === "Enter") {
           var only = $$("#session-picker-list .picker-option");
-          if (only.length) { ev.preventDefault(); only[0].click(); }
+          if (only.length === 1 && !ev.isComposing) { ev.preventDefault(); only[0].click(); }
         }
       });
     }
@@ -5670,7 +5694,7 @@
       else if (ev.key === "Home") idx = 0;
       else if (ev.key === "End") idx = options.length - 1;
       ev.preventDefault();
-      options[idx].focus();
+      focusPickerOption(options[idx]);
     });
     var previewClose = $("#session-preview-close");
     if (previewClose) previewClose.addEventListener("click", function () { hideModal($("#session-preview-modal")); });

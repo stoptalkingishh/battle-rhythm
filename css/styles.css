@@ -3762,7 +3762,7 @@ body.drawer-open { overflow: hidden; }
   letter-spacing: .09em;
   text-transform: uppercase;
 }
-.home-weekly-section { margin: 0 0 24px; }
+.home-weekly-section { margin: 0 0 24px; scroll-margin-top: 74px; }
 .home-weekly-section .section-head.compact { margin-bottom: 9px; }
 .home-weekly-section .card { margin-bottom: 0; }
 .home-support-grid { margin-top: 0; }
