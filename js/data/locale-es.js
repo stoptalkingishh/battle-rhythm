@@ -672,6 +672,17 @@
     "progress.aftEmpty": "Aún no hay resultados AFT personales. Regístralos con fecha y unidad en Doctrina → Tus resultados AFT registrados.",
     "progress.openDoctrine": "Abrir Doctrina",
     "progress.blockSub": "Equilibrio de entrenamiento en un bloque de regimiento etiquetado, basado solo en sesiones registradas.",
-    "progress.aftCount": "{count} resultado(s) AFT personal(es) registrado(s)."
+    "progress.aftCount": "{count} resultado(s) AFT personal(es) registrado(s).",
+    "preview.scheduleKicker": "Programar entrenamiento",
+    "preview.scheduleDayLabel": "Elige un día",
+    "preview.dayOpen": "Libre",
+    "preview.daySame": "Programado: {name}",
+    "preview.dayOccupied": "Actualmente: {name}",
+    "preview.scheduleOpen": "{day} está libre.",
+    "preview.scheduleSame": "{day} ya tiene este entrenamiento.",
+    "preview.scheduleReplace": "{day} tiene actualmente {name}. Programar lo reemplazará.",
+    "preview.scheduleClear": "Vaciar día (descanso)",
+    "preview.scheduleConfirm": "Programar entrenamiento",
+    "weekly.clearedToast": "{day} vaciado"
   };
 });

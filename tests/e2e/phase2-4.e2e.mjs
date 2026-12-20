@@ -177,14 +177,68 @@ describe('Phases 2-4: picker, workout preview, preset labels/filters, Progress t
     assert.equal(focusBack.previewInert, false);
     assert.equal(focusBack.focusLabel, itemLabel, 'focus returns to the clicked preview item');
 
-    /* Schedule from preview uses the shared picker and assigns today without altering the preset */
+    /* Schedule keeps the previewed workout fixed and asks for a weekday. */
+    const targetDay = (Number(todayWeekday) + 2) % 7;
+    const occupiedDay = (Number(todayWeekday) + 4) % 7;
+    await page.run(`localStorage.setItem('br_week', JSON.stringify({ ${occupiedDay}: 'pw-3-lower-strength' }))`);
     await page.run('document.querySelector("#session-preview-schedule").click();');
-    await page.waitFor('!document.querySelector("#session-picker-modal").classList.contains("hidden")', { label: 'schedule picker opens above preview' });
-    assert.match(await page.evaluate('document.querySelector("#session-picker-title").textContent'), /Choose a session for/);
-    const chosenId = await page.evaluate(`(() => { const b = document.querySelector('#session-picker-list .picker-option'); const id = b.dataset.sessionId; b.click(); return id; })()`);
-    await page.waitFor('document.querySelector("#session-picker-modal").classList.contains("hidden") && !document.querySelector("#session-preview-modal").classList.contains("hidden")', { label: 'picker closes and preview remains' });
-    assert.equal(await page.evaluate(`JSON.parse(localStorage.getItem('br_week') || '{}')[${JSON.stringify(todayWeekday)}]`), chosenId);
-    assert.equal(await page.evaluate('document.activeElement.id'), 'session-preview-schedule', 'focus returns to the Schedule action');
+    await page.waitFor('!document.querySelector("#preview-schedule-modal").classList.contains("hidden")', { label: 'preview schedule modal opens above preview' });
+    const opened = await page.evaluate(`
+      (() => ({
+        title: document.querySelector('#preview-schedule-title').textContent.trim(),
+        days: document.querySelectorAll('#preview-schedule-days .schedule-day-option').length,
+        selected: document.querySelector('#preview-schedule-days .schedule-day-option[aria-checked="true"]').dataset.weekday,
+        note: document.querySelector('#preview-schedule-note').textContent,
+        clearHidden: document.querySelector('#preview-schedule-clear').classList.contains('hidden'),
+        previewInert: document.querySelector('#session-preview-modal').inert,
+        focusDay: document.activeElement ? document.activeElement.dataset.weekday : null
+      }))()
+    `);
+    assert.equal(opened.title, 'Upper Body Strength', 'previewed session is the item being scheduled');
+    assert.equal(opened.days, 7);
+    assert.equal(opened.selected, String(todayWeekday), 'defaults to today but allows any weekday');
+    assert.equal(opened.focusDay, String(todayWeekday));
+    assert.match(opened.note, /is open/);
+    assert.equal(opened.clearHidden, true, 'clear is hidden when the day is already open');
+    assert.equal(opened.previewInert, true, 'lower preview modal is inert while scheduling');
+
+    /* Choose a different, open weekday and confirm */
+    await page.run(`document.querySelector('#preview-schedule-days [data-weekday="${targetDay}"]').click();`);
+    await page.waitFor(`document.querySelector('#preview-schedule-days .schedule-day-option[aria-checked="true"]').dataset.weekday === "${targetDay}"`, { label: 'selected a different weekday' });
+    await page.run('document.querySelector("#preview-schedule-confirm").click();');
+    await page.waitFor('document.querySelector("#preview-schedule-modal").classList.contains("hidden")', { label: 'schedule modal closes after confirm' });
+    assert.equal(await page.evaluate(`JSON.parse(localStorage.getItem('br_week') || '{}')[${JSON.stringify(targetDay)}]`), 'pw-1-upper-strength');
+    assert.equal(await page.evaluate('document.querySelector("#session-preview-modal").classList.contains("hidden")'), false, 'preview remains open');
+    assert.equal(await page.evaluate('document.activeElement.id'), 'session-preview-schedule', 'focus returns to Schedule action');
+
+    /* Occupied weekday shows the existing assignment before replacing it */
+    await page.run('document.querySelector("#session-preview-schedule").click();');
+    await page.waitFor('!document.querySelector("#preview-schedule-modal").classList.contains("hidden")', { label: 'schedule modal reopens' });
+    await page.run(`document.querySelector('#preview-schedule-days [data-weekday="${occupiedDay}"]').click();`);
+    await page.waitFor(`document.querySelector('#preview-schedule-note').textContent.includes('Lower Body Strength')`, { label: 'occupied day reveals current assignment' });
+    const occupied = await page.evaluate(`
+      (() => ({
+        note: document.querySelector('#preview-schedule-note').textContent,
+        warning: document.querySelector('#preview-schedule-note').classList.contains('replace-warning'),
+        clearHidden: document.querySelector('#preview-schedule-clear').classList.contains('hidden')
+      }))()
+    `);
+    assert.match(occupied.note, /replace/i);
+    assert.equal(occupied.warning, true);
+    assert.equal(occupied.clearHidden, false);
+    await page.run('document.querySelector("#preview-schedule-confirm").click();');
+    await page.waitFor('document.querySelector("#preview-schedule-modal").classList.contains("hidden")', { label: 'occupied day replaced and modal closes' });
+    assert.equal(await page.evaluate(`JSON.parse(localStorage.getItem('br_week') || '{}')[${JSON.stringify(occupiedDay)}]`), 'pw-1-upper-strength');
+
+    /* Clear option works consistently in this flow: make the occupied day a rest day */
+    await page.run('document.querySelector("#session-preview-schedule").click();');
+    await page.waitFor('!document.querySelector("#preview-schedule-modal").classList.contains("hidden")', { label: 'schedule modal opens for clear' });
+    await page.run(`document.querySelector('#preview-schedule-days [data-weekday="${occupiedDay}"]').click();`);
+    await page.waitFor(`document.querySelector('#preview-schedule-note').textContent.includes('already has this workout')`, { label: 'same-session day explains current assignment' });
+    await page.run('document.querySelector("#preview-schedule-clear").click();');
+    await page.waitFor('document.querySelector("#preview-schedule-modal").classList.contains("hidden")', { label: 'rest-day action closes modal' });
+    assert.ok(!(await page.evaluate(`JSON.parse(localStorage.getItem('br_week') || '{}')[${JSON.stringify(occupiedDay)}]`)), 'clear removes the assignment');
+    assert.equal(await page.evaluate('document.querySelector("#session-preview-modal").classList.contains("hidden")'), false, 'preview stays open after clear');
 
     await page.run('document.querySelector("#session-preview-duplicate").click();');
     await page.waitFor(`!document.querySelector('#session-editor').classList.contains('hidden') && document.querySelector('#session-name').value.includes('(copy)')`, { label: 'Duplicate & edit opens editable copy' });

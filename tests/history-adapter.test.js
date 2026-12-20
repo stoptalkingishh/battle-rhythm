@@ -115,3 +115,79 @@ test("exercisesWithSetsIn ignores entries with no estimable weight+rep set", () 
   assert.deepEqual(A.exercisesWithSetsIn(ws), ["s1-deadlift"]);
   assert.deepEqual(A.exercisesWithSetsIn([]), []);
 });
+test("completedSessionsFromLogs counts completed sessions independently of set conversion", () => {
+  const mixed = {
+    schemaVersion: 3,
+    "2026-08-03": { sessions: { run: { complete: true, completedAt: "2026-08-03T09:00:00Z", results: { i1: { actual: { duration: "20 min" } } } } } },
+    "2026-08-01": { sessions: {
+      distance: { complete: true, completedAt: "2026-08-01T09:00:00Z", results: { i1: { actual: { distance: "2 mi" } } } },
+      partial: { complete: false, results: { i1: { actual: { duration: "10 min" } } } }
+    } }
+  };
+  const completed = A.completedSessionsFromLogs(mixed);
+  assert.deepEqual(completed.map((s) => [s.d, s.sessionId]), [["2026-08-01", "distance"], ["2026-08-03", "run"]]);
+  assert.ok(completed.every((s) => s.complete === true));
+
+  const fromLogs = A.workoutsFromLogs(mixed);
+  assert.deepEqual(fromLogs.map((w) => w.d), ["2026-08-03"], "20 min duration now parses into a timed set");
+  assert.deepEqual(fromLogs[0].entries[0].sets[0], { sec: 1200, done: true });
+  const merged = A.withCompletedSessions(fromLogs, mixed);
+  assert.deepEqual(merged.map((w) => w.d), ["2026-08-01", "2026-08-03"], "distance-only completed session still counts");
+  assert.equal(merged[0].entries.length, 0);
+  assert.equal(merged[0].sessionOnly, true);
+  assert.equal(A.withCompletedSessions(fromLogs, mixed).length, 2, "does not double-count the parsed duration session");
+});
+
+test("workoutsFromLogs handles numeric duration and leaves distance-only to session activity counts", () => {
+  const logs = {
+    schemaVersion: 3,
+    "2026-08-01": { sessions: { num: { complete: true, results: { i1: { actual: { duration: 45 } } } } } },
+    "2026-08-02": { sessions: { dist: { complete: true, results: { i1: { actual: { distance: "3 mi" } } } } } }
+  };
+  const ws = A.workoutsFromLogs(logs);
+  assert.equal(ws.length, 1);
+  assert.deepEqual(ws[0].entries[0].sets[0], { sec: 45, done: true });
+  assert.equal(A.withCompletedSessions(ws, logs).length, 2);
+});
+
+test("enduranceRowsFromLogs includes only completed endurance/cardio items", () => {
+  const snapshot = {
+    id: "s1", name: "Mixed Probe",
+    phases: { prep: { items: [] }, activity: { items: [
+      { id: "run", type: "exercise", ref: "a6-sustained-run", label: "Zone 2 Run", mode: "time" },
+      { id: "row-custom", type: "exercise", ref: "custom-rower", label: "Rowing Intervals", mode: "cardio" },
+      { id: "bench", type: "exercise", ref: "s3-bench-press", label: "Bench Press", mode: "time" },
+      { id: "mobility", type: "exercise", ref: "mob-hip", label: "Hip Mobility Flow", mode: "time" },
+      { id: "drill", type: "drill", ref: "pd", label: "Plank Series", duration: "30 sec" }
+    ] }, recovery: { items: [] } }
+  };
+  const logs = {
+    schemaVersion: 3,
+    "2026-08-01": { sessions: {
+      s1: { complete: true, completedAt: "2026-08-01T10:00:00Z", snapshot, results: {
+        run: { done: true, actual: { duration: "20 min", distance: "2 mi", speed: "6 mph" } },
+        "row-custom": { done: true, actual: { duration: "15 min", distance: "3000 m" } },
+        bench: { done: true, actual: { duration: "45 sec" } },
+        mobility: { done: true, actual: { duration: "5 min" } },
+        drill: { done: true, actual: { duration: "30 sec" } }
+      } },
+      incomplete: { complete: false, snapshot, results: { run: { done: true, actual: { duration: "20 min" } } } }
+    } }
+  };
+  const exercises = {
+    "a6-sustained-run": { name: "Sustained Run", component: "aerobic-endurance" },
+    "custom-rower": { name: "Rowing Intervals", component: "muscular-endurance" },
+    "s3-bench-press": { name: "Bench Press", component: "muscular-strength" },
+    "mob-hip": { name: "Hip Mobility Flow", component: "mobility-stability" }
+  };
+  const rows = A.enduranceRowsFromLogs(logs, { exerciseFor: (ref) => exercises[ref] || null });
+  assert.deepEqual(rows.map((r) => r.itemId).sort(), ["row-custom", "run"], "timed strength/mobility/drill and incomplete session excluded");
+  const run = rows.find((r) => r.itemId === "run");
+  assert.equal(run.label, "Zone 2 Run");
+  assert.equal(run.result, "20 min · 2 mi · 6 mph");
+  const custom = rows.find((r) => r.itemId === "row-custom");
+  assert.equal(custom.result, "15 min · 3000 m");
+  assert.equal(A.isEnduranceItem({ type: "exercise", ref: "s3-bench-press", label: "Bench Press", mode: "time" }, exercises["s3-bench-press"]), false);
+  assert.equal(A.isEnduranceItem({ type: "exercise", ref: "mob-hip", label: "Hip Mobility Flow", mode: "time" }, exercises["mob-hip"]), false);
+  assert.equal(A.isEnduranceItem({ type: "drill", ref: "pd", label: "Plank Series", duration: "30 sec" }, null), false);
+});

@@ -3422,18 +3422,28 @@
     host.appendChild(wrap);
   }
 
-  function setProgressTab(tab) {
+  function setProgressTab(tab, opts) {
+    opts = opts || {};
     var allowed = ["overview", "strength", "endurance", "readiness"];
     if (allowed.indexOf(tab) === -1) tab = "overview";
     STATE.progressTab = tab;
+    var activeTabEl = null;
     $$("[data-progress-tab]").forEach(function (b) {
       var active = b.getAttribute("data-progress-tab") === tab;
       b.classList.toggle("active", active);
       b.setAttribute("aria-selected", String(active));
+      b.setAttribute("tabindex", active ? "0" : "-1");
+      if (active) activeTabEl = b;
     });
     $$("[data-progress-panel]").forEach(function (p) {
-      p.classList.toggle("active", p.getAttribute("data-progress-panel") === tab);
+      var active = p.getAttribute("data-progress-panel") === tab;
+      p.classList.toggle("active", active);
+      if (active) p.removeAttribute("hidden");
+      else p.setAttribute("hidden", "hidden");
     });
+    if (opts.focus && activeTabEl && typeof activeTabEl.focus === "function") {
+      try { activeTabEl.focus({ preventScroll: true }); } catch (e) { activeTabEl.focus(); }
+    }
   }
 
   function snapshotItemLabel(snapshot, itemId) {
@@ -3506,37 +3516,12 @@
     var empty = $("#progress-endurance-empty");
     var card = $("#progress-endurance-table-card");
     if (!tbody) return;
-    var logs = getLogs();
-    var sessions = getSessions();
-    var rows = [];
-    Object.keys(logs || {}).forEach(function (date) {
-      if (date === "schemaVersion") return;
-      var day = logs[date];
-      var sessMap = day && day.sessions;
-      if (!sessMap || typeof sessMap !== "object") return;
-      Object.keys(sessMap).forEach(function (sid) {
-        var entry = sessMap[sid];
-        var results = entry && entry.results;
-        if (!results || typeof results !== "object") return;
-        var snapshot = entry.snapshot || sessions.filter(function (x) { return x.id === sid; })[0];
-        Object.keys(results).forEach(function (itemId) {
-          var r = results[itemId];
-          var act = r && r.actual;
-          if (!act) return;
-          var duration = String(act.duration || "").trim();
-          var distance = String(act.distance || "").trim();
-          var speed = String(act.speed || "").trim();
-          if (!duration && !distance && !speed) return;
-          var label = snapshotItemLabel(snapshot, itemId) || (snapshot && snapshot.name) || itemId;
-          rows.push({
-            date: date,
-            label: label,
-            result: [duration, distance, speed].filter(Boolean).join(" \u00b7 ")
-          });
-        });
-      });
-    });
-    rows.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    var rows = (ADAPT && typeof ADAPT.enduranceRowsFromLogs === "function")
+      ? ADAPT.enduranceRowsFromLogs(getLogs(), {
+          sessions: getSessions(),
+          exerciseFor: function (ref) { return exerciseById(ref); }
+        })
+      : [];
     tbody.innerHTML = "";
     rows.forEach(function (row) {
       tbody.appendChild(el("tr", {}, [
@@ -3574,7 +3559,10 @@
 
   function renderProgress() {
     renderRegimentAnalytics();
-    var baseWorkouts = historyWorkouts();
+    var keyedHistory = historyWorkouts();
+    var baseWorkouts = (ADAPT && typeof ADAPT.withCompletedSessions === "function")
+      ? ADAPT.withCompletedSessions(keyedHistory, getLogs())
+      : keyedHistory;
     var hasWorkouts = baseWorkouts.length > 0;
     var hasStrength = false;
     if (hasWorkouts && ADAPT && typeof ADAPT.exercisesWithSetsIn === "function") {
@@ -4924,6 +4912,101 @@
     return sections.map(function (s) { return { label: s.label, text: s.lines.join("\n") }; });
   }
 
+  var PREVIEW_SCHEDULE = { sessionId: "", weekday: 0 };
+  function previewScheduleSession() {
+    return getSessions().filter(function (x) { return x.id === PREVIEW_SCHEDULE.sessionId; })[0] || null;
+  }
+
+  function renderPreviewSchedule(focusDay) {
+    var s = previewScheduleSession();
+    if (!s) return;
+    var parts = sessionTitleParts(s);
+    $("#preview-schedule-title").textContent = parts.title;
+    $("#preview-schedule-meta").textContent = [parts.ref, s.duration + " min", componentLabel(s.focus), sessionCount(s) + " " + t("tracker.items")].filter(Boolean).join(" \u00b7 ");
+    var plan = load("br_week", {});
+    var sessions = getSessions();
+    var host = $("#preview-schedule-days");
+    host.innerHTML = "";
+    var selectedExistingRef = plan ? plan[PREVIEW_SCHEDULE.weekday] : undefined;
+    var selectedExisting = selectedExistingRef ? sessions.filter(function (x) { return x.id === selectedExistingRef; })[0] : null;
+    var selectedExistingName = selectedExisting ? displaySessionTitle(selectedExisting) : selectedExistingRef;
+    [0, 1, 2, 3, 4, 5, 6].forEach(function (wd) {
+      var existingRef = plan ? plan[wd] : undefined;
+      var existing = existingRef ? sessions.filter(function (x) { return x.id === existingRef; })[0] : null;
+      var existingName = existing ? displaySessionTitle(existing) : existingRef;
+      var statusText;
+      if (!existingRef) statusText = t("preview.dayOpen");
+      else if (existingRef === s.id) statusText = t("preview.daySame", { name: existingName });
+      else statusText = t("preview.dayOccupied", { name: existingName });
+      var selected = wd === PREVIEW_SCHEDULE.weekday;
+      var btn = el("button", {
+        class: "schedule-day-option" + (selected ? " selected" : ""), type: "button", role: "radio",
+        "aria-checked": String(selected), "data-weekday": String(wd)
+      });
+      btn.appendChild(el("span", { class: "schedule-day-radio", "aria-hidden": "true" }));
+      btn.appendChild(el("span", { class: "schedule-day-copy" }, [
+        el("strong", { text: weekdayName(wd) }),
+        el("span", { class: "schedule-day-current" + (!existingRef ? " is-open" : existingRef !== s.id ? " is-occupied" : ""), text: statusText })
+      ]));
+      btn.addEventListener("click", function () {
+        PREVIEW_SCHEDULE.weekday = wd;
+        renderPreviewSchedule(true);
+      });
+      host.appendChild(btn);
+    });
+    var note = $("#preview-schedule-note");
+    if (note) {
+      note.classList.remove("replace-warning");
+      if (!selectedExistingRef) {
+        note.textContent = t("preview.scheduleOpen", { day: weekdayName(PREVIEW_SCHEDULE.weekday) });
+      } else if (selectedExistingRef === s.id) {
+        note.textContent = t("preview.scheduleSame", { day: weekdayName(PREVIEW_SCHEDULE.weekday) });
+      } else {
+        note.textContent = t("preview.scheduleReplace", { day: weekdayName(PREVIEW_SCHEDULE.weekday), name: selectedExistingName });
+        note.classList.add("replace-warning");
+      }
+    }
+    var clearBtn = $("#preview-schedule-clear");
+    if (clearBtn) clearBtn.classList.toggle("hidden", !selectedExistingRef);
+    if (focusDay) {
+      var active = host.querySelector('.schedule-day-option[aria-checked="true"]');
+      if (active) {
+        try { active.focus({ preventScroll: true }); } catch (e) { active.focus(); }
+      }
+    }
+  }
+
+  function openPreviewSchedule(session) {
+    if (!session) return;
+    PREVIEW_SCHEDULE.sessionId = session.id;
+    PREVIEW_SCHEDULE.weekday = (WP && WP.weekdayFor) ? WP.weekdayFor(todayStr()) : 0;
+    renderPreviewSchedule(false);
+    showModal($("#preview-schedule-modal"), $("#preview-schedule-days .schedule-day-option[aria-checked='true']") || $("#preview-schedule-confirm"));
+  }
+
+  function commitPreviewSchedule() {
+    var s = previewScheduleSession();
+    if (!s || !WP) return;
+    var plan = load("br_week", {});
+    saveWeek(WP.assign(plan, PREVIEW_SCHEDULE.weekday, s.id));
+    renderWeeklyPlan();
+    renderTodayHub(historyWorkouts());
+    hideModal($("#preview-schedule-modal"));
+    toast(t("weekly.scheduledToast", { name: displaySessionTitle(s) }));
+  }
+
+  function clearPreviewScheduleDay() {
+    var s = previewScheduleSession();
+    if (!s || !WP) return;
+    var wd = PREVIEW_SCHEDULE.weekday;
+    var plan = load("br_week", {});
+    saveWeek(WP.clear(plan, wd));
+    renderWeeklyPlan();
+    renderTodayHub(historyWorkouts());
+    hideModal($("#preview-schedule-modal"));
+    toast(t("weekly.clearedToast", { day: weekdayName(wd) }));
+  }
+
   function openSessionPreview(session) {
     var s = typeof session === "string" ? getSessions().filter(function (x) { return x.id === session; })[0] : session;
     if (!s || !$("#session-preview-modal")) return;
@@ -5003,21 +5086,7 @@
     };
     $("#session-preview-copy").onclick = function () { openCopyModal(sessionPlainText(s)); };
     $("#session-preview-share").onclick = function () { shareSession(s); };
-    $("#session-preview-schedule").onclick = function () {
-      var wd = (WP && WP.weekdayFor) ? WP.weekdayFor(todayStr()) : 0;
-      openSessionPicker({
-        mode: "schedule", weekday: wd, selectedId: s.id,
-        onPick: function (id) {
-          if (!id || !WP) return;
-          var plan = load("br_week", {});
-          var p = WP.assign(plan, wd, id);
-          saveWeek(p);
-          renderWeeklyPlan();
-          renderTodayHub(historyWorkouts());
-          toast(t("weekly.scheduledToast", { name: sessionName(id) }));
-        }
-      });
-    };
+    $("#session-preview-schedule").onclick = function () { openPreviewSchedule(s); };
     showModal($("#session-preview-modal"), $("#session-preview-close"));
   }
 
@@ -5266,8 +5335,26 @@
       STATE.sessionsCategory = sessionsFilter.value;
       renderSessionsList();
     });
-    $$("[data-progress-tab]").forEach(function (b) {
-      b.addEventListener("click", function () { setProgressTab(b.getAttribute("data-progress-tab")); });
+    var progressTabEls = $$("[data-progress-tab]");
+    var progressTabIds = progressTabEls.map(function (b) { return b.getAttribute("data-progress-tab"); });
+    progressTabEls.forEach(function (b) {
+      b.addEventListener("click", function () { setProgressTab(b.getAttribute("data-progress-tab"), { focus: true }); });
+      b.addEventListener("keydown", function (ev) {
+        var cur = progressTabIds.indexOf(b.getAttribute("data-progress-tab"));
+        if (cur === -1) return;
+        var next = cur;
+        if (ev.key === "ArrowRight" || ev.key === "ArrowDown") next = (cur + 1) % progressTabIds.length;
+        else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") next = (cur - 1 + progressTabIds.length) % progressTabIds.length;
+        else if (ev.key === "Home") next = 0;
+        else if (ev.key === "End") next = progressTabIds.length - 1;
+        else if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          setProgressTab(progressTabIds[cur], { focus: true });
+          return;
+        } else return;
+        ev.preventDefault();
+        setProgressTab(progressTabIds[next], { focus: true });
+      });
     });
     var progressStart = $("#progress-start-btn");
     if (progressStart) progressStart.addEventListener("click", function () { openStartModal(); });
@@ -5527,6 +5614,27 @@
     });
     var previewClose = $("#session-preview-close");
     if (previewClose) previewClose.addEventListener("click", function () { hideModal($("#session-preview-modal")); });
+    var previewScheduleClose = $("#preview-schedule-close");
+    if (previewScheduleClose) previewScheduleClose.addEventListener("click", function () { hideModal($("#preview-schedule-modal")); });
+    var previewScheduleCancel = $("#preview-schedule-cancel");
+    if (previewScheduleCancel) previewScheduleCancel.addEventListener("click", function () { hideModal($("#preview-schedule-modal")); });
+    var previewScheduleConfirm = $("#preview-schedule-confirm");
+    if (previewScheduleConfirm) previewScheduleConfirm.addEventListener("click", commitPreviewSchedule);
+    var previewScheduleClear = $("#preview-schedule-clear");
+    if (previewScheduleClear) previewScheduleClear.addEventListener("click", clearPreviewScheduleDay);
+    var previewScheduleDays = $("#preview-schedule-days");
+    if (previewScheduleDays) previewScheduleDays.addEventListener("keydown", function (ev) {
+      var keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"];
+      if (keys.indexOf(ev.key) === -1) return;
+      ev.preventDefault();
+      var next = PREVIEW_SCHEDULE.weekday;
+      if (ev.key === "ArrowRight" || ev.key === "ArrowDown") next = (next + 1) % 7;
+      else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") next = (next + 6) % 7;
+      else if (ev.key === "Home") next = 0;
+      else if (ev.key === "End") next = 6;
+      PREVIEW_SCHEDULE.weekday = next;
+      renderPreviewSchedule(true);
+    });
 
     var planLinkOpen = $("#plan-link-open");
     if (planLinkOpen) planLinkOpen.addEventListener("click", openPlanShareModal);

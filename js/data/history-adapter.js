@@ -57,7 +57,123 @@
       });
     });
     /* Chronological, stable for ties. */
-    out.sort(function (a, b) { return a.t - b.t || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0); });
+    out.sort(chronological);
+    return out;
+  }
+
+  /* Every completed session record, independent of whether it produced
+   * normalized strength/timed sets. Distance-only or otherwise non-set cardio
+   * sessions still count as a session and an active day. */
+  function completedSessionsFromLogs(logs, opts) {
+    opts = opts || {};
+    var out = [];
+    if (!isObj(logs)) return out;
+    Object.keys(logs).forEach(function (date) {
+      if (date === "schemaVersion") return;
+      var day = logs[date];
+      if (!isObj(day) || !isObj(day.sessions)) return;
+      Object.keys(day.sessions).forEach(function (sid) {
+        var session = day.sessions[sid];
+        if (!isObj(session)) return;
+        if (!(session.complete === true || opts.includeIncomplete)) return;
+        out.push({ d: date, t: sessionT(session, date), sessionId: sid, complete: session.complete === true });
+      });
+    });
+    out.sort(chronological);
+    return out;
+  }
+
+  function chronological(a, b) {
+    return a.t - b.t || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+  }
+
+  /* Merge completed-session records into a keyed workouts list so activity
+   * totals (sessions, active days, streaks, heatmap) include sessions that
+   * had no sets at all, without double-counting sessions already present. */
+  function withCompletedSessions(workouts, logs, opts) {
+    var base = Array.isArray(workouts) ? workouts.slice() : [];
+    var completed = completedSessionsFromLogs(logs, opts);
+    var seen = {};
+    base.forEach(function (w) {
+      if (!w) return;
+      var k = String(w.d || "") + "|" + String(w.t || "");
+      seen[k] = (seen[k] || 0) + 1;
+    });
+    completed.forEach(function (c) {
+      var k = c.d + "|" + c.t;
+      if (seen[k] > 0) { seen[k]--; return; }
+      base.push({ d: c.d, t: c.t, entries: [], sessionOnly: true, sessionId: c.sessionId });
+    });
+    base.sort(chronological);
+    return base;
+  }
+
+  function snapshotItem(snapshot, itemId) {
+    if (!snapshot || !snapshot.phases) return null;
+    var keys = ["prep", "activity", "recovery"];
+    for (var k = 0; k < keys.length; k++) {
+      var phase = snapshot.phases[keys[k]];
+      var items = phase && phase.items ? phase.items : [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i] && items[i].id === itemId) return items[i];
+      }
+    }
+    return null;
+  }
+
+  var ENDURANCE_RE = /\b(run|running|jog|jogging|ruck|rucking|march|marching|hike|hiking|cardio|bike|biking|cycle|cycling|rower|rowing|swim|swimming|treadmill|elliptical|sprint|sprints|shuttle)\b/i;
+
+  function isEnduranceItem(item, exercise) {
+    if (!item) return false;
+    if (item.type && item.type !== "exercise") return false;
+    if (item.mode === "cardio") return true;
+    if (exercise) {
+      if (exercise.component === "aerobic-endurance" || exercise.component === "anaerobic-endurance") return true;
+      return ENDURANCE_RE.test(String(exercise.name || "")) || ENDURANCE_RE.test(String(item.label || ""));
+    }
+    return ENDURANCE_RE.test(String(item.label || "") + " " + String(item.ref || ""));
+  }
+
+  /* Completed endurance/cardio rows for the Progress Endurance panel.
+   * `opts.sessions` supplies saved session snapshots when a log entry omitted
+   * one; `opts.exerciseFor(ref)` resolves library/custom exercise metadata.
+   * Incomplete sessions are excluded from completed history. */
+  function enduranceRowsFromLogs(logs, opts) {
+    opts = opts || {};
+    var sessions = Array.isArray(opts.sessions) ? opts.sessions : [];
+    var exerciseFor = typeof opts.exerciseFor === "function" ? opts.exerciseFor : function () { return null; };
+    var out = [];
+    if (!isObj(logs)) return out;
+    Object.keys(logs).forEach(function (date) {
+      if (date === "schemaVersion") return;
+      var day = logs[date];
+      if (!isObj(day) || !isObj(day.sessions)) return;
+      Object.keys(day.sessions).forEach(function (sid) {
+        var entry = day.sessions[sid];
+        if (!isObj(entry) || entry.complete !== true || !isObj(entry.results)) return;
+        var snapshot = entry.snapshot || sessions.filter(function (x) { return x.id === sid; })[0] || null;
+        Object.keys(entry.results).forEach(function (itemId) {
+          var r = entry.results[itemId];
+          var act = r && isObj(r.actual) ? r.actual : null;
+          if (!act) return;
+          var item = snapshotItem(snapshot, itemId);
+          var ex = item && item.ref ? exerciseFor(item.ref) : null;
+          if (!isEnduranceItem(item, ex)) return;
+          var duration = String(act.duration == null ? "" : act.duration).trim();
+          var distance = String(act.distance == null ? "" : act.distance).trim();
+          var speed = String(act.speed == null ? "" : act.speed).trim();
+          if (!duration && !distance && !speed) return;
+          out.push({
+            date: date,
+            sessionId: sid,
+            itemId: itemId,
+            label: (item && item.label) || (snapshot && snapshot.name) || itemId,
+            result: [duration, distance, speed].filter(Boolean).join(" \u00b7 ")
+          });
+        });
+      });
+    });
+    out.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
     return out;
   }
 
@@ -124,6 +240,10 @@
 
   return {
     workoutsFromLogs: workoutsFromLogs,
+    completedSessionsFromLogs: completedSessionsFromLogs,
+    withCompletedSessions: withCompletedSessions,
+    enduranceRowsFromLogs: enduranceRowsFromLogs,
+    isEnduranceItem: isEnduranceItem,
     exercisesWithSets: exercisesWithSets,
     keyWorkoutsByRef: keyWorkoutsByRef,
     exercisesWithSetsIn: exercisesWithSetsIn

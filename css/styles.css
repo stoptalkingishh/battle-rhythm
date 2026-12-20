@@ -4142,3 +4142,70 @@ button.session-preview-item:focus-visible { outline: 2px solid var(--gold); outl
     transition-duration: .01ms !important;
   }
 }
+
+/* ==========================================================================
+   Preview scheduling modal
+   ========================================================================== */
+.preview-schedule-card { max-width: 520px; width: 100%; display: flex; flex-direction: column; max-height: 90vh; }
+.preview-schedule-card .modal-body { overflow-y: auto; }
+.preview-schedule-card .field-label { display: block; margin: 0 0 6px; }
+.schedule-day-list { display: grid; gap: 6px; }
+.schedule-day-option {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 11px;
+  border: 1px solid var(--border-control);
+  border-radius: 11px;
+  background: #0d151f;
+  color: var(--text);
+  text-align: left;
+  font-family: var(--font-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.schedule-day-option:hover { border-color: var(--gold-dim); }
+.schedule-day-option:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.schedule-day-option.selected { border-color: var(--gold); background: var(--gold-tint); }
+.schedule-day-radio {
+  width: 18px; height: 18px; flex: 0 0 18px;
+  border: 2px solid var(--border-control);
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.schedule-day-option.selected .schedule-day-radio { border-color: var(--gold); }
+.schedule-day-option.selected .schedule-day-radio::after {
+  content: "";
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gold);
+}
+.schedule-day-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.schedule-day-copy strong { font-size: .82rem; font-weight: 650; }
+.schedule-day-current { color: var(--text-muted); font-size: .69rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.schedule-day-current.is-occupied { color: var(--warn); }
+.preview-schedule-note {
+  margin: 10px 0 0;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(9, 14, 21, .35);
+  color: var(--text-muted);
+  font-size: .76rem;
+  line-height: 1.4;
+}
+.preview-schedule-note.replace-warning { border-color: rgba(224, 166, 60, .5); color: var(--warn); font-weight: 600; }
+.preview-schedule-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.preview-schedule-actions #preview-schedule-clear { margin-right: auto; }
+
+:root[data-theme="light"] .schedule-day-option { background: #FFFFFF; border-color: var(--border-control); color: var(--text); }
+:root[data-theme="light"] .schedule-day-option.selected { background: rgba(var(--accent-rgb), .12); border-color: var(--gold); }
+:root[data-theme="light"] .preview-schedule-note { background: rgba(23, 33, 49, .035); border-color: var(--border); }
+
+@media (max-width: 900px) {
+  .preview-schedule-card { max-width: none; }
+  .preview-schedule-actions #preview-schedule-clear { margin-right: 0; }
+  .preview-schedule-actions .btn { flex: 1 1 auto; }
+}

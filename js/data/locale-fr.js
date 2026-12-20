@@ -672,6 +672,17 @@
     "progress.aftEmpty": "Aucun résultat AFT personnel enregistré. Enregistrez-les avec date et unité dans Doctrine → Vos résultats AFT enregistrés.",
     "progress.openDoctrine": "Ouvrir Doctrine",
     "progress.blockSub": "Équilibre d'entraînement d'un bloc de régiment étiqueté, basé uniquement sur les séances réellement enregistrées.",
-    "progress.aftCount": "{count} résultat(s) AFT personnel(s) enregistré(s)."
+    "progress.aftCount": "{count} résultat(s) AFT personnel(s) enregistré(s).",
+    "preview.scheduleKicker": "Planifier la séance",
+    "preview.scheduleDayLabel": "Choisissez un jour",
+    "preview.dayOpen": "Libre",
+    "preview.daySame": "Planifié : {name}",
+    "preview.dayOccupied": "Actuellement : {name}",
+    "preview.scheduleOpen": "{day} est libre.",
+    "preview.scheduleSame": "{day} a déjà cette séance.",
+    "preview.scheduleReplace": "{day} contient actuellement {name}. La planification le remplacera.",
+    "preview.scheduleClear": "Vider le jour (repos)",
+    "preview.scheduleConfirm": "Planifier la séance",
+    "weekly.clearedToast": "{day} vidé"
   };
 });

@@ -88,3 +88,21 @@ test("setsFromActual adapts stored Battle Rhythm actuals into normalized sets", 
   assert.deepEqual(timed, [{ sec: 90, done: true }]);
   assert.deepEqual(SH.setsFromActual(null), []);
 });
+test("parseDurationSeconds and setsFromActual handle timed/cardio values without inventing time", () => {
+  assert.equal(SH.parseDurationSeconds("20 min"), 1200);
+  assert.equal(SH.parseDurationSeconds("30 sec"), 30);
+  assert.equal(SH.parseDurationSeconds("1:30"), 90);
+  assert.equal(SH.parseDurationSeconds("1:02:03"), 3723);
+  assert.equal(SH.parseDurationSeconds(90), 90);
+  assert.equal(SH.parseDurationSeconds("90"), 90);
+  assert.equal(SH.parseDurationSeconds("1.5 min"), 90);
+  assert.equal(SH.parseDurationSeconds("20-30 sec"), 0, "ranges are ambiguous, not guessed");
+  assert.equal(SH.parseDurationSeconds("per side"), 0);
+  assert.equal(SH.parseDurationSeconds(-5), 0);
+
+  assert.deepEqual(SH.setsFromActual({ sets: [], duration: "20 min" }), [{ sec: 1200, done: true }]);
+  assert.deepEqual(SH.setsFromActual({ sets: [], duration: 90 }), [{ sec: 90, done: true }]);
+  assert.deepEqual(SH.setsFromActual({ sets: [{ duration: "20 min" }] }), [{ sec: 1200, done: true, warmup: false }]);
+  assert.deepEqual(SH.setsFromActual({ sets: [], duration: "20-30 sec" }), [], "unparseable duration creates no timed set");
+  assert.deepEqual(SH.setsFromActual({ sets: [], distance: "2 mi", speed: "6 mph" }), [], "distance-only has no invented duration");
+});

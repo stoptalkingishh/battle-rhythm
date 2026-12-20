@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#0B0C0F" />
   <title>Battle Rhythm — H2F Workout Planning &amp; Tracking</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%277%27%20fill%3D%27%230B0C0F%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%2720%27%20width%3D%274%27%20height%3D%276%27%20rx%3D%271%27%20fill%3D%27%23D4A644%27%2F%3E%3Crect%20x%3D%2711%27%20y%3D%2714%27%20width%3D%274%27%20height%3D%2712%27%20rx%3D%271%27%20fill%3D%27%23D4A644%27%2F%3E%3Crect%20x%3D%2717%27%20y%3D%2712%27%20width%3D%274%27%20height%3D%2714%27%20rx%3D%271%27%20fill%3D%27%23D4A644%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%2716%27%20width%3D%274%27%20height%3D%2710%27%20rx%3D%271%27%20fill%3D%27%23D4A644%27%2F%3E%3C%2Fsvg%3E" />
-  <link rel="stylesheet" href="css/styles.css?v=battle-rhythm-61" />
-  <link rel="manifest" href="manifest.webmanifest?v=battle-rhythm-61" />
-  <link rel="apple-touch-icon" href="assets/icons/icon-192.png?v=battle-rhythm-61" />
+  <link rel="stylesheet" href="css/styles.css?v=battle-rhythm-62" />
+  <link rel="manifest" href="manifest.webmanifest?v=battle-rhythm-62" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png?v=battle-rhythm-62" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Battle Rhythm" />
 </head>
@@ -702,14 +702,14 @@
         <button class="btn btn-ghost btn-sm" id="calc-open-progress" type="button" data-i18n="ui.calculators">Calculators</button>
       </div>
 
-      <div class="subnav subnav-compact progress-tabs" id="progress-tabs" role="tablist" aria-label="Progress sections" data-i18n-aria="progress.tabsLabel">
-        <button class="subnav-btn active" type="button" role="tab" aria-selected="true" data-progress-tab="overview"><span data-i18n="progress.tabOverview">Overview</span></button>
-        <button class="subnav-btn" type="button" role="tab" aria-selected="false" data-progress-tab="strength"><span data-i18n="progress.tabStrength">Strength</span></button>
-        <button class="subnav-btn" type="button" role="tab" aria-selected="false" data-progress-tab="endurance"><span data-i18n="progress.tabEndurance">Endurance</span></button>
-        <button class="subnav-btn" type="button" role="tab" aria-selected="false" data-progress-tab="readiness"><span data-i18n="progress.tabReadiness">Readiness</span></button>
+      <div class="subnav subnav-compact progress-tabs" id="progress-tabs" role="tablist" aria-label="Progress sections" data-i18n-aria="progress.tabsLabel" aria-orientation="horizontal">
+        <button class="subnav-btn active" type="button" role="tab" id="progress-tab-overview" aria-selected="true" aria-controls="progress-panel-overview" tabindex="0" data-progress-tab="overview"><span data-i18n="progress.tabOverview">Overview</span></button>
+        <button class="subnav-btn" type="button" role="tab" id="progress-tab-strength" aria-selected="false" aria-controls="progress-panel-strength" tabindex="-1" data-progress-tab="strength"><span data-i18n="progress.tabStrength">Strength</span></button>
+        <button class="subnav-btn" type="button" role="tab" id="progress-tab-endurance" aria-selected="false" aria-controls="progress-panel-endurance" tabindex="-1" data-progress-tab="endurance"><span data-i18n="progress.tabEndurance">Endurance</span></button>
+        <button class="subnav-btn" type="button" role="tab" id="progress-tab-readiness" aria-selected="false" aria-controls="progress-panel-readiness" tabindex="-1" data-progress-tab="readiness"><span data-i18n="progress.tabReadiness">Readiness</span></button>
       </div>
 
-      <div class="progress-panel active" data-progress-panel="overview" role="tabpanel">
+      <div class="progress-panel active" id="progress-panel-overview" data-progress-panel="overview" role="tabpanel" aria-labelledby="progress-tab-overview" tabindex="0">
         <div class="card progress-first-run hidden" id="progress-first-run">
           <p class="page-eyebrow" data-i18n="progress.firstRunKicker">Get started</p>
           <h3 class="card-title" data-i18n="progress.firstRunTitle">Nothing logged yet</h3>
@@ -735,7 +735,7 @@
         </div>
       </div>
 
-      <div class="progress-panel" data-progress-panel="strength" role="tabpanel">
+      <div class="progress-panel" id="progress-panel-strength" data-progress-panel="strength" role="tabpanel" aria-labelledby="progress-tab-strength" tabindex="0" hidden>
         <div class="card progress-first-run" id="progress-strength-empty">
           <p class="page-eyebrow" data-i18n="progress.strengthEmptyKicker">Strength data</p>
           <h3 class="card-title" data-i18n="progress.strengthEmptyTitle">No weighted sets logged yet</h3>
@@ -774,7 +774,7 @@
         </div>
       </div>
 
-      <div class="progress-panel" data-progress-panel="endurance" role="tabpanel">
+      <div class="progress-panel" id="progress-panel-endurance" data-progress-panel="endurance" role="tabpanel" aria-labelledby="progress-tab-endurance" tabindex="0" hidden>
         <div class="section-head"><div><h2 class="section-title" data-i18n="progress.enduranceTitle">Endurance &amp; cardio history</h2><p class="section-sub" data-i18n="progress.enduranceSub">Duration, distance, and speed recorded on cardio, run, and ruck results.</p></div></div>
         <p class="card-muted" id="progress-endurance-summary" style="margin:0 0 10px;"></p>
         <div class="card" id="progress-endurance-table-card">
@@ -792,7 +792,7 @@
         </div>
       </div>
 
-      <div class="progress-panel" data-progress-panel="readiness" role="tabpanel">
+      <div class="progress-panel" id="progress-panel-readiness" data-progress-panel="readiness" role="tabpanel" aria-labelledby="progress-tab-readiness" tabindex="0" hidden>
         <div class="section-head"><div><h2 class="section-title" data-i18n="ui.bodyReadiness">Body readiness</h2><p class="section-sub" data-i18n="progress.readinessSub">Estimated freshness by muscle group from your recent logged working sets. A training heuristic, not medical advice.</p></div></div>
         <div class="card"><div id="progress-recovery"></div></div>
 
@@ -931,6 +931,32 @@
           <button class="btn btn-ghost btn-sm" id="session-preview-duplicate" type="button" data-i18n="preview.duplicate">Duplicate &amp; edit</button>
           <button class="btn btn-gold btn-sm" id="session-preview-start" type="button" data-i18n="today.startWorkout">Start workout</button>
         </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule the previewed workout on a chosen weekday -->
+  <div class="modal hidden" id="preview-schedule-modal" role="dialog" aria-modal="true" aria-labelledby="preview-schedule-title" aria-describedby="preview-schedule-note">
+    <div class="modal-card preview-schedule-card">
+      <div class="modal-header">
+        <div>
+          <p class="page-eyebrow" data-i18n="preview.scheduleKicker">Schedule workout</p>
+          <h3 id="preview-schedule-title" style="font-family:var(--font-display); text-transform:uppercase; letter-spacing:.05em; margin:0;"></h3>
+          <p class="card-muted" id="preview-schedule-meta" style="margin:4px 0 0;"></p>
+        </div>
+        <button class="btn-icon" id="preview-schedule-close" type="button" aria-label="Close" data-i18n-aria="ui.close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="field-label" id="preview-schedule-day-label" data-i18n="preview.scheduleDayLabel">Choose a day</p>
+        <div class="schedule-day-list" id="preview-schedule-days" role="radiogroup" aria-labelledby="preview-schedule-day-label"></div>
+        <p class="preview-schedule-note" id="preview-schedule-note" role="status" aria-live="polite"></p>
+      </div>
+      <div class="modal-footer preview-schedule-actions">
+        <button class="btn btn-ghost btn-sm" id="preview-schedule-clear" type="button" data-i18n="preview.scheduleClear">Clear day (rest day)</button>
+        <button class="btn btn-ghost btn-sm" id="preview-schedule-cancel" type="button" data-i18n="ui.cancel">Cancel</button>
+        <button class="btn btn-gold btn-sm" id="preview-schedule-confirm" type="button" data-i18n="preview.scheduleConfirm">Schedule workout</button>
       </div>
     </div>
   </div>
@@ -1256,71 +1282,71 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data/exercises.js?v=battle-rhythm-61"></script>
-  <script src="js/data/exercises-atp.js?v=battle-rhythm-61"></script>
-  <script src="js/data/exercise-extras.js?v=battle-rhythm-61"></script>
-  <script src="js/data/doctrine.js?v=battle-rhythm-61"></script>
-  <script src="js/data/movement-guides.js?v=battle-rhythm-61"></script>
-  <script src="js/data/muscle-maps.js?v=battle-rhythm-61"></script>
-  <script src="assets/plates/ai/registry.js?v=battle-rhythm-61"></script>
-  <script src="js/data/workout-cards.js?v=battle-rhythm-61"></script>
-  <script src="js/data/aft-standards.js?v=battle-rhythm-61"></script>
-  <script src="js/run-visual.js?v=battle-rhythm-61"></script>
-  <script src="js/data/atp-figures.js?v=battle-rhythm-61"></script>
-  <script src="js/exercise-coach.js?v=battle-rhythm-61"></script>
-  <script src="js/data/preset-workouts.js?v=battle-rhythm-61"></script>
-  <script src="js/data/preset-programs.js?v=battle-rhythm-61"></script>
-  <script src="js/data/aft-results.js?v=battle-rhythm-61"></script>
-  <script src="js/data/tracker-schema.js?v=battle-rhythm-61"></script>
-  <script src="js/data/timer-core.js?v=battle-rhythm-61"></script>
-  <script src="js/data/circuit-timer.js?v=battle-rhythm-61"></script>
-  <script src="js/data/plate-math.js?v=battle-rhythm-61"></script>
-  <script src="js/data/focus-session.js?v=battle-rhythm-61"></script>
-  <script src="js/config.js?v=battle-rhythm-61"></script>
-  <script src="js/sync-core.js?v=battle-rhythm-61"></script>
-  <script src="js/drive.js?v=battle-rhythm-61"></script>
-  <script src="js/cloud.js?v=battle-rhythm-61"></script>
-  <script src="js/timer.js?v=battle-rhythm-61"></script>
-  <script src="js/data/set-history.js?v=battle-rhythm-61"></script>
-  <script src="js/data/set-types.js?v=battle-rhythm-61"></script>
-  <script src="js/data/pr-records.js?v=battle-rhythm-61"></script>
-  <script src="js/data/session-picker.js?v=battle-rhythm-61"></script>
-  <script src="js/data/activity-insights.js?v=battle-rhythm-61"></script>
-  <script src="js/data/structural-balance.js?v=battle-rhythm-61"></script>
-  <script src="js/data/local-coach.js?v=battle-rhythm-61"></script>
-  <script src="js/data/calculators.js?v=battle-rhythm-61"></script>
-  <script src="js/data/progression.js?v=battle-rhythm-61"></script>
-  <script src="js/data/onerm.js?v=battle-rhythm-61"></script>
-  <script src="js/data/muscle-groups.js?v=battle-rhythm-61"></script>
-  <script src="js/data/body-map-builder.js?v=battle-rhythm-61"></script>
-  <script src="js/data/history-adapter.js?v=battle-rhythm-61"></script>
-  <script src="js/data/wakelock.js?v=battle-rhythm-61"></script>
-  <script src="js/data/heatmap.js?v=battle-rhythm-61"></script>
-  <script src="js/data/plan-share.js?v=battle-rhythm-61"></script>
-  <script src="js/data/recovery.js?v=battle-rhythm-61"></script>
-  <script src="js/data/bodyweight.js?v=battle-rhythm-61"></script>
-  <script src="js/data/supersets.js?v=battle-rhythm-61"></script>
-  <script src="js/data/weekly-plan.js?v=battle-rhythm-61"></script>
-  <script src="js/data/regiment-analytics.js?v=battle-rhythm-61"></script>
-  <script src="js/data/freestyle-prefill.js?v=battle-rhythm-61"></script>
-  <script src="js/data/custom-exercises.js?v=battle-rhythm-61"></script>
-  <script src="js/data/importers.js?v=battle-rhythm-61"></script>
-  <script src="js/data/notifications.js?v=battle-rhythm-61"></script>
-  <script src="js/data/training-cycles.js?v=battle-rhythm-61"></script>
-  <script src="js/data/qr-code.js?v=battle-rhythm-61"></script>
-  <script src="js/chart.js?v=battle-rhythm-61"></script>
-  <script src="js/data/dom-attrs.js?v=battle-rhythm-61"></script>
-  <script src="js/data/filters.js?v=battle-rhythm-61"></script>
-  <script src="js/data/session-text.js?v=battle-rhythm-61"></script>
-  <script src="js/data/capabilities.js?v=battle-rhythm-61"></script>
-  <script src="js/data/data-export.js?v=battle-rhythm-61"></script>
-  <script src="js/data/drive-status.js?v=battle-rhythm-61"></script>
-  <script src="js/data/i18n.js?v=battle-rhythm-61"></script>
-  <script src="js/data/locale-en.js?v=battle-rhythm-61"></script>
-  <script src="js/data/locale-es.js?v=battle-rhythm-61"></script>
-  <script src="js/data/locale-fr.js?v=battle-rhythm-61"></script>
-  <script src="js/data/locale-de.js?v=battle-rhythm-61"></script>
-  <script src="js/data/locale-pt.js?v=battle-rhythm-61"></script>
-  <script src="js/app.js?v=battle-rhythm-61"></script>
+  <script src="js/data/exercises.js?v=battle-rhythm-62"></script>
+  <script src="js/data/exercises-atp.js?v=battle-rhythm-62"></script>
+  <script src="js/data/exercise-extras.js?v=battle-rhythm-62"></script>
+  <script src="js/data/doctrine.js?v=battle-rhythm-62"></script>
+  <script src="js/data/movement-guides.js?v=battle-rhythm-62"></script>
+  <script src="js/data/muscle-maps.js?v=battle-rhythm-62"></script>
+  <script src="assets/plates/ai/registry.js?v=battle-rhythm-62"></script>
+  <script src="js/data/workout-cards.js?v=battle-rhythm-62"></script>
+  <script src="js/data/aft-standards.js?v=battle-rhythm-62"></script>
+  <script src="js/run-visual.js?v=battle-rhythm-62"></script>
+  <script src="js/data/atp-figures.js?v=battle-rhythm-62"></script>
+  <script src="js/exercise-coach.js?v=battle-rhythm-62"></script>
+  <script src="js/data/preset-workouts.js?v=battle-rhythm-62"></script>
+  <script src="js/data/preset-programs.js?v=battle-rhythm-62"></script>
+  <script src="js/data/aft-results.js?v=battle-rhythm-62"></script>
+  <script src="js/data/tracker-schema.js?v=battle-rhythm-62"></script>
+  <script src="js/data/timer-core.js?v=battle-rhythm-62"></script>
+  <script src="js/data/circuit-timer.js?v=battle-rhythm-62"></script>
+  <script src="js/data/plate-math.js?v=battle-rhythm-62"></script>
+  <script src="js/data/focus-session.js?v=battle-rhythm-62"></script>
+  <script src="js/config.js?v=battle-rhythm-62"></script>
+  <script src="js/sync-core.js?v=battle-rhythm-62"></script>
+  <script src="js/drive.js?v=battle-rhythm-62"></script>
+  <script src="js/cloud.js?v=battle-rhythm-62"></script>
+  <script src="js/timer.js?v=battle-rhythm-62"></script>
+  <script src="js/data/set-history.js?v=battle-rhythm-62"></script>
+  <script src="js/data/set-types.js?v=battle-rhythm-62"></script>
+  <script src="js/data/pr-records.js?v=battle-rhythm-62"></script>
+  <script src="js/data/session-picker.js?v=battle-rhythm-62"></script>
+  <script src="js/data/activity-insights.js?v=battle-rhythm-62"></script>
+  <script src="js/data/structural-balance.js?v=battle-rhythm-62"></script>
+  <script src="js/data/local-coach.js?v=battle-rhythm-62"></script>
+  <script src="js/data/calculators.js?v=battle-rhythm-62"></script>
+  <script src="js/data/progression.js?v=battle-rhythm-62"></script>
+  <script src="js/data/onerm.js?v=battle-rhythm-62"></script>
+  <script src="js/data/muscle-groups.js?v=battle-rhythm-62"></script>
+  <script src="js/data/body-map-builder.js?v=battle-rhythm-62"></script>
+  <script src="js/data/history-adapter.js?v=battle-rhythm-62"></script>
+  <script src="js/data/wakelock.js?v=battle-rhythm-62"></script>
+  <script src="js/data/heatmap.js?v=battle-rhythm-62"></script>
+  <script src="js/data/plan-share.js?v=battle-rhythm-62"></script>
+  <script src="js/data/recovery.js?v=battle-rhythm-62"></script>
+  <script src="js/data/bodyweight.js?v=battle-rhythm-62"></script>
+  <script src="js/data/supersets.js?v=battle-rhythm-62"></script>
+  <script src="js/data/weekly-plan.js?v=battle-rhythm-62"></script>
+  <script src="js/data/regiment-analytics.js?v=battle-rhythm-62"></script>
+  <script src="js/data/freestyle-prefill.js?v=battle-rhythm-62"></script>
+  <script src="js/data/custom-exercises.js?v=battle-rhythm-62"></script>
+  <script src="js/data/importers.js?v=battle-rhythm-62"></script>
+  <script src="js/data/notifications.js?v=battle-rhythm-62"></script>
+  <script src="js/data/training-cycles.js?v=battle-rhythm-62"></script>
+  <script src="js/data/qr-code.js?v=battle-rhythm-62"></script>
+  <script src="js/chart.js?v=battle-rhythm-62"></script>
+  <script src="js/data/dom-attrs.js?v=battle-rhythm-62"></script>
+  <script src="js/data/filters.js?v=battle-rhythm-62"></script>
+  <script src="js/data/session-text.js?v=battle-rhythm-62"></script>
+  <script src="js/data/capabilities.js?v=battle-rhythm-62"></script>
+  <script src="js/data/data-export.js?v=battle-rhythm-62"></script>
+  <script src="js/data/drive-status.js?v=battle-rhythm-62"></script>
+  <script src="js/data/i18n.js?v=battle-rhythm-62"></script>
+  <script src="js/data/locale-en.js?v=battle-rhythm-62"></script>
+  <script src="js/data/locale-es.js?v=battle-rhythm-62"></script>
+  <script src="js/data/locale-fr.js?v=battle-rhythm-62"></script>
+  <script src="js/data/locale-de.js?v=battle-rhythm-62"></script>
+  <script src="js/data/locale-pt.js?v=battle-rhythm-62"></script>
+  <script src="js/app.js?v=battle-rhythm-62"></script>
 </body>
 </html>

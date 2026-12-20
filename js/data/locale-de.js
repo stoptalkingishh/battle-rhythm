@@ -672,6 +672,17 @@
     "progress.aftEmpty": "Noch keine persönlichen AFT-Ergebnisse. Erfasse sie mit Datum und Einheit unter Doktrin → Deine protokollierten AFT-Ergebnisse.",
     "progress.openDoctrine": "Doktrin öffnen",
     "progress.blockSub": "Trainingsbalance eines getaggten Regiment-Blocks, nur auf tatsächlich protokollierten Einheiten basierend.",
-    "progress.aftCount": "{count} persönliche AFT-Ergebnis(se) protokolliert."
+    "progress.aftCount": "{count} persönliche AFT-Ergebnis(se) protokolliert.",
+    "preview.scheduleKicker": "Training planen",
+    "preview.scheduleDayLabel": "Wähle einen Tag",
+    "preview.dayOpen": "Frei",
+    "preview.daySame": "Geplant: {name}",
+    "preview.dayOccupied": "Derzeit: {name}",
+    "preview.scheduleOpen": "{day} ist frei.",
+    "preview.scheduleSame": "{day} hat dieses Training bereits.",
+    "preview.scheduleReplace": "{day} enthält derzeit {name}. Das Planen ersetzt es.",
+    "preview.scheduleClear": "Tag leeren (Ruhetag)",
+    "preview.scheduleConfirm": "Training planen",
+    "weekly.clearedToast": "{day} geleert"
   };
 });

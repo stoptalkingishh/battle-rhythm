@@ -675,6 +675,17 @@
     "progress.aftEmpty": "No personal AFT results recorded yet. Record results with their date and unit in Doctrine → Your recorded AFT results.",
     "progress.openDoctrine": "Open Doctrine",
     "progress.blockSub": "Training balance across a tagged regiment block, based only on actually logged sessions.",
-    "progress.aftCount": "{count} personal AFT result(s) recorded."
+    "progress.aftCount": "{count} personal AFT result(s) recorded.",
+    "preview.scheduleKicker": "Schedule workout",
+    "preview.scheduleDayLabel": "Choose a day",
+    "preview.dayOpen": "Open",
+    "preview.daySame": "Scheduled: {name}",
+    "preview.dayOccupied": "Currently: {name}",
+    "preview.scheduleOpen": "{day} is open.",
+    "preview.scheduleSame": "{day} already has this workout.",
+    "preview.scheduleReplace": "{day} currently has {name}. Scheduling will replace it.",
+    "preview.scheduleClear": "Clear day (rest day)",
+    "preview.scheduleConfirm": "Schedule workout",
+    "weekly.clearedToast": "{day} cleared"
   };
 });
