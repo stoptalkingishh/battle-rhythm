@@ -1,8 +1,38 @@
 # Battle Rhythm
 
-An unofficial Army **H2F (Holistic Health and Fitness)** workout planning and tracking app — built for H2F Instructors and unit leaders to compose training sessions and regiments grounded in **FM 7-22** doctrine, and for Soldiers to track them and copy the plan to their notes app.
+### Plan with purpose. Train with a rhythm.
 
-Runs entirely client-side on GitHub Pages. No build step, no backend — sessions, regiments, and tracker data persist in your browser's `localStorage`, with an optional Google Drive backup (sign in from Settings and workouts sync to a private "Battle Rhythm" folder in your own Drive).
+Battle Rhythm brings workout planning, training logs, and progress tracking together in one place. Built for Soldiers, H2F instructors, and unit leaders, it makes it easier to turn a plan into today's training.
+
+**[Open Battle Rhythm](https://stoptalkingishh.github.io/battle-rhythm/)** · [Explore features](#features) · [Run locally](#run-locally--self-host)
+
+![Battle Rhythm Today dashboard showing the weekly overview and workout launcher](docs/images/dashboard.jpg)
+
+## Your training, from plan to progress
+
+**Start with a plan.** Choose from 32 built-in sessions and 10 training programs, or build a session around your own exercises, equipment, and goals. Assign workouts to your week and adjust when plans change.
+
+**Train and log.** Open a workout in focus mode, record sets and cardio results, use rest and interval timers, and pick up where you left off. Previous values and progression suggestions help guide your next session.
+
+**See the bigger picture.** Follow your training activity, personal records, strength trends, endurance history, and recorded AFT results in one place.
+
+**Take it with you.** Use the installable web app on your phone or desktop. Core training tools work offline after the app has been cached. Your data is stored in your browser, with optional Google Drive backup when configured.
+
+## Find the right movement
+
+Search a library of 267 exercises and activities by training focus, equipment, or AFT event. Open movement guides for form cues, programming, and safety notes, or add your own exercises.
+
+![Battle Rhythm exercise library showing search, filters, and exercise cards](docs/images/library.jpg)
+
+## Get started
+
+1. [Open the app](https://stoptalkingishh.github.io/battle-rhythm/) and choose a built-in routine, or create your own in **Plan**.
+2. Schedule it for your week or select **Start workout** to begin.
+3. Log your training and visit **Progress** to review your history.
+
+Battle Rhythm is an unofficial H2F-inspired training tool. It is not an official Department of the Army product or medical advice. Follow current unit policy and your individual profile.
+
+---
 
 ## Features
 
