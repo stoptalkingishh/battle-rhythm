@@ -60,9 +60,9 @@ describe('Phase 1 usability: touch targets, Home rhythm, labels, language settin
           weekStripLabel: document.querySelector('.week-strip-label').textContent.trim(),
           scheduleAction: document.querySelector('#today-schedule-btn').textContent.trim(),
           changeHidden: change.classList.contains('hidden'),
-          planned: document.querySelectorAll('#home-weekly label[for^="week-plan-"]').length,
-          selectsLabeled: Array.from(document.querySelectorAll('#home-weekly select[id^="week-plan-"]'))
-            .every(s => s.getAttribute('aria-label') && s.getAttribute('aria-label').includes('session')),
+          planned: document.querySelectorAll('#home-weekly .week-plan-pick').length,
+          selectsLabeled: Array.from(document.querySelectorAll('#home-weekly .week-plan-pick'))
+            .every(b => (b.getAttribute('aria-labelledby') || '').split(' ').every(id => !!document.getElementById(id))),
           todayText: document.querySelector('#today-routine').textContent,
           todayButtons: Array.from(document.querySelectorAll('#today-routine button')).map(b => ({ id: b.id, text: b.textContent.trim() }))
         };
@@ -72,7 +72,7 @@ describe('Phase 1 usability: touch targets, Home rhythm, labels, language settin
     assert.equal(before.weekStripLabel, 'This week at a glance');
     assert.equal(before.scheduleAction, 'Edit weekly schedule');
     assert.equal(before.changeHidden, true, 'no confusing change button when nothing is scheduled');
-    assert.equal(before.planned, 7, 'seven labelled weekday selectors');
+    assert.equal(before.planned, 7, 'seven labelled weekday picker buttons');
     assert.equal(before.selectsLabeled, true);
     assert.match(before.todayText, /Nothing scheduled today/);
     assert.deepEqual(before.todayButtons.map(b => b.text), ['Start workout', "Plan today's session"]);
@@ -80,20 +80,18 @@ describe('Phase 1 usability: touch targets, Home rhythm, labels, language settin
 
     /* Edit weekly schedule / Plan today focus today's select */
     await page.run('document.querySelector("#today-schedule-btn").click();');
-    await page.waitFor('document.activeElement && /^week-plan-[0-6]$/.test(document.activeElement.id)', { label: 'schedule action focuses a weekday select' });
+    await page.waitFor('document.activeElement && /^week-plan-btn-[0-6]$/.test(document.activeElement.id)', { label: 'schedule action focuses a weekday picker button' });
     const focused = await page.evaluate('document.activeElement.id');
-    todayWeekday = focused.replace('week-plan-', '');
-    assert.equal(await page.evaluate(`document.querySelector('#week-plan-${todayWeekday}').getAttribute('aria-label')`).then(x => !!x), true);
+    todayWeekday = focused.replace('week-plan-btn-', '');
+    assert.equal(await page.evaluate(`document.querySelector('#week-plan-${todayWeekday}').tagName`), 'SELECT');
   });
 
-  it('schedules today and exposes a clear planned action and Start button', async () => {
-    const result = await page.run(`
-      const sel = document.querySelector('#week-plan-${todayWeekday}');
-      const option = Array.from(sel.options).find(o => o.value);
-      sel.value = option.value;
-      sel.dispatchEvent(new Event('change', { bubbles: true }));
-      return option.textContent.trim();
-    `);
+  it('schedules today through the shared picker and exposes a clear planned action and Start button', async () => {
+    await page.run(`document.querySelector('#week-plan-btn-${todayWeekday}').click();`);
+    await page.waitFor('!document.querySelector("#session-picker-modal").classList.contains("hidden")', { label: 'weekday picker opens' });
+    const result = await page.evaluate(`document.querySelector('#session-picker-list .picker-option-copy strong').textContent.trim()`);
+    await page.run('document.querySelector("#session-picker-list .picker-option").click();');
+    await page.waitFor('document.querySelector("#session-picker-modal").classList.contains("hidden")', { label: 'picker closes after choosing' });
     await page.waitFor('!document.querySelector("#today-change-btn").classList.contains("hidden")', { label: 'change button appears when scheduled' });
     await page.waitFor(`document.querySelector('#today-routine').textContent.includes(${JSON.stringify(result)})`, { label: 'today routine shows scheduled session' });
     const state = await page.evaluate(`
@@ -223,7 +221,7 @@ describe('Phase 1 usability: touch targets, Home rhythm, labels, language settin
     `);
     assert.deepEqual(openState, {
       mainInert: true, headerInert: true, bottomInert: true, mainAriaHidden: 'true',
-      bodyLocked: true, focusInside: true, activeId: 'start-session', role: 'dialog', modalAria: 'true'
+      bodyLocked: true, focusInside: true, activeId: 'start-session-pick', role: 'dialog', modalAria: 'true'
     });
 
     /* Tab wraps from the last control to the first inside the modal */

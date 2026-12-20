@@ -114,21 +114,39 @@ describe('Training Programs and preset refresh (browser E2E)', { skip: unavailab
       { label: 'modal closes on Escape' });
   });
 
-  it('opens a standalone preset session in the read-only editor', async () => {
+  it('opens a standalone preset session in the dedicated read-only preview', async () => {
     await page.run(`
       Array.from(document.querySelectorAll('#standalone-list .card'))
         .find(c => c.textContent.includes('Combatives'))
         .querySelector('button').click();
     `);
-    await page.waitFor(`!document.querySelector('#session-editor').classList.contains('hidden')`,
-      { label: 'standalone preset opens in session editor' });
-    const name = await page.evaluate(`document.querySelector('#session-name').value`);
-    assert.match(name, /Workout 19/);
-    const labels = await page.evaluate(`Array.from(document.querySelectorAll('#session-structure .phase-item-name')).map(n => n.textContent)`);
-    assert.ok(labels.some(l => /Combatives Technique/.test(l)), 'structured activity items should render');
-    assert.ok(labels.some(l => /Preparation Drill/.test(l)), 'preparation items should render');
-    const notes = await page.evaluate(`document.querySelector('#session-notes').value`);
-    assert.match(notes, /Goal:/);
+    await page.waitFor(`!document.querySelector('#session-preview-modal').classList.contains('hidden')`,
+      { label: 'standalone preset opens in preview modal' });
+    const preview = await page.evaluate(`
+      (() => ({
+        title: document.querySelector('#session-preview-title').textContent.trim(),
+        tags: document.querySelector('#session-preview-tags').textContent,
+        phases: Array.from(document.querySelectorAll('#session-preview-body .session-preview-phase')).map(p => p.getAttribute('data-phase')),
+        items: document.querySelectorAll('#session-preview-body .session-preview-item').length,
+        body: document.querySelector('#session-preview-body').textContent,
+        editorHidden: document.querySelector('#session-editor').classList.contains('hidden'),
+        hasActions: ['session-preview-start','session-preview-duplicate','session-preview-schedule','session-preview-copy','session-preview-back']
+          .every(id => !!document.getElementById(id))
+      }))()
+    `);
+    assert.equal(preview.title, 'Combatives Instruction');
+    assert.match(preview.tags, /Built-in/);
+    assert.match(preview.tags, /Workout 19/);
+    assert.deepEqual(preview.phases, ['prep', 'activity', 'recovery']);
+    assert.ok(preview.items >= 3, 'structured items should render');
+    assert.match(preview.body, /Combatives Technique/);
+    assert.match(preview.body, /Preparation Drill/);
+    assert.match(preview.body, /Goal/);
+    assert.match(preview.body, /Safety/);
+    assert.equal(preview.editorHidden, true, 'locked preset never exposes the disabled editor');
+    assert.equal(preview.hasActions, true);
+    await page.run('document.querySelector("#session-preview-back").click();');
+    await page.waitFor('document.querySelector("#session-preview-modal").classList.contains("hidden")', { label: 'preview closes with Back' });
     assert.deepEqual(page.pageErrors, [], `uncaught page errors: ${page.pageErrors.join(' | ')}`);
   });
 
