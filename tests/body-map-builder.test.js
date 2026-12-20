@@ -22,6 +22,17 @@ test("regions cover front and back views with valid muscle ids", () => {
   assert.deepEqual(BB.musclesForRegion("nope"), []);
 });
 
+test("front thigh regions do not overlap and adductors keep a readable short label", () => {
+  const front = BB.regionsForView("front");
+  const quads = front.filter((r) => r.label === "Quads");
+  const adductors = front.find((r) => r.id === "adductors");
+  assert.equal(quads.length, 2);
+  assert.ok(adductors);
+  assert.ok(adductors.short && adductors.short.length <= 6);
+  const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  quads.forEach((q) => assert.equal(overlap(q, adductors), false, "adductors must not overlap " + q.id));
+});
+
 test("toggleRegion adds and removes a region's muscles", () => {
   let sel = BB.toggleRegion([], "chest");
   assert.deepEqual(sel, ["chest"]);

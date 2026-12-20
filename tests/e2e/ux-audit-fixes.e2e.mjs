@@ -65,11 +65,36 @@ describe('UX audit fixes: routing, validation, modals, selects, copy, drawers an
     assert.equal(home.badgeWrap, 'nowrap');
     assert.equal(home.summaryHeadings, 0, 'no headings inside summary controls');
 
-    /* focusing a select must keep the custom chevron */
+    /* focusing a select must keep one non-repeating custom chevron in both themes */
     const focusedSelect = await page.evaluate(`
-      (() => { const sel = document.querySelector('#home-routines-filter'); sel.focus(); return getComputedStyle(sel).backgroundImage; })()
+      (() => {
+        const sel = document.querySelector('#home-routines-filter');
+        sel.focus();
+        const dark = getComputedStyle(sel);
+        const darkOut = {
+          appearance: dark.appearance,
+          repeat: dark.backgroundRepeat,
+          size: dark.backgroundSize,
+          image: dark.backgroundImage
+        };
+        document.documentElement.setAttribute('data-theme', 'light');
+        const light = getComputedStyle(sel);
+        const lightOut = {
+          appearance: light.appearance,
+          repeat: light.backgroundRepeat,
+          size: light.backgroundSize,
+          image: light.backgroundImage
+        };
+        document.documentElement.setAttribute('data-theme', 'dark');
+        return { dark: darkOut, light: lightOut };
+      })()
     `);
-    assert.match(focusedSelect, /url\(/);
+    for (const state of [focusedSelect.dark, focusedSelect.light]) {
+      assert.equal(state.appearance, 'none');
+      assert.match(state.image, /^url\(/);
+      assert.equal(state.repeat, 'no-repeat');
+      assert.equal(state.size, '11px 7px');
+    }
 
     /* Log weigh-in reports invalid input once inline, not also via toast */
     await page.run('document.querySelector("#bw-log-btn").click();');
@@ -129,6 +154,9 @@ describe('UX audit fixes: routing, validation, modals, selects, copy, drawers an
           stepsText: stepsStrong ? stepsStrong.textContent.trim() : '',
           stepItems: modal.querySelectorAll('.coach-steps > ol > li').length,
           stepsBefore: stepsStrong ? getComputedStyle(stepsStrong, '::before').content : null,
+          strongCounter: stepsStrong ? getComputedStyle(stepsStrong).counterIncrement : null,
+          olCounter: modal.querySelector('.coach-steps > ol') ? getComputedStyle(modal.querySelector('.coach-steps > ol')).counterIncrement : null,
+          liCounter: modal.querySelector('.coach-steps > ol > li') ? getComputedStyle(modal.querySelector('.coach-steps > ol > li')).counterIncrement : null,
           targetBg: targetsStrong ? getComputedStyle(targetsStrong).backgroundColor : null,
           plateRadius: plate ? getComputedStyle(plate).borderRadius : null
         };
@@ -138,6 +166,9 @@ describe('UX audit fixes: routing, validation, modals, selects, copy, drawers an
     assert.equal(guide.stepsText, 'Coaching steps');
     assert.equal(guide.stepItems, 3, 'one numbered circle set per coaching step');
     assert.ok(guide.stepsBefore === 'none' || guide.stepsBefore === 'normal', 'label itself is not numbered');
+    assert.equal(guide.strongCounter, 'none', 'label does not advance the step counter');
+    assert.equal(guide.olCounter, 'none', 'list wrapper does not advance the step counter');
+    assert.match(guide.liCounter, /coach-step/);
     assert.equal(guide.targetBg, 'rgba(0, 0, 0, 0)', 'target label is not a gold pill');
     assert.notEqual(guide.plateRadius, '0px', 'anatomy plate is rounded');
     await page.run('document.querySelector("#ex-modal-close").click();');
@@ -190,7 +221,9 @@ describe('UX audit fixes: routing, validation, modals, selects, copy, drawers an
     await page.waitFor(readyFor('progress'), { label: 'progress polish' });
     assert.equal(await page.evaluate('!!document.querySelector("#calc-open-progress")'), false, 'duplicate progress calculators header button removed');
     assert.equal(await page.evaluate('!!document.querySelector("#progress-log-btn")'), false, 'duplicate first-run log button removed');
-    assert.equal(await page.evaluate('getComputedStyle(document.querySelector("#progress-panel-overview")).cursor'), 'default');
+    const progressCursors = await page.evaluate(`Array.from(document.querySelectorAll('section[data-view="progress"] [role="tabpanel"]')).map(p => getComputedStyle(p).cursor)`);
+    assert.ok(progressCursors.length >= 4);
+    assert.ok(progressCursors.every(c => c === 'default'), 'every progress tab panel uses the default cursor');
 
     await page.run('document.querySelector(\'.nav-btn[data-view="tracker"]\').click();');
     await page.waitFor(readyFor('tracker'), { label: 'tracker polish' });
@@ -215,6 +248,9 @@ describe('UX audit fixes: routing, validation, modals, selects, copy, drawers an
     const briefText = await page.evaluate('document.querySelector(".tracker-session-brief").textContent');
     assert.match(briefText, /Goal/);
     assert.match(briefText, /Safety/);
+    const briefStarts = await page.evaluate(`Array.from(document.querySelectorAll('.tracker-session-brief .session-brief-section p')).map(p => p.textContent.trim().charAt(0))`);
+    assert.ok(briefStarts.length >= 4);
+    assert.ok(briefStarts.every(ch => !/[a-z]/.test(ch)), 'session brief entries do not start with a lowercase letter');
   });
 
   it('switches routes from hash changes and browser Back/Forward', async () => {
@@ -244,9 +280,11 @@ describe('UX audit fixes: routing, validation, modals, selects, copy, drawers an
         removedOverview: !!document.querySelector('#doctrine-session-overview'),
         domainsText: document.querySelector('#doctrine-domains').textContent,
         drillsText: document.querySelector('#doctrine-drills').textContent,
-        strategiesText: document.querySelector('#doctrine-strategies').textContent
+        strategiesText: document.querySelector('#doctrine-strategies').textContent,
+        allText: document.body.textContent
       }))()
     `);
+    assert.match(doctrine.allText, /If Friday involves a 10-mile foot march/);
     assert.equal(doctrine.footerDisclaimer > 50, true);
     assert.equal(doctrine.removedDisclaimer, false, 'duplicate doctrine disclaimer card removed');
     assert.equal(doctrine.removedOverview, false, 'duplicate session overview section removed');
@@ -324,6 +362,75 @@ describe('UX audit fixes: routing, validation, modals, selects, copy, drawers an
     assert.doesNotMatch(notice.title, /\(s\)/);
     assert.match(notice.title, /scheduled sessions?$/i);
     assert.equal((notice.body.match(/Upper Body Strength/g) || []).length, 1, 'repeated missed workout name shown once');
+  });
+
+  it('keeps session-picker rows clear of tag overflow and themes the category scrollbar', async () => {
+    await page.goto(`${site.origin}/index.html#home`, { ready: readyFor('home') });
+    await page.run('document.querySelector(".week-plan-pick").click();');
+    await page.waitFor('!document.querySelector("#session-picker-modal").classList.contains("hidden")', { label: 'session picker open' });
+    await page.waitFor('document.querySelectorAll("#session-picker-list .picker-option").length > 1', { label: 'picker rows rendered' });
+    const picker = await page.evaluate(`
+      (() => {
+        const options = Array.from(document.querySelectorAll('#session-picker-list .picker-option')).slice(0, 6);
+        const cats = document.querySelector('.picker-cats');
+        const catsStyle = getComputedStyle(cats);
+        return {
+          options: options.map(o => {
+            const r = o.getBoundingClientRect();
+            const tags = o.querySelector('.picker-option-tags');
+            const tr = tags ? tags.getBoundingClientRect() : null;
+            return {
+              clientHeight: o.clientHeight,
+              scrollHeight: o.scrollHeight,
+              bottom: r.bottom,
+              tagsBottom: tr ? tr.bottom : r.bottom,
+              flexShrink: getComputedStyle(o).flexShrink
+            };
+          }),
+          catsScrollbarColor: catsStyle.scrollbarColor,
+          catsOverflowX: catsStyle.overflowX
+        };
+      })()
+    `);
+    assert.ok(picker.options.length >= 4);
+    for (const opt of picker.options) {
+      assert.equal(opt.flexShrink, '0', 'picker rows never shrink below their content');
+      assert.ok(opt.scrollHeight <= opt.clientHeight + 1, 'row content fits inside its border');
+      assert.ok(opt.tagsBottom <= opt.bottom + 0.5, 'tag pills stay inside the row card');
+    }
+    assert.notEqual(picker.catsScrollbarColor, 'auto', 'category strip scrollbar is themed');
+    assert.match(picker.catsOverflowX, /auto|scroll/);
+    await page.run('document.querySelector("#session-picker-close").click();');
+    await page.waitFor('document.querySelector("#session-picker-modal").classList.contains("hidden")', { label: 'session picker closed' });
+  });
+
+  it('keeps front body-map hotspots separated with readable labels', async () => {
+    await page.goto(`${site.origin}/index.html#builder`, { ready: readyFor('builder') });
+    await page.run('document.querySelector(\'#builder-tabs [data-builder-tab="bodymap"]\').click();');
+    await page.waitFor('document.querySelector("#builder-panel-bodymap").classList.contains("active")', { label: 'body map tab active' });
+    await page.waitFor('!!document.querySelector("#body-map-builder .body-map-region")', { label: 'body map rendered' });
+    const map = await page.evaluate(`
+      (() => {
+        const regions = Array.from(document.querySelectorAll('#body-map-builder .body-map-region'));
+        const boxes = regions.map(r => {
+          const b = r.getBoundingClientRect();
+          return { text: r.textContent.trim(), label: r.getAttribute('aria-label'), left: b.left, right: b.right, top: b.top, bottom: b.bottom, clipped: r.scrollWidth > r.clientWidth + 1 };
+        });
+        const quads = boxes.filter(b => b.text === 'Quads');
+        const inner = boxes.find(b => b.label === 'Adductors');
+        const overlaps = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+        return {
+          quadCount: quads.length,
+          innerText: inner ? inner.text : '',
+          innerClipped: inner ? inner.clipped : true,
+          innerOverlapsQuads: inner ? quads.some(q => overlaps(inner, q)) : true
+        };
+      })()
+    `);
+    assert.equal(map.quadCount, 2);
+    assert.equal(map.innerText, 'Inner');
+    assert.equal(map.innerClipped, false, 'adductor label is not clipped');
+    assert.equal(map.innerOverlapsQuads, false, 'inner-thigh hotspot does not overlap either quad hotspot');
   });
 
   it('keeps the drawer close button hit-testable at tablet width', async () => {

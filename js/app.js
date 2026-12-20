@@ -4942,6 +4942,10 @@
   }
 
   /* ---- Read-only workout preview ---- */
+  function capitalizeNoteLine(str) {
+    return String(str || "").replace(/^([a-z])/, function (m) { return m.toUpperCase(); });
+  }
+
   function parseSessionNotes(notes) {
     var sections = [];
     var current = null;
@@ -4951,14 +4955,14 @@
       if (!trimmed) return;
       var m = known.exec(trimmed);
       if (m) {
-        current = { label: m[1], lines: m[2] ? [m[2]] : [] };
+        current = { label: m[1], lines: m[2] ? [capitalizeNoteLine(m[2])] : [] };
         sections.push(current);
       } else {
         if (!current) {
           current = { label: t("preview.notes"), lines: [] };
           sections.push(current);
         }
-        current.lines.push(trimmed);
+        current.lines.push(capitalizeNoteLine(trimmed));
       }
     });
     return sections.map(function (s) { return { label: s.label, text: s.lines.join("\n") }; });

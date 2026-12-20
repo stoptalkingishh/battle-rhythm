@@ -4435,3 +4435,49 @@ select::-ms-expand { display: none; }
     mask-image: none;
   }
 }
+
+
+/* ==========================================================================
+   Live visual re-check follow-ups (v66)
+   ========================================================================== */
+/* One non-repeating custom chevron for selects in dark, light and focus states.
+ * The base input focus rules use a `background` shorthand, so the chevron
+ * geometry must be restated on :focus and in the light theme. */
+:root {
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%2396a6ba' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+select,
+select.select,
+.select,
+.select:focus,
+:root[data-theme="light"] select,
+:root[data-theme="light"] .select,
+:root[data-theme="light"] .select:focus {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 11px 7px;
+}
+.select:focus { background-color: #0b121a; }
+:root[data-theme="light"] select,
+:root[data-theme="light"] .select,
+:root[data-theme="light"] .select:focus { background-color: #FFFFFF; }
+
+/* Session picker: rows grow to fit tag pills and the list scrolls instead of
+ * clipping/overlapping; category strip uses a thin themed scrollbar. */
+.picker-option { flex: 0 0 auto; height: auto; }
+.picker-cats { scrollbar-color: var(--border-strong) transparent; scrollbar-width: thin; }
+.picker-cats::-webkit-scrollbar { height: 6px; }
+.picker-cats::-webkit-scrollbar-track { background: transparent; }
+.picker-cats::-webkit-scrollbar-thumb { background: var(--border-strong); border: 0; border-radius: 999px; }
+
+/* Progress tab panels are read-only surfaces, not clickable cards. */
+section.view[data-view="progress"] .progress-panel,
+.progress-panel[role="tabpanel"] { cursor: default; }
+
+/* Numbered coaching steps: only the step list items advance the counter. */
+.coach-steps > strong,
+.coach-steps > ol { counter-increment: none; }

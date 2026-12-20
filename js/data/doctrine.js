@@ -74,7 +74,7 @@ window.BR_DOCTRINE = {
     },
     {
       title: "Recovery",
-      text: "\u201CRecovery includes all the rest intervals between exercises and the time between exercise sessions.\u201D [PAR] Recovery days use shorter sessions, lower RPE goals, and less intense drills. " + "\u201Cif Friday involves a 10-mile foot march to a range, commanders should not schedule speed work on Thursday.\u201D",
+      text: "\u201CRecovery includes all the rest intervals between exercises and the time between exercise sessions.\u201D [PAR] Recovery days use shorter sessions, lower RPE goals, and less intense drills. " + "\u201CIf Friday involves a 10-mile foot march to a range, commanders should not schedule speed work on Thursday.\u201D",
       citation: "FM 7-22, para 6-26; para 12-18"
     }
   ],
