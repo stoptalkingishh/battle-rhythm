@@ -18,24 +18,30 @@
    * 100 x 200 viewBox. The hotspot is a simple rounded rect over a schematic
    * body so it stays tappable on phones and keyboard-focusable as a button. */
   var REGIONS = [
-    { id: "chest", label: "Chest", view: "front", muscles: ["chest"], x: 34, y: 46, w: 32, h: 20 },
-    { id: "shoulders", label: "Shoulders", view: "front", muscles: ["shoulders"], x: 20, y: 37, w: 60, h: 10 },
-    { id: "biceps", label: "Biceps", view: "front", muscles: ["biceps", "forearms"], x: 18, y: 67, w: 18, h: 18 },
-    { id: "forearms-front", label: "Forearms / grip", view: "front", muscles: ["forearms"], x: 64, y: 67, w: 18, h: 18 },
-    { id: "abs", label: "Abs / core", view: "front", muscles: ["core", "abs", "obliques"], x: 37, y: 68, w: 26, h: 26 },
-    { id: "quads", label: "Quads", view: "front", muscles: ["quads"], x: 31, y: 100, w: 17, h: 36 },
-    { id: "adductors", label: "Adductors", view: "front", muscles: ["adductors"], x: 48, y: 104, w: 8, h: 26 },
-    { id: "calves-front", label: "Calves", view: "front", muscles: ["calves"], x: 32, y: 145, w: 16, h: 26 },
-    { id: "traps", label: "Traps", view: "back", muscles: ["traps"], x: 34, y: 34, w: 32, h: 14 },
-    { id: "back", label: "Back / lats", view: "back", muscles: ["back", "lats"], x: 31, y: 49, w: 38, h: 28 },
-    { id: "triceps", label: "Triceps", view: "back", muscles: ["triceps"], x: 18, y: 68, w: 16, h: 18 },
-    { id: "forearms-back", label: "Forearms / grip", view: "back", muscles: ["forearms"], x: 66, y: 68, w: 16, h: 18 },
-    { id: "lower-back", label: "Lower back", view: "back", muscles: ["back", "core"], x: 38, y: 78, w: 24, h: 14 },
-    { id: "glutes", label: "Glutes", view: "back", muscles: ["glutes"], x: 32, y: 93, w: 36, h: 16 },
-    { id: "hamstrings", label: "Hamstrings", view: "back", muscles: ["hamstrings"], x: 31, y: 111, w: 17, h: 30 },
-    { id: "hamstrings-r", label: "Hamstrings", view: "back", muscles: ["hamstrings"], x: 52, y: 111, w: 17, h: 30 },
-    { id: "calves-back", label: "Calves", view: "back", muscles: ["calves"], x: 32, y: 145, w: 16, h: 26 },
-    { id: "calves-back-r", label: "Calves", view: "back", muscles: ["calves"], x: 52, y: 145, w: 16, h: 26 }
+    { id: "chest", label: "Chest", short: "Chest", view: "front", muscles: ["chest"], x: 34, y: 46, w: 32, h: 20 },
+    { id: "shoulders", label: "Shoulders", short: "Shoulders", view: "front", muscles: ["shoulders"], x: 20, y: 37, w: 60, h: 10 },
+    { id: "biceps", label: "Biceps", short: "Biceps", view: "front", muscles: ["biceps", "forearms"], x: 18, y: 66, w: 18, h: 14 },
+    { id: "biceps-r", label: "Biceps", short: "Biceps", view: "front", muscles: ["biceps", "forearms"], x: 64, y: 66, w: 18, h: 14 },
+    { id: "forearms-front-l", label: "Forearms / grip", short: "Forearms", view: "front", muscles: ["forearms"], x: 15, y: 82, w: 20, h: 14 },
+    { id: "forearms-front-r", label: "Forearms / grip", short: "Forearms", view: "front", muscles: ["forearms"], x: 65, y: 82, w: 20, h: 14 },
+    { id: "abs", label: "Abs / core", short: "Core", view: "front", muscles: ["core", "abs", "obliques"], x: 37, y: 68, w: 26, h: 26 },
+    { id: "quads", label: "Quads", short: "Quads", view: "front", muscles: ["quads"], x: 31, y: 100, w: 17, h: 36 },
+    { id: "quads-r", label: "Quads", short: "Quads", view: "front", muscles: ["quads"], x: 52, y: 100, w: 17, h: 36 },
+    { id: "adductors", label: "Adductors", short: "Adduct", view: "front", muscles: ["adductors"], x: 43, y: 104, w: 14, h: 26 },
+    { id: "calves-front", label: "Calves", short: "Calves", view: "front", muscles: ["calves"], x: 32, y: 145, w: 16, h: 26 },
+    { id: "calves-front-r", label: "Calves", short: "Calves", view: "front", muscles: ["calves"], x: 52, y: 145, w: 16, h: 26 },
+    { id: "traps", label: "Traps", short: "Traps", view: "back", muscles: ["traps"], x: 34, y: 34, w: 32, h: 14 },
+    { id: "back", label: "Back / lats", short: "Back", view: "back", muscles: ["back", "lats"], x: 31, y: 49, w: 38, h: 28 },
+    { id: "triceps", label: "Triceps", short: "Triceps", view: "back", muscles: ["triceps"], x: 18, y: 68, w: 16, h: 18 },
+    { id: "triceps-r", label: "Triceps", short: "Triceps", view: "back", muscles: ["triceps"], x: 66, y: 68, w: 16, h: 18 },
+    { id: "forearms-back-l", label: "Forearms / grip", short: "Forearms", view: "back", muscles: ["forearms"], x: 15, y: 87, w: 20, h: 14 },
+    { id: "forearms-back-r", label: "Forearms / grip", short: "Forearms", view: "back", muscles: ["forearms"], x: 65, y: 87, w: 20, h: 14 },
+    { id: "lower-back", label: "Lower back", short: "Low back", view: "back", muscles: ["back", "core"], x: 38, y: 78, w: 24, h: 14 },
+    { id: "glutes", label: "Glutes", short: "Glutes", view: "back", muscles: ["glutes"], x: 32, y: 93, w: 36, h: 16 },
+    { id: "hamstrings", label: "Hamstrings", short: "Hams", view: "back", muscles: ["hamstrings"], x: 31, y: 111, w: 17, h: 30 },
+    { id: "hamstrings-r", label: "Hamstrings", short: "Hams", view: "back", muscles: ["hamstrings"], x: 52, y: 111, w: 17, h: 30 },
+    { id: "calves-back", label: "Calves", short: "Calves", view: "back", muscles: ["calves"], x: 32, y: 145, w: 16, h: 26 },
+    { id: "calves-back-r", label: "Calves", short: "Calves", view: "back", muscles: ["calves"], x: 52, y: 145, w: 16, h: 26 }
   ];
 
   /* Body silhouette paths for front/back in the same 100x200 viewBox. */

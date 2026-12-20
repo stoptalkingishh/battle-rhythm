@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#0B0C0F" />
   <title>Battle Rhythm — H2F Workout Planning &amp; Tracking</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%277%27%20fill%3D%27%230B0C0F%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%2720%27%20width%3D%274%27%20height%3D%276%27%20rx%3D%271%27%20fill%3D%27%23D4A644%27%2F%3E%3Crect%20x%3D%2711%27%20y%3D%2714%27%20width%3D%274%27%20height%3D%2712%27%20rx%3D%271%27%20fill%3D%27%23D4A644%27%2F%3E%3Crect%20x%3D%2717%27%20y%3D%2712%27%20width%3D%274%27%20height%3D%2714%27%20rx%3D%271%27%20fill%3D%27%23D4A644%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%2716%27%20width%3D%274%27%20height%3D%2710%27%20rx%3D%271%27%20fill%3D%27%23D4A644%27%2F%3E%3C%2Fsvg%3E" />
-  <link rel="stylesheet" href="css/styles.css?v=battle-rhythm-63" />
-  <link rel="manifest" href="manifest.webmanifest?v=battle-rhythm-63" />
-  <link rel="apple-touch-icon" href="assets/icons/icon-192.png?v=battle-rhythm-63" />
+  <link rel="stylesheet" href="css/styles.css?v=battle-rhythm-65" />
+  <link rel="manifest" href="manifest.webmanifest?v=battle-rhythm-65" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png?v=battle-rhythm-65" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Battle Rhythm" />
 </head>
@@ -186,7 +186,7 @@
       <details class="card collapsible-card home-sessions-details" id="home-sessions-details">
         <summary class="collapsible-summary">
           <div>
-            <h2 class="section-title" style="font-size:1.05rem;margin:0;" data-i18n="ui.yourSessions">Your Sessions</h2>
+            <span class="section-title summary-title" style="font-size:1.05rem;margin:0;" data-i18n="ui.yourSessions">Your Sessions</span>
             <p class="collapsible-sub" data-i18n="ui.quickAccessToEverySavedAnd">Quick access to every saved and built-in workout. Open one to edit or copy it.</p>
           </div>
           <span class="collapsible-chevron" aria-hidden="true">+</span>
@@ -225,9 +225,9 @@
         </div>
         <div class="filter-more" id="library-more-filters">
           <div class="form-grid">
-            <div class="field">
+            <div class="field filter-component-field">
               <label class="field-label" for="filter-component" data-i18n="ui.physicalComponent">Physical Component</label>
-              <select id="filter-component" class="select"></select>
+              <select id="filter-component" class="select" tabindex="-1" aria-hidden="true"></select>
             </div>
             <div class="field">
               <label class="field-label" for="filter-aft" data-i18n="ui.aftEvent">AFT Event</label>
@@ -251,7 +251,7 @@
       <details class="card collapsible-card" id="custom-exercises-card" style="margin-top:24px;">
         <summary class="collapsible-summary">
           <div>
-            <h3 class="section-title" style="font-size:1rem;" data-i18n="ui.customExercises">Custom exercises</h3>
+            <span class="section-title summary-title" style="font-size:1rem;" data-i18n="ui.customExercises">Custom exercises</span>
             <p class="card-muted" style="margin:4px 0 0;font-size:.8rem;" data-i18n="ui.addYourOwnMovementsTheyAppear">Add your own movements — they appear in the library below and can be added to sessions.</p>
           </div>
           <span class="collapsible-chevron" aria-hidden="true">+</span>
@@ -261,7 +261,7 @@
             <input class="input" id="cex-name" placeholder="Name (required)" style="flex:1;min-width:160px;" data-i18n-placeholder="ph.nameRequired">
             <input class="input" id="cex-equipment" placeholder="Equipment" style="max-width:150px;" data-i18n-placeholder="ph.equipment">
             <input class="input" id="cex-muscles" placeholder="Muscles, e.g. Chest, triceps" style="flex:1;min-width:180px;" data-i18n-placeholder="ph.muscles">
-            <select class="input" id="cex-component" style="max-width:190px;">
+            <select class="select" id="cex-component" style="max-width:190px;">
               <option value="" data-i18n="ui.component">Component…</option>
             </select>
             <button class="btn btn-gold btn-sm" id="cex-add" data-i18n="ui.add">Add</button>
@@ -335,7 +335,7 @@
                   <option value="circuit" data-i18n="ui.activeRecoveryCircuit">Active-Recovery Circuit</option>
                 </select>
               </div>
-              <div class="field">
+              <div class="field" id="circuit-round-field">
                 <label class="field-label" for="circuit-rounds" data-i18n="ui.circuitRounds">Circuit Rounds</label>
                 <input class="input" id="circuit-rounds" type="number" min="1" max="10" value="3" />
               </div>
@@ -506,7 +506,7 @@
       <details class="card collapsible-card tracker-tools-details" id="tracker-tools-details">
         <summary class="collapsible-summary">
           <div>
-            <h3 class="card-title" style="font-size:1rem;margin:0;" data-i18n="builder.tabTools">Session tools</h3>
+            <span class="card-title summary-title" style="font-size:1rem;margin:0;" data-i18n="builder.tabTools">Session tools</span>
             <p class="collapsible-sub" data-i18n="ui.trackerToolsHint">Stopwatch, circuit timer, and freestyle sessions live here so the active session stays front and center.</p>
           </div>
           <span class="collapsible-chevron" aria-hidden="true">+</span>
@@ -563,7 +563,7 @@
       <details class="card collapsible-card tracker-log-details" id="tracker-log-details">
         <summary class="collapsible-summary">
           <div>
-            <h2 class="section-title" style="font-size:1.05rem;margin:0;" data-i18n="ui.trainingLog">Training Log</h2>
+            <span class="section-title summary-title" style="font-size:1.05rem;margin:0;" data-i18n="ui.trainingLog">Training Log</span>
             <p class="collapsible-sub" data-i18n="ui.historyOfCompletedSessions">History of completed sessions.</p>
           </div>
           <span class="collapsible-chevron" aria-hidden="true">+</span>
@@ -610,14 +610,6 @@
 
       <div class="section-head">
         <div>
-          <h2 class="section-title" data-i18n="ui.theThreeElementsOfASession">The Three Elements of a Session</h2>
-          <p class="section-sub" data-i18n="ui.everyTrainingSessionIsBuiltFrom">Every training session is built from preparation, activity, and recovery.</p>
-        </div>
-      </div>
-      <div class="card card-accent" id="doctrine-session-overview"></div>
-
-      <div class="section-head">
-        <div>
           <h2 class="section-title" data-i18n="ui.armyFitnessTestAft">Army Fitness Test (AFT)</h2>
         </div>
       </div>
@@ -639,7 +631,7 @@
         </div>
       </div>
       <div class="card" style="margin-bottom:16px;">
-        <form id="aft-result-form">
+        <form id="aft-result-form" novalidate>
           <input id="aft-result-id" type="hidden" />
           <div class="form-grid">
             <div class="field"><label class="field-label" for="aft-result-event" data-i18n="ui.event">Event</label><select class="select" id="aft-result-event"></select></div>
@@ -649,6 +641,7 @@
           </div>
           <div class="field" style="margin-top:10px;"><label class="field-label" for="aft-result-note" data-i18n="ui.personalNoteOptional">Personal note (optional)</label><input class="input" id="aft-result-note" maxlength="500" /></div>
           <div style="display:flex;gap:10px;margin-top:12px;"><button class="btn btn-gold btn-sm" type="submit" data-i18n="ui.saveResult">Save result</button><button class="btn btn-ghost btn-sm" id="aft-result-cancel" type="button" data-i18n="ui.clear">Clear</button></div>
+          <p class="card-muted" id="aft-result-status" role="status" aria-live="polite" style="margin:8px 0 0;font-size:.76rem;"></p>
         </form>
       </div>
       <p class="card-muted" id="aft-results-summary"></p>
@@ -686,9 +679,6 @@
       </div>
       <div class="card" id="doctrine-sources"></div>
 
-      <div class="card" style="border-color: var(--warn);">
-        <p id="doctrine-disclaimer" style="font-size:.85rem; color: var(--text-muted); line-height:1.6; margin:0;"></p>
-      </div>
     </section>
 
     <!-- Progress (openGym-style charts + rep history) -->
@@ -699,7 +689,6 @@
           <h2 class="section-title page-title" data-i18n="ui.progress">Progress</h2>
           <p class="section-sub page-sub" data-i18n="page.progressPurpose">See strength trends, personal records, balance, and readiness from the workouts you log.</p>
         </div>
-        <button class="btn btn-ghost btn-sm" id="calc-open-progress" type="button" data-i18n="ui.calculators">Calculators</button>
       </div>
 
       <div class="subnav subnav-compact progress-tabs" id="progress-tabs" role="tablist" aria-label="Progress sections" data-i18n-aria="progress.tabsLabel" aria-orientation="horizontal">
@@ -716,7 +705,6 @@
           <p class="card-muted" data-i18n="progress.firstRunBody">Start a workout or log a completed session in Train &amp; Log. Your activity summary, coach check-in, milestones, and charts will appear here as you train.</p>
           <div class="chip-row" style="margin-top:12px;">
             <button class="btn btn-gold btn-sm" id="progress-start-btn" type="button" data-i18n="today.startWorkout">Start workout</button>
-            <button class="btn btn-ghost btn-sm" id="progress-log-btn" type="button" data-i18n="progress.openTracker">Open Train &amp; Log</button>
           </div>
         </div>
 
@@ -1282,71 +1270,71 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data/exercises.js?v=battle-rhythm-63"></script>
-  <script src="js/data/exercises-atp.js?v=battle-rhythm-63"></script>
-  <script src="js/data/exercise-extras.js?v=battle-rhythm-63"></script>
-  <script src="js/data/doctrine.js?v=battle-rhythm-63"></script>
-  <script src="js/data/movement-guides.js?v=battle-rhythm-63"></script>
-  <script src="js/data/muscle-maps.js?v=battle-rhythm-63"></script>
-  <script src="assets/plates/ai/registry.js?v=battle-rhythm-63"></script>
-  <script src="js/data/workout-cards.js?v=battle-rhythm-63"></script>
-  <script src="js/data/aft-standards.js?v=battle-rhythm-63"></script>
-  <script src="js/run-visual.js?v=battle-rhythm-63"></script>
-  <script src="js/data/atp-figures.js?v=battle-rhythm-63"></script>
-  <script src="js/exercise-coach.js?v=battle-rhythm-63"></script>
-  <script src="js/data/preset-workouts.js?v=battle-rhythm-63"></script>
-  <script src="js/data/preset-programs.js?v=battle-rhythm-63"></script>
-  <script src="js/data/aft-results.js?v=battle-rhythm-63"></script>
-  <script src="js/data/tracker-schema.js?v=battle-rhythm-63"></script>
-  <script src="js/data/timer-core.js?v=battle-rhythm-63"></script>
-  <script src="js/data/circuit-timer.js?v=battle-rhythm-63"></script>
-  <script src="js/data/plate-math.js?v=battle-rhythm-63"></script>
-  <script src="js/data/focus-session.js?v=battle-rhythm-63"></script>
-  <script src="js/config.js?v=battle-rhythm-63"></script>
-  <script src="js/sync-core.js?v=battle-rhythm-63"></script>
-  <script src="js/drive.js?v=battle-rhythm-63"></script>
-  <script src="js/cloud.js?v=battle-rhythm-63"></script>
-  <script src="js/timer.js?v=battle-rhythm-63"></script>
-  <script src="js/data/set-history.js?v=battle-rhythm-63"></script>
-  <script src="js/data/set-types.js?v=battle-rhythm-63"></script>
-  <script src="js/data/pr-records.js?v=battle-rhythm-63"></script>
-  <script src="js/data/session-picker.js?v=battle-rhythm-63"></script>
-  <script src="js/data/activity-insights.js?v=battle-rhythm-63"></script>
-  <script src="js/data/structural-balance.js?v=battle-rhythm-63"></script>
-  <script src="js/data/local-coach.js?v=battle-rhythm-63"></script>
-  <script src="js/data/calculators.js?v=battle-rhythm-63"></script>
-  <script src="js/data/progression.js?v=battle-rhythm-63"></script>
-  <script src="js/data/onerm.js?v=battle-rhythm-63"></script>
-  <script src="js/data/muscle-groups.js?v=battle-rhythm-63"></script>
-  <script src="js/data/body-map-builder.js?v=battle-rhythm-63"></script>
-  <script src="js/data/history-adapter.js?v=battle-rhythm-63"></script>
-  <script src="js/data/wakelock.js?v=battle-rhythm-63"></script>
-  <script src="js/data/heatmap.js?v=battle-rhythm-63"></script>
-  <script src="js/data/plan-share.js?v=battle-rhythm-63"></script>
-  <script src="js/data/recovery.js?v=battle-rhythm-63"></script>
-  <script src="js/data/bodyweight.js?v=battle-rhythm-63"></script>
-  <script src="js/data/supersets.js?v=battle-rhythm-63"></script>
-  <script src="js/data/weekly-plan.js?v=battle-rhythm-63"></script>
-  <script src="js/data/regiment-analytics.js?v=battle-rhythm-63"></script>
-  <script src="js/data/freestyle-prefill.js?v=battle-rhythm-63"></script>
-  <script src="js/data/custom-exercises.js?v=battle-rhythm-63"></script>
-  <script src="js/data/importers.js?v=battle-rhythm-63"></script>
-  <script src="js/data/notifications.js?v=battle-rhythm-63"></script>
-  <script src="js/data/training-cycles.js?v=battle-rhythm-63"></script>
-  <script src="js/data/qr-code.js?v=battle-rhythm-63"></script>
-  <script src="js/chart.js?v=battle-rhythm-63"></script>
-  <script src="js/data/dom-attrs.js?v=battle-rhythm-63"></script>
-  <script src="js/data/filters.js?v=battle-rhythm-63"></script>
-  <script src="js/data/session-text.js?v=battle-rhythm-63"></script>
-  <script src="js/data/capabilities.js?v=battle-rhythm-63"></script>
-  <script src="js/data/data-export.js?v=battle-rhythm-63"></script>
-  <script src="js/data/drive-status.js?v=battle-rhythm-63"></script>
-  <script src="js/data/i18n.js?v=battle-rhythm-63"></script>
-  <script src="js/data/locale-en.js?v=battle-rhythm-63"></script>
-  <script src="js/data/locale-es.js?v=battle-rhythm-63"></script>
-  <script src="js/data/locale-fr.js?v=battle-rhythm-63"></script>
-  <script src="js/data/locale-de.js?v=battle-rhythm-63"></script>
-  <script src="js/data/locale-pt.js?v=battle-rhythm-63"></script>
-  <script src="js/app.js?v=battle-rhythm-63"></script>
+  <script src="js/data/exercises.js?v=battle-rhythm-65"></script>
+  <script src="js/data/exercises-atp.js?v=battle-rhythm-65"></script>
+  <script src="js/data/exercise-extras.js?v=battle-rhythm-65"></script>
+  <script src="js/data/doctrine.js?v=battle-rhythm-65"></script>
+  <script src="js/data/movement-guides.js?v=battle-rhythm-65"></script>
+  <script src="js/data/muscle-maps.js?v=battle-rhythm-65"></script>
+  <script src="assets/plates/ai/registry.js?v=battle-rhythm-65"></script>
+  <script src="js/data/workout-cards.js?v=battle-rhythm-65"></script>
+  <script src="js/data/aft-standards.js?v=battle-rhythm-65"></script>
+  <script src="js/run-visual.js?v=battle-rhythm-65"></script>
+  <script src="js/data/atp-figures.js?v=battle-rhythm-65"></script>
+  <script src="js/exercise-coach.js?v=battle-rhythm-65"></script>
+  <script src="js/data/preset-workouts.js?v=battle-rhythm-65"></script>
+  <script src="js/data/preset-programs.js?v=battle-rhythm-65"></script>
+  <script src="js/data/aft-results.js?v=battle-rhythm-65"></script>
+  <script src="js/data/tracker-schema.js?v=battle-rhythm-65"></script>
+  <script src="js/data/timer-core.js?v=battle-rhythm-65"></script>
+  <script src="js/data/circuit-timer.js?v=battle-rhythm-65"></script>
+  <script src="js/data/plate-math.js?v=battle-rhythm-65"></script>
+  <script src="js/data/focus-session.js?v=battle-rhythm-65"></script>
+  <script src="js/config.js?v=battle-rhythm-65"></script>
+  <script src="js/sync-core.js?v=battle-rhythm-65"></script>
+  <script src="js/drive.js?v=battle-rhythm-65"></script>
+  <script src="js/cloud.js?v=battle-rhythm-65"></script>
+  <script src="js/timer.js?v=battle-rhythm-65"></script>
+  <script src="js/data/set-history.js?v=battle-rhythm-65"></script>
+  <script src="js/data/set-types.js?v=battle-rhythm-65"></script>
+  <script src="js/data/pr-records.js?v=battle-rhythm-65"></script>
+  <script src="js/data/session-picker.js?v=battle-rhythm-65"></script>
+  <script src="js/data/activity-insights.js?v=battle-rhythm-65"></script>
+  <script src="js/data/structural-balance.js?v=battle-rhythm-65"></script>
+  <script src="js/data/local-coach.js?v=battle-rhythm-65"></script>
+  <script src="js/data/calculators.js?v=battle-rhythm-65"></script>
+  <script src="js/data/progression.js?v=battle-rhythm-65"></script>
+  <script src="js/data/onerm.js?v=battle-rhythm-65"></script>
+  <script src="js/data/muscle-groups.js?v=battle-rhythm-65"></script>
+  <script src="js/data/body-map-builder.js?v=battle-rhythm-65"></script>
+  <script src="js/data/history-adapter.js?v=battle-rhythm-65"></script>
+  <script src="js/data/wakelock.js?v=battle-rhythm-65"></script>
+  <script src="js/data/heatmap.js?v=battle-rhythm-65"></script>
+  <script src="js/data/plan-share.js?v=battle-rhythm-65"></script>
+  <script src="js/data/recovery.js?v=battle-rhythm-65"></script>
+  <script src="js/data/bodyweight.js?v=battle-rhythm-65"></script>
+  <script src="js/data/supersets.js?v=battle-rhythm-65"></script>
+  <script src="js/data/weekly-plan.js?v=battle-rhythm-65"></script>
+  <script src="js/data/regiment-analytics.js?v=battle-rhythm-65"></script>
+  <script src="js/data/freestyle-prefill.js?v=battle-rhythm-65"></script>
+  <script src="js/data/custom-exercises.js?v=battle-rhythm-65"></script>
+  <script src="js/data/importers.js?v=battle-rhythm-65"></script>
+  <script src="js/data/notifications.js?v=battle-rhythm-65"></script>
+  <script src="js/data/training-cycles.js?v=battle-rhythm-65"></script>
+  <script src="js/data/qr-code.js?v=battle-rhythm-65"></script>
+  <script src="js/chart.js?v=battle-rhythm-65"></script>
+  <script src="js/data/dom-attrs.js?v=battle-rhythm-65"></script>
+  <script src="js/data/filters.js?v=battle-rhythm-65"></script>
+  <script src="js/data/session-text.js?v=battle-rhythm-65"></script>
+  <script src="js/data/capabilities.js?v=battle-rhythm-65"></script>
+  <script src="js/data/data-export.js?v=battle-rhythm-65"></script>
+  <script src="js/data/drive-status.js?v=battle-rhythm-65"></script>
+  <script src="js/data/i18n.js?v=battle-rhythm-65"></script>
+  <script src="js/data/locale-en.js?v=battle-rhythm-65"></script>
+  <script src="js/data/locale-es.js?v=battle-rhythm-65"></script>
+  <script src="js/data/locale-fr.js?v=battle-rhythm-65"></script>
+  <script src="js/data/locale-de.js?v=battle-rhythm-65"></script>
+  <script src="js/data/locale-pt.js?v=battle-rhythm-65"></script>
+  <script src="js/app.js?v=battle-rhythm-65"></script>
 </body>
 </html>

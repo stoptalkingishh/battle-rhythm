@@ -454,7 +454,8 @@ describe('Remaining parity: locales, extras, importers, set types, PRs, coach, c
     await page.waitFor('!document.querySelector("#settings-modal").classList.contains("hidden")', { label: 'settings open' });
     const modalText = await page.evaluate('document.querySelector("#settings-modal").textContent');
     assert.match(modalText, /Import workouts & exercises/);
-    assert.match(modalText, /docs\/parity-and-self-hosting\.md/);
+    assert.doesNotMatch(modalText, /docs\/parity-and-self-hosting\.md|README/);
+    assert.match(modalText, /Preferences, Google Drive backup/);
     await page.waitFor('!document.querySelector("#settings-install-btn").classList.contains("hidden")', { label: 'install button shown after prompt event' });
     await page.run('document.querySelector("#settings-install-btn").click();');
     await page.waitFor('window.__installPrompted === true', { label: 'install prompt invoked' });

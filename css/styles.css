@@ -4209,3 +4209,229 @@ button.session-preview-item:focus-visible { outline: 2px solid var(--gold); outl
   .preview-schedule-actions #preview-schedule-clear { margin-right: 0; }
   .preview-schedule-actions .btn { flex: 1 1 auto; }
 }
+
+/* ==========================================================================
+   Audited UI polish pass
+   ========================================================================== */
+/* Modals: no opacity/transform fade that can briefly expose the page beneath,
+ * and an explicit opaque card fill on every dialog. */
+.modal, .modal-card { animation: none !important; }
+.modal { background: rgba(4, 8, 13, .86); }
+.modal-card {
+  background-color: #101822;
+  background-image: linear-gradient(180deg, #16202d, #101822);
+  opacity: 1;
+  isolation: isolate;
+}
+:root[data-theme="light"] .modal-card { background-color: #FFFFFF; }
+.modal-header { align-items: flex-start; }
+.modal-header > .btn-icon { flex-shrink: 0; margin-top: 2px; }
+
+/* Drawer: fade-in only so the close button is hit-testable immediately. */
+.nav-drawer { animation: drawerFade .14s ease !important; }
+@keyframes drawerFade { from { opacity: .75; } to { opacity: 1; } }
+#drawer-close { position: relative; z-index: 2; flex-shrink: 0; }
+
+/* Brand link and single custom select chevron */
+.brand, .brand:visited, .brand:hover, .brand:focus { text-decoration: none; color: inherit; }
+.select, select.select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%2396a6ba' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 11px 7px;
+}
+.select:focus {
+  background-color: #0b121a;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%2396a6ba' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:root[data-theme="light"] .select:focus { background-color: #FFFFFF; }
+select::-ms-expand { display: none; }
+
+/* Home carousel and routine pills */
+.routine-carousel { scrollbar-color: var(--border-strong) transparent; scrollbar-width: thin; }
+.routine-carousel::-webkit-scrollbar { height: 7px; }
+.routine-carousel::-webkit-scrollbar-track { background: transparent; }
+.routine-carousel::-webkit-scrollbar-thumb { background: var(--border-strong); border: 0; border-radius: 999px; }
+.badge { white-space: nowrap; }
+.routine-card-top .badge { white-space: nowrap; }
+
+/* Weekly plan rows share a fixed label column so session buttons align. */
+.week-plan-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 8px; }
+.week-plan-label { min-width: 0; }
+
+/* One visible component filter: quick chips replace the duplicate select. */
+.filter-component-field { display: none; }
+.filter-toolbar .filter-more .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Summary headings stay headings semantically outside controls. */
+.summary-title { display: block; margin: 0; }
+.collapsible-summary .summary-title { line-height: 1.2; }
+
+/* Progress tabpanel and exercise-card link alignment */
+.progress-panel { cursor: default; }
+.exercise-tile-link { margin: auto 0 0; padding-top: 14px; font-size: .74rem; color: var(--gold); }
+.exercise-tile .tag-row + .tag-row { margin-top: 8px; }
+
+/* Session list rows: meaningful mark and breathing room around tags */
+.session-lead-mark { font-family: var(--font-display); font-size: 1rem; line-height: 1; }
+#sessions-list .list-item .content h4,
+#home-saved-sessions .list-item .content h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#sessions-list .list-item .content h4 > span:first-child,
+#home-saved-sessions .list-item .content h4 > span:first-child { margin-right: 2px; }
+
+/* Builder safety switch and notes */
+.switch { justify-content: flex-start; align-items: flex-start; gap: 10px; }
+.switch .switch-label { flex: 1; }
+
+/* Tracker brief + mobile action layout */
+.tracker-session-brief {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(9, 14, 21, .32);
+}
+.tracker-session-brief > summary {
+  cursor: pointer;
+  color: var(--gold-bright);
+  font-size: .74rem;
+  font-weight: 650;
+  letter-spacing: .04em;
+}
+.tracker-session-brief-body { margin-top: 8px; }
+.session-brief-section { margin-top: 7px; }
+.session-brief-section h4 {
+  margin: 0 0 2px;
+  color: var(--gold);
+  font-family: var(--font-body);
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.session-brief-section p { margin: 0; color: var(--text-muted); font-size: .78rem; line-height: 1.45; white-space: pre-line; }
+
+/* Exercise guide: compact targets, clean numbered coaching list, rounded plate */
+.exercise-coach .coach-figure { background: #0b1119; }
+.coach-anatomy-plate { border-radius: 12px; }
+.coach-targets {
+  display: block;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(9, 14, 21, .32);
+}
+.coach-targets > * {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: .8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.coach-targets > strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--gold);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.coach-steps { display: block; margin-top: 16px; counter-reset: coach-step; }
+.coach-steps > strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--gold);
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.coach-steps > ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: coach-step;
+}
+.coach-steps > ol > li {
+  position: relative;
+  min-height: 34px;
+  margin: 0;
+  padding: 4px 0 4px 40px;
+  color: var(--text-muted);
+  font-size: .86rem;
+  counter-increment: coach-step;
+}
+.coach-steps > ol > li::before {
+  content: counter(coach-step);
+  position: absolute;
+  left: 0;
+  top: 2px;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 50%;
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Table wrappers: visible horizontal scroll cue on narrow screens. */
+.table-wrap { scrollbar-color: var(--border-strong) rgba(255, 255, 255, .06); scrollbar-width: thin; }
+.table-wrap::-webkit-scrollbar { height: 8px; }
+.table-wrap::-webkit-scrollbar-track { background: rgba(255, 255, 255, .06); border-radius: 999px; }
+.table-wrap::-webkit-scrollbar-thumb { background: var(--border-strong); border: 0; border-radius: 999px; }
+
+@media (max-width: 900px) {
+  .subnav {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+    padding-right: 14px;
+  }
+  .subnav-btn { padding: 8px 9px; font-size: .61rem; letter-spacing: .045em; }
+  .search-field input::placeholder { font-size: .82rem; }
+  .tracker-header-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    justify-content: stretch !important;
+  }
+  .tracker-header-actions .btn { width: 100%; }
+  .filter-toolbar .filter-more .form-grid { grid-template-columns: 1fr; }
+  .week-plan-row { grid-template-columns: 74px minmax(0, 1fr); gap: 7px; }
+  .subnav::-webkit-scrollbar { height: 3px; }
+}
+.coach-steps > strong {
+  position: static;
+  min-height: 0;
+  padding: 0;
+}
+.coach-steps > strong::before,
+.coach-steps > ol::before { content: none; display: none; }
+@media (max-width: 900px) {
+  .progress-tabs .subnav-btn { padding: 8px 7px; font-size: .58rem; letter-spacing: .015em; }
+}
+@media (max-width: 900px) {
+  .subnav {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    width: 100%;
+    padding: 4px 5px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}

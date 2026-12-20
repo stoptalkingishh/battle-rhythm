@@ -21,12 +21,12 @@ working rule.
 | CSV/JSON custom exercise import | `js/data/importers.js` | Settings, Library → Custom exercises |
 | Per-set types: working, warm-up, drop, AMRAP, failure, back-off | `js/data/set-types.js` | Builder planned items and Tracker set rows |
 | Per-rep-range personal records | `js/data/pr-records.js` | Progress → Personal records by rep range |
-| Sixteen offline calculators (1RM, %1RM, plates, warm-up ramp, volume, RPE/RIR, pace, split time, body fat, BMI, hydration, units, FFMI, Wilks, macro split, protein target) | `js/data/calculators.js` | Topbar **Calculators**, Progress, Tracker actions |
+| Sixteen offline calculators (1RM, %1RM, plates, warm-up ramp, volume, RPE/RIR, pace, split time, body fat, BMI, hydration, units, FFMI, Wilks, macro split, protein target) | `js/data/calculators.js` | Header/drawer **Calculators** |
 | Body-map tap-to-build | `js/data/body-map-builder.js` | Builder → Body-map builder |
 | Rotations and deload planner | `js/data/training-cycles.js` | Builder → Regiments → Rotations & deload planner |
 | Deterministic local coach | `js/data/local-coach.js` | Home and Progress → Coach check-in |
 | Broader exercise library + movement guides | `js/data/exercise-extras.js` | Library, Builder, body-map matcher |
-| Extra locales: Spanish, French, German, Portuguese | `js/data/locale-*.js` | Home → Weekly plan language selector |
+| Extra locales: Spanish, French, German, Portuguese | `js/data/locale-*.js` | Settings → Preferences → Language |
 | PWA install prompt and Web Share | `js/app.js` | Home, Settings, session actions |
 | Offline shell, focus mode, plate math, printable lane card | `sw.js`, `js/data/focus-session.js`, `js/data/plate-math.js` | Tracker / PWA shell |
 | Freestyle sessions with history/progression prefill | `js/data/freestyle-prefill.js` | Tracker → Freestyle session |
@@ -46,6 +46,7 @@ working rule.
 | Year-in-review recap with milestone badges | `js/data/activity-insights.js` | Progress → Year in review |
 | Structural-balance ratios between major lifts and weakest-link callout | `js/data/structural-balance.js` | Progress → Structural balance |
 | SVG plates for the 24 field-library extras | `assets/plates/svg/fx*.svg`, `js/data/exercise-extras.js` | Library / exercise guide modal |
+| UX audit hardening (hash routing with history Back/Forward, inline AFT validation, solid non-animated modals, tablet-safe drawer close, single select chevrons, grouped equipment filter, symmetric body-map regions, wrapped mobile sub-navs, copy/content deduplication, notification grouping) | `js/app.js`, `index.html`, `css/styles.css`, `js/data/body-map-builder.js`, `js/data/locale-*.js` | All views; regressions in `tests/e2e/ux-audit-fixes.e2e.mjs` |
 
 CSV workouts materialize as ordinary completed tracker entries with synthetic
 snapshots, so Progress, PR records, heatmap, recovery, export, and Drive sync all

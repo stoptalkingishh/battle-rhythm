@@ -52,13 +52,15 @@ describe('UI redesign: dashboard, library pagination, builder/tracker/settings t
         quote: document.querySelector('#doctrine-quote').textContent,
         domains: document.querySelectorAll('#doctrine-domains .card').length,
         principles: document.querySelectorAll('#doctrine-principles .card').length,
-        session: document.querySelector('#doctrine-session-overview').textContent.length
+        session: document.querySelector('#doctrine-session').textContent.length,
+        duplicateElements: !!document.querySelector('#doctrine-session-overview') || !!document.querySelector('#doctrine-disclaimer')
       }))()
     `);
-    assert.match(doctrine.quote, /movement lethality/);
+    assert.match(doctrine.quote, /movement lethality/i);
     assert.ok(doctrine.domains >= 6);
     assert.ok(doctrine.principles >= 3);
     assert.ok(doctrine.session > 50);
+    assert.equal(doctrine.duplicateElements, false, 'doctrine duplicate overview and disclaimer are removed');
   });
 
   it('paginates the exercise library, resets on search, and opens the collapsible custom card', async () => {

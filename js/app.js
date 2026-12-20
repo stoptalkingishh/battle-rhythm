@@ -224,7 +224,10 @@
     var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     return months[(+p[1]) - 1] + " " + (+p[2]) + ", " + p[0];
   }
-  function stripQuotes(str) { return String(str || "").replace(/^“|”$/g, ""); }
+  function stripQuotes(str) {
+    var s = String(str || "").replace(/[“”„‟"]/g, "").replace(/\s{2,}/g, " ").trim();
+    return s.replace(/^([a-z])/, function (m) { return m.toUpperCase(); });
+  }
   function stripPar(str) {
     return String(str || "")
       .replace(/^\[PAR\] ?/g, "")
@@ -330,7 +333,7 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2400);
   }
 
-  function nav(name) {
+  function nav(name, opts) {
     STATE.view = name;
     $$(".view").forEach(function (v) { v.classList.toggle("active", v.dataset.view === name); });
     $$(".nav-btn").forEach(function (b) {
@@ -359,7 +362,12 @@
     else if (name === "tracker") { renderTracker(); setTrackerTool(STATE.trackerTool); }
     else if (name === "doctrine") renderDoctrine();
     else if (name === "progress") renderProgress();
-    try { if (window.location.hash !== "#" + name) history.replaceState(null, "", "#" + name); } catch (e) {}
+    try {
+      if (window.location.hash !== "#" + name) {
+        if (opts && opts.replace) history.replaceState(null, "", "#" + name);
+        else history.pushState(null, "", "#" + name);
+      }
+    } catch (e) {}
   }
   function initialView() {
     var h = (window.location.hash || "").replace("#", "");
@@ -575,7 +583,6 @@
         weightIn.setAttribute("aria-invalid", "true");
         weightIn.focus();
         setBwStatus(t("toast.bwInvalid"), true);
-        toast(t("toast.bwInvalid"));
         return;
       }
       weightIn.removeAttribute("aria-invalid");
@@ -584,7 +591,6 @@
         weightIn.setAttribute("aria-invalid", "true");
         weightIn.focus();
         setBwStatus(t("toast.bwInvalid"), true);
-        toast(t("toast.bwInvalid"));
         return;
       }
       saveBW(r.list); renderBodyWeight();
@@ -617,7 +623,6 @@
         goalIn.setAttribute("aria-invalid", "true");
         goalIn.focus();
         setBwStatus(t("toast.bwGoalInvalid"), true);
-        toast(t("toast.bwGoalInvalid"));
         return;
       }
       goalIn.removeAttribute("aria-invalid");
@@ -654,13 +659,14 @@
   }
   function saveWeek(p) { store("br_week", p); }
 
+  var LANGUAGE_LABELS = { en: "English", es: "Español", fr: "Français", de: "Deutsch", pt: "Português" };
   function populateLanguageSelect() {
     if (!I18N) return;
     var sel = $("#settings-language");
     if (!sel) return;
     sel.innerHTML = "";
     I18N.locales().forEach(function (tag) {
-      sel.appendChild(el("option", { value: tag, text: tag, selected: tag === currentLocale() ? "selected" : null }));
+      sel.appendChild(el("option", { value: tag, text: LANGUAGE_LABELS[tag] || tag, selected: tag === currentLocale() ? "selected" : null }));
     });
     sel.value = currentLocale();
   }
@@ -768,9 +774,19 @@
     var loggedDates = Object.keys(logs).filter(function (d) { return d !== "schemaVersion"; });
     var missed = NOTIF.missedSessions(plan, todayStr(), loggedDates, sessions);
     if (!missed || !missed.length) return;
+    var missedGroups = {};
+    missed.forEach(function (m) {
+      var key = m.ref || m.name || "";
+      if (!missedGroups[key]) missedGroups[key] = { name: sessionName(m.ref) || m.name || m.ref, days: [] };
+      if (missedGroups[key].days.indexOf(m.weekdayName) === -1) missedGroups[key].days.push(m.weekdayName);
+    });
+    var missedText = Object.keys(missedGroups).map(function (k) {
+      return missedGroups[k].name + " (" + missedGroups[k].days.join(", ") + ")";
+    }).join("; ");
+    var titleKey = missed.length === 1 ? "notif.missedTitleOne" : "notif.missedTitleMany";
     host.appendChild(el("div", { class: "card", style: "border-color:var(--warn);" }, [
-      el("h3", { class: "section-title", style: "font-size:1rem;", text: t("notif.missedTitle", { count: missed.length }) }),
-      el("p", { class: "card-muted", text: missed.map(function (m) { return m.name || m.ref; }).join(", ") + "\u2003" + t("notif.missedHelp") })
+      el("h3", { class: "section-title", style: "font-size:1rem;", text: t(titleKey, { count: missed.length, default: t("notif.missedTitle", { count: missed.length }) }) }),
+      el("p", { class: "card-muted", text: missedText + "\u2003" + t("notif.missedHelp") })
     ]));
   }
 
@@ -802,7 +818,7 @@
       var titleEl = [el("span", { text: parts.title }), isPreset(s) ? el("span", { class: "tags tag-preset", text: t("tag.preset") }) : null].filter(Boolean);
       if (tags.length) titleEl = titleEl.concat(tags.slice(0, 3).map(function (tagText) { return el("span", { class: "tags", text: tagText }); }));
       savedHost.appendChild(rowEl(
-        el("span", { text: "S", style: "font-family:var(--font-display);font-size:1.2rem;" }),
+        el("span", { class: "session-lead-mark", text: parts.ref ? parts.ref.replace(/^Workout\s+/i, "W") : (parts.title.charAt(0) || "S").toUpperCase() }),
         titleEl,
         (parts.ref ? parts.ref + " | " : "") + s.duration + " min | RPE " + s.rpe + " | " + componentLabel(s.focus) + " | " + count + " items",
         sessionActions(s, true)
@@ -866,11 +882,28 @@
     fillSelect($("#filter-aft"),
       [["all", t("library.allAft")], ["MDL", "MDL"], ["HRP", "HRP"], ["SDC", "SDC"], ["PLK", "PLK"], ["2MR", "2MR"]],
       STATE.filter.aft);
-    var eq = {};
-    allExercises().forEach(function (e) { if (e.equipment) eq[e.equipment] = 1; });
-    fillSelect($("#filter-equipment"),
-      [["all", t("library.allEquipment")]].concat(Object.keys(eq).sort().map(function (k) { return [k, k]; })),
-      STATE.filter.equipment);
+    var eqSel = $("#filter-equipment");
+    if (eqSel && !eqSel.dataset.filled) {
+      eqSel.dataset.filled = "1";
+      var eq = {};
+      allExercises().forEach(function (e) { if (e.equipment) eq[e.equipment] = 1; });
+      eqSel.appendChild(el("option", { value: "all", text: t("library.allEquipment") }));
+      var eqGroups = { bodyweight: [], freeweights: [], machines: [], accessories: [] };
+      Object.keys(eq).sort().forEach(function (k) {
+        if (/^(bodyweight|none|ruck pack|box|mobility mat)/i.test(k)) eqGroups.bodyweight.push(k);
+        else if (/machine|pulldown|cable|pec deck|leg press|leg extension|leg curl|selectorized|assisted/i.test(k)) eqGroups.machines.push(k);
+        else if (/barbell|dumbbell|kettlebell|medicine ball|sled|landmine/i.test(k)) eqGroups.freeweights.push(k);
+        else eqGroups.accessories.push(k);
+      });
+      var eqGroupLabels = { freeweights: "Free weights", machines: "Machines & cable", bodyweight: "Bodyweight & field", accessories: "Accessories & mixed" };
+      ["freeweights", "machines", "bodyweight", "accessories"].forEach(function (gk) {
+        if (!eqGroups[gk].length) return;
+        var grp = el("optgroup", { label: eqGroupLabels[gk] });
+        eqGroups[gk].forEach(function (k) { grp.appendChild(el("option", { value: k, text: k })); });
+        eqSel.appendChild(grp);
+      });
+      eqSel.value = STATE.filter.equipment;
+    }
   }
 
   /* ---- custom user exercises (openGym adoption) ---- */
@@ -934,7 +967,7 @@
       el("p", { class: "card-muted", html: cues, style: "font-size:.82rem;" }),
       el("div", { class: "tag-row", style: "margin-top:10px;" }, (ex.aft || []).map(function (a) { return tag("AFT " + a); })),
       muscleTagRow(ex),
-      el("p", { class: "card-muted", style: "font-size:.74rem;margin:14px 0 0;color:var(--gold);", text: t("library.openGuide") })
+      el("p", { class: "card-muted exercise-tile-link", text: t("library.openGuide") })
     ]);
     card.addEventListener("click", function () { openExerciseModal(ex.id); });
     card.addEventListener("keydown", function (event) {
@@ -1161,7 +1194,9 @@
     if (accent) accent.value = s.accent;
     populateLanguageSelect();
     var st = $("#settings-pref-status");
-        if (st) st.textContent = statusText || t("settings.prefStatus", { unit: s.unit, formula: s.formula, effort: s.effortScale });
+    var formulaNames = { epley: t("ui.epley"), brzycki: t("ui.brzycki"), lombardi: t("ui.lombardi") };
+    var effortNames = { both: t("ui.rpeAndRir"), rpe: t("ui.rpeOnly"), rir: t("ui.rirOnly"), none: t("ui.off") };
+    if (st) st.textContent = statusText || t("settings.prefStatus", { unit: s.unit.toUpperCase(), formula: formulaNames[s.formula] || s.formula, effort: effortNames[s.effortScale] || s.effortScale });
   }
   function openSettings() {
     renderSettingsPreferences();
@@ -1698,6 +1733,8 @@
     $("#circuit-work").value = s.circuit.work;
     $("#circuit-rest").value = s.circuit.rest;
     $("#circuit-fields").classList.toggle("hidden", s.format !== "circuit");
+    var roundsField = $("#circuit-round-field");
+    if (roundsField) roundsField.classList.toggle("hidden", s.format !== "circuit");
     $("#session-notes").value = s.notes;
     $("#session-tags").value = sessionTags(s).join(", ");
     $("#session-safety-confirm").checked = !!s.safetyConfirmed;
@@ -1761,7 +1798,7 @@
       var titleEl = [el("span", { text: parts.title }), isPreset(s) ? el("span", { class: "tags tag-preset", text: t("tag.preset") }) : null].filter(Boolean);
       if (tags.length) titleEl = titleEl.concat(tags.slice(0, 3).map(function (tagText) { return el("span", { class: "tags", text: tagText }); }));
       host.appendChild(rowEl(
-        el("span", { text: "S", style: "font-family:var(--font-display);font-size:1.2rem;" }),
+        el("span", { class: "session-lead-mark", text: parts.ref ? parts.ref.replace(/^Workout\s+/i, "W") : (parts.title.charAt(0) || "S").toUpperCase() }),
         titleEl,
         sub,
         sessionActions(s, false)
@@ -1785,9 +1822,6 @@
       });
       host.appendChild(chip);
     });
-    if (!groups.length) {
-      host.appendChild(el("button", { class: "chip", text: "+ Manage Groups", onclick: function () { openGroupsModal(); } }));
-    }
   }
 
   function setBuilderTab(tab) {
@@ -1882,7 +1916,7 @@
         el("h3", { class: "card-title", text: p.name }),
         el("p", { class: "card-muted", style: "margin-bottom:8px;", text: p.goal }),
         el("p", { class: "card-muted", style: "font-size:.78rem;margin-bottom:8px;", text: "For: " + p.who }),
-        el("div", { class: "tag-row" }, (p.tags || []).slice(0, 4).map(function (t) { return tag(t); })),
+        el("div", { class: "tag-row" }, (p.tags || []).filter(function (tg) { return !/^\d+\s+weeks?$/i.test(String(tg).trim()); }).slice(0, 4).map(function (t) { return tag(t); })),
         el("div", { class: "exercise-card-actions" }, [
           el("button", { class: "btn btn-gold btn-sm", text: t("builder.openProgram"), onclick: function () { openProgramModal(p.id); } }),
           el("button", { class: "btn btn-ghost btn-sm", text: t("action.copy"), onclick: function () { openCopyModal(PROGRAMS.text(p, sessionName)); } })
@@ -2280,7 +2314,7 @@
     activeTimers = [];
 
     host.innerHTML = "";
-    var actions = el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;" });
+    var actions = el("div", { class: "tracker-header-actions", style: "display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;" });
     if (FOCUS) {
       actions.appendChild(el("button", {
         class: "btn " + (STATE.focus ? "btn-gold" : "btn-ghost") + " btn-sm",
@@ -2299,14 +2333,6 @@
         type: "button",
         text: t("tracker.plateMath"),
         onclick: function () { openPlateModal(); }
-      }));
-    }
-    if (CALCS) {
-      actions.appendChild(el("button", {
-        class: "btn btn-ghost btn-sm",
-        type: "button",
-        text: t("ui.calculators"),
-        onclick: function () { openCalculatorModal(); }
       }));
     }
     actions.appendChild(el("button", {
@@ -2346,7 +2372,20 @@
         totals.volume ? el("span", { text: t("tracker.volume") + " " + totals.volume }) : null
       ]));
     }
-    if (s.notes) host.appendChild(el("p", { class: "card-muted", style: "font-size:.82rem;margin:0 0 12px;white-space:pre-line;", text: s.notes }));
+    if (s.notes) {
+      var brief = el("details", { class: "tracker-session-brief" });
+      brief.appendChild(el("summary", { text: t("tracker.sessionBrief") }));
+      var briefBody = el("div", { class: "tracker-session-brief-body" });
+      parseSessionNotes(s.notes).forEach(function (section) {
+        briefBody.appendChild(el("div", { class: "session-brief-section" }, [
+          el("h4", { text: section.label }),
+          el("p", { text: section.text })
+        ]));
+      });
+      if (!briefBody.children.length) briefBody.appendChild(el("p", { class: "card-muted", text: s.notes }));
+      brief.appendChild(briefBody);
+      host.appendChild(brief);
+    }
 
     /* Focus mode replaces the checklist with one step at a time, but keeps the
      * same snapshot/results entry underneath so both views see the same data. */
@@ -2580,7 +2619,7 @@
     grid.appendChild(fieldBox(t("tracker.elapsedTime"), durIn));
     grid.appendChild(fieldBox(t("tracker.sessionNotes"), notesIn));
     box.appendChild(grid);
-    var save = el("button", { class: "btn btn-gold btn-sm", type: "button", text: t("tracker.saveSession") });
+    var save = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: t("tracker.saveDetails") });
     save.addEventListener("click", function () {
       var saved = ensureLogEntry(date, s);
       saved.entry.rpeActual = rpeIn.value.trim();
@@ -2756,7 +2795,7 @@
       form.appendChild(el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px;" }, [fieldBox(t("tracker.rpeOptional"), inputs.rpe)]));
     }
     if (showRir) {
-      inputs.rir = textInput(a.rir, "e.g. -1r");
+      inputs.rir = textInput(a.rir, "e.g. 2");
       form.appendChild(el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px;" }, [fieldBox(t("tracker.rirOptional"), inputs.rir)]));
     }
 
@@ -2996,6 +3035,11 @@
   /* ==================== DOCTRINE ==================== */
 
   function resetAftResultForm() {
+    var statusEl = $("#aft-result-status");
+    if (statusEl) { statusEl.textContent = ""; statusEl.classList.remove("error-text"); }
+    ["#aft-result-date", "#aft-result-value"].forEach(function (sel) {
+      var field = $(sel); if (field) field.removeAttribute("aria-invalid");
+    });
     $("#aft-result-id").value = "";
     $("#aft-result-date").value = todayStr();
     $("#aft-result-value").value = "";
@@ -3240,7 +3284,8 @@
       ]));
     });
 
-    $("#doctrine-disclaimer").textContent = DOC.disclaimer || "";
+    var doctrineDisclaimer = $("#doctrine-disclaimer");
+    if (doctrineDisclaimer) doctrineDisclaimer.textContent = DOC.disclaimer || "";
     $("#footer-disclaimer").textContent = DOC.disclaimer || "";
   }
 
@@ -3358,7 +3403,7 @@
     host.appendChild(head);
 
     if (!regiments.length) {
-      host.appendChild(el("div", { class: "chart-empty", text: "Create a regiment in the Builder to see how its block is going." }));
+      host.appendChild(el("div", { class: "chart-empty", text: "Create a regiment in Plan to see how its block is going." }));
       return;
     }
     if (!current) {
@@ -3995,17 +4040,17 @@
     host.appendChild(toolbar);
 
     var layout = el("div", { style: "display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;" });
-    var fig = el("div", { style: "position:relative;width:180px;height:360px;flex:0 0 auto;", role: "group", "aria-label": "Muscle regions, " + BODY_MAP.view + " view" });
-    fig.innerHTML = '<svg width="180" height="360" viewBox="0 0 100 200" aria-hidden="true"><path d="' + BODY_BUILDER.SILHOUETTE[BODY_MAP.view] + '" fill="#222a34" stroke="#3a4656" stroke-width="1"/></svg>';
+    var fig = el("div", { class: "body-map-figure", style: "position:relative;width:230px;height:460px;max-width:100%;flex:0 0 auto;", role: "group", "aria-label": "Muscle regions, " + BODY_MAP.view + " view" });
+    fig.innerHTML = '<svg width="230" height="460" viewBox="0 0 100 200" aria-hidden="true"><path d="' + BODY_BUILDER.SILHOUETTE[BODY_MAP.view] + '" fill="#222a34" stroke="#3a4656" stroke-width="1"/></svg>';
     BODY_BUILDER.regionsForView(BODY_MAP.view).forEach(function (region) {
       var active = region.muscles.length > 0 && region.muscles.every(function (m) { return BODY_MAP.selected.indexOf(m) !== -1; });
       var btn = el("button", {
         type: "button", "aria-label": region.label, "aria-pressed": String(active), title: region.label,
-        text: region.label, class: "body-map-region" + (active ? " active" : "")
+        text: region.short || region.label, class: "body-map-region" + (active ? " active" : "")
       });
       btn.style.cssText = "position:absolute;left:" + region.x + "%;top:" + (region.y / 2) + "%;width:" + region.w + "%;height:" + (region.h / 2) + "%;" +
         "background:" + (active ? "rgba(212,166,68,.45)" : "transparent") + ";border:1px dashed rgba(212,166,68," + (active ? ".95" : ".4") + ");" +
-        "border-radius:6px;color:var(--text);font-size:.5rem;line-height:1.05;padding:1px;overflow:hidden;cursor:pointer;";
+        "border-radius:6px;color:var(--text);font-size:.48rem;line-height:1.05;padding:0 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;";
       btn.addEventListener("click", function () {
         BODY_MAP.selected = BODY_BUILDER.toggleRegion(BODY_MAP.selected, region.id);
         renderBodyMapBuilder();
@@ -5300,6 +5345,10 @@
   }
 
   function bindEvents() {
+    window.addEventListener("hashchange", function () {
+      var target = initialView();
+      if (target !== STATE.view) nav(target);
+    });
     document.addEventListener("click", function (ev) {
       var target = ev.target;
       var trigger = target && target.closest ? target.closest("button, a[href], [role='button']") : null;
@@ -5769,18 +5818,27 @@
     $("#aft-result-form").addEventListener("submit", function (event) {
       event.preventDefault();
       if (!AFT_RESULTS) return;
+      var dateEl = $("#aft-result-date"), valueEl = $("#aft-result-value");
+      var statusEl = $("#aft-result-status");
       var saved = AFT_RESULTS.upsert(getAftResults(), {
         id: $("#aft-result-id").value,
         event: $("#aft-result-event").value,
-        date: $("#aft-result-date").value,
-        value: $("#aft-result-value").value,
+        date: dateEl.value,
+        value: valueEl.value,
         unit: $("#aft-result-unit").value,
         note: $("#aft-result-note").value
       });
-      if (!saved.changed) { toast("Enter an AFT event, date, and result."); return; }
+      if (!saved.changed) {
+        if (!dateEl.value) { dateEl.setAttribute("aria-invalid", "true"); dateEl.focus(); }
+        else { valueEl.setAttribute("aria-invalid", "true"); valueEl.focus(); }
+        if (statusEl) { statusEl.textContent = "Enter an AFT event, date, and result."; statusEl.classList.add("error-text"); }
+        return;
+      }
       saveAftResults(saved.list);
       resetAftResultForm();
       renderAftResults();
+      var statusAfter = $("#aft-result-status");
+      if (statusAfter) { statusAfter.textContent = "AFT result saved."; statusAfter.classList.remove("error-text"); }
       toast("AFT result saved");
     });
     $("#aft-result-cancel").addEventListener("click", resetAftResultForm);
@@ -6050,7 +6108,7 @@
     importPlanFromHash();
     initInstallPrompt();
     bindEvents();
-    nav(initialView());
+    nav(initialView(), { replace: true });
     if (window.BRCloud) startCloud();
     registerServiceWorker();
   }

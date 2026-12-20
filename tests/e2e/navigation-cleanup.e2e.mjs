@@ -164,7 +164,7 @@ describe('Mobile-first navigation cleanup: hamburger drawer, bottom bar, clear p
       assert.ok(head.purpose.includes(purpose), `${view} purpose: ${head.purpose}`);
       assert.ok(head.purpose.length > 30, `${view} has a useful purpose sentence`);
     }
-    assert.match(await page.evaluate('document.querySelector("#doctrine-quote").textContent'), /movement lethality/);
+    assert.match(await page.evaluate('document.querySelector("#doctrine-quote").textContent'), /movement lethality/i);
 
     await page.run('document.querySelector(\'.bottom-nav-btn[data-view="home"]\').click();');
     await page.waitFor(readyFor('home'), { label: 'home via bottom nav' });
