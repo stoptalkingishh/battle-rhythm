@@ -61,10 +61,14 @@
     for (var i = 0; i < 7; i++) out.push(addDays(start, i));
     return out;
   }
+  /* Strength-style working set for activity totals: completed, not a warm-up,
+   * and rep-based. Timed/cardio rows ({sec}/{min}/{speed}) remain sessions and
+   * active days but do not inflate working-set, reps, or volume totals. */
   function isWorkingSet(s) {
     if (!s || s.done !== true) return false;
     if (s.warmup || s.type === "warmup" || s.phase === "warmup") return false;
-    return true;
+    var reps = Number(s.r);
+    return isFinite(reps) && reps > 0;
   }
 
   /* Total working tonnage / sets / reps for one workout. */

@@ -219,11 +219,18 @@
       var explicitType = !!(set && typeof set.type === "string" && set.type);
       if (explicitType && set.type === "warmup") warm = true;
       var row;
-      if (set && set.duration != null && String(set.duration).trim() !== "") {
+      var hasDuration = set && set.duration != null && String(set.duration).trim() !== "";
+      var hasDistance = set && set.distance != null && String(set.distance).trim() !== "";
+      if (hasDuration) {
         var durSec = parseDurationSeconds(set.duration);
         if (durSec > 0) row = { sec: durSec, done: true, warmup: warm };
-      } else if (set && set.distance) row = { min: Number(set.distance) || 0, speed: 0, done: true, warmup: warm };
-      else row = { w: w, r: r, done: true, warmup: warm };
+      } else if (hasDistance && !(w > 0) && !(r > 0)) {
+        /* Per-set distance is not a duration; omit the timed row rather than
+         * inventing minutes. Completed sessions still count as activity. */
+        return;
+      } else {
+        row = { w: w, r: r, done: true, warmup: warm };
+      }
       if (!row) return;
       if (explicitType && (set.type !== "normal" || warm)) row.type = set.type;
       var setRpe = set && String(set.rpe == null ? "" : set.rpe).trim();

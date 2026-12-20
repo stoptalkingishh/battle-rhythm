@@ -685,7 +685,7 @@
       sessions.forEach(function (s) { sel.appendChild(el("option", { value: s.id, text: s.name, selected: s.id === ref ? "selected" : null })); });
       sel.addEventListener("change", function () {
         var p = sel.value ? WP.assign(plan, wd, sel.value) : WP.clear(plan, wd);
-        saveWeek(p); renderWeeklyPlan(); renderTodayHub(historyWorkouts());
+        saveWeek(p); renderWeeklyPlan(); renderTodayHub(activityWorkouts());
       });
       var currentParts = current ? sessionTitleParts(current) : null;
       var pick = el("button", {
@@ -707,7 +707,7 @@
           mode: "schedule", weekday: wd, selectedId: ref || "",
           onPick: function (id) {
             var p = id ? WP.assign(plan, wd, id) : WP.clear(plan, wd);
-            saveWeek(p); renderWeeklyPlan(); renderTodayHub(historyWorkouts());
+            saveWeek(p); renderWeeklyPlan(); renderTodayHub(activityWorkouts());
             if (id) toast(t("weekly.scheduledToast", { name: sessionName(id) }));
           }
         });
@@ -734,7 +734,7 @@
       mv.addEventListener("click", function () {
         var res = WP.move(plan, Number(fromSel.value), Number(toSel.value));
         if (!res.ok) { toast(t("weekly.moveFailed", { reason: res.reason })); return; }
-        saveWeek(res.plan); renderWeeklyPlan(); renderTodayHub(historyWorkouts()); toast(t("weekly.rescheduled"));
+        saveWeek(res.plan); renderWeeklyPlan(); renderTodayHub(activityWorkouts()); toast(t("weekly.rescheduled"));
       });
       host.appendChild(el("div", { class: "week-reschedule-row" }, [
         el("span", { class: "card-muted", text: t("weekly.rescheduleLabel") }), fromSel, el("span", { text: "→", "aria-hidden": "true" }), toSel, mv
@@ -777,12 +777,12 @@
   function renderHome() {
     if (!DOC.overview) return;
     populateSessionCategorySelect($("#home-routines-filter"), STATE.routineCategory);
-    var workouts = historyWorkouts();
+    var activity = activityWorkouts();
     renderBodyWeight();
     renderWeeklyPlan();
     renderNotifications();
-    renderCoachPanel($("#home-coach"), workouts);
-    renderTodayHub(workouts);
+    renderCoachPanel($("#home-coach"), activity);
+    renderTodayHub(activity);
     renderHomeInner();
   }
 
@@ -3559,10 +3559,7 @@
 
   function renderProgress() {
     renderRegimentAnalytics();
-    var keyedHistory = historyWorkouts();
-    var baseWorkouts = (ADAPT && typeof ADAPT.withCompletedSessions === "function")
-      ? ADAPT.withCompletedSessions(keyedHistory, getLogs())
-      : keyedHistory;
+    var baseWorkouts = activityWorkouts();
     var hasWorkouts = baseWorkouts.length > 0;
     var hasStrength = false;
     if (hasWorkouts && ADAPT && typeof ADAPT.exercisesWithSetsIn === "function") {
@@ -3709,6 +3706,16 @@
     return ADAPT.keyWorkoutsByRef(raw, function (itemId) {
       return snapshotItemRef(logs, sessions, itemId);
     });
+  }
+
+  /* Completed-session activity history shared by Home and Progress: includes
+   * sessions that had no normalized sets (distance-only, empty complete logs)
+   * while keeping strength-specific callers on historyWorkouts(). */
+  function activityWorkouts() {
+    var keyed = historyWorkouts();
+    return (ADAPT && typeof ADAPT.withCompletedSessions === "function")
+      ? ADAPT.withCompletedSessions(keyed, getLogs())
+      : keyed;
   }
 
   /* ---- per-rep-range PR records (Progress) ---- */
@@ -4941,7 +4948,7 @@
       var selected = wd === PREVIEW_SCHEDULE.weekday;
       var btn = el("button", {
         class: "schedule-day-option" + (selected ? " selected" : ""), type: "button", role: "radio",
-        "aria-checked": String(selected), "data-weekday": String(wd)
+        "aria-checked": String(selected), tabindex: selected ? "0" : "-1", "data-weekday": String(wd)
       });
       btn.appendChild(el("span", { class: "schedule-day-radio", "aria-hidden": "true" }));
       btn.appendChild(el("span", { class: "schedule-day-copy" }, [
@@ -4990,7 +4997,7 @@
     var plan = load("br_week", {});
     saveWeek(WP.assign(plan, PREVIEW_SCHEDULE.weekday, s.id));
     renderWeeklyPlan();
-    renderTodayHub(historyWorkouts());
+    renderTodayHub(activityWorkouts());
     hideModal($("#preview-schedule-modal"));
     toast(t("weekly.scheduledToast", { name: displaySessionTitle(s) }));
   }
@@ -5002,7 +5009,7 @@
     var plan = load("br_week", {});
     saveWeek(WP.clear(plan, wd));
     renderWeeklyPlan();
-    renderTodayHub(historyWorkouts());
+    renderTodayHub(activityWorkouts());
     hideModal($("#preview-schedule-modal"));
     toast(t("weekly.clearedToast", { day: weekdayName(wd) }));
   }

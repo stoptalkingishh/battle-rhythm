@@ -69,3 +69,48 @@ test("yearSummary and milestones aggregate the year", () => {
   assert.equal(first.earned, true);
   assert.equal(ms.find((m) => m.id === "sessions10").earned, false);
 });
+
+test("working-set totals ignore timed/cardio sets while preserving sessions and active days", () => {
+  const cardio = [{ d: "2026-04-06", t: 1, entries: [{ id: "run", sets: [{ sec: 1200, done: true }] }] }];
+  const strength = [{ d: "2026-04-06", t: 2, entries: [{ id: "bench", sets: [
+    { w: 100, r: 5, done: true },
+    { w: 0, r: 10, done: true },
+    { w: 95, r: 10, done: true, warmup: true }
+  ] }] }];
+  const mixed = [{ d: "2026-04-06", t: 3, entries: [
+    { id: "bench", sets: [{ w: 100, r: 5, done: true }] },
+    { id: "run", sets: [{ sec: 1200, done: true }] },
+    { id: "row", sets: [{ min: 20, speed: 8, done: true }] }
+  ] }];
+
+  assert.equal(TI.isWorkingSet({ w: 100, r: 5, done: true }), true);
+  assert.equal(TI.isWorkingSet({ w: 0, r: 10, done: true }), true, "bodyweight reps still count");
+  assert.equal(TI.isWorkingSet({ sec: 1200, done: true }), false, "timed/cardio is not a strength working set");
+  assert.equal(TI.isWorkingSet({ min: 20, speed: 8, done: true }), false);
+  assert.equal(TI.isWorkingSet({ w: 95, r: 10, done: true, warmup: true }), false);
+
+  const cw = TI.weekSummary(cardio, "2026-04-08", { weekStartsOn: "monday" });
+  assert.equal(cw.sessions, 1);
+  assert.equal(cw.activeDays, 1);
+  assert.equal(cw.sets, 0);
+  assert.equal(cw.volume, 0);
+  assert.equal(cw.reps, 0);
+  assert.equal(cw.daily["2026-04-06"].done, true);
+
+  const sw = TI.weekSummary(strength, "2026-04-08", { weekStartsOn: "monday" });
+  assert.equal(sw.sets, 2);
+  assert.equal(sw.reps, 15);
+  assert.equal(sw.volume, 500);
+
+  const mw = TI.weekSummary(mixed, "2026-04-08", { weekStartsOn: "monday" });
+  assert.equal(mw.sessions, 1);
+  assert.equal(mw.sets, 1);
+  assert.equal(mw.reps, 5);
+  assert.equal(mw.volume, 500);
+
+  assert.equal(TI.yearSummary(cardio, "2026").sets, 0);
+  assert.equal(TI.yearSummary(cardio, "2026").sessions, 1);
+  assert.equal(TI.yearSummary(strength, "2026").sets, 2);
+  assert.equal(TI.yearSummary(mixed, "2026").sets, 1);
+  assert.equal(TI.yearSummary(mixed, "2026").volume, 500);
+});
