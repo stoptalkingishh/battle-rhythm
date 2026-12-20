@@ -92,6 +92,7 @@ describe('UX audit fixes: routing, validation, modals, selects, copy, drawers an
     for (const state of [focusedSelect.dark, focusedSelect.light]) {
       assert.equal(state.appearance, 'none');
       assert.match(state.image, /^url\(/);
+      assert.equal((state.image.match(/url\(/g) || []).length, 1, 'select paints exactly one chevron image');
       assert.equal(state.repeat, 'no-repeat');
       assert.equal(state.size, '11px 7px');
     }
@@ -123,6 +124,30 @@ describe('UX audit fixes: routing, validation, modals, selects, copy, drawers an
     assert.doesNotMatch(modal.text, /Twelve offline calculators/);
     await page.run('document.querySelector("#calc-close").click();');
     await page.waitFor('document.querySelector("#calc-modal").classList.contains("hidden")', { label: 'calculator modal closed' });
+
+    /* Every select across routes/modals uses appearance:none and one chevron image */
+    const selectAudit = [];
+    await page.run('document.querySelector("#calc-open-btn").click();');
+    await page.waitFor('!document.querySelector("#calc-modal").classList.contains("hidden")', { label: 'calc modal open for select audit' });
+    selectAudit.push(...await page.evaluate(`Array.from(document.querySelectorAll('select')).filter(s => s.offsetParent !== null).map(s => ({ view: 'calculator', id: s.id, appearance: getComputedStyle(s).appearance, webkit: getComputedStyle(s).webkitAppearance, image: getComputedStyle(s).backgroundImage, repeat: getComputedStyle(s).backgroundRepeat }))`));
+    await page.run('document.querySelector("#calc-close").click();');
+    await page.waitFor('document.querySelector("#calc-modal").classList.contains("hidden")', { label: 'calc modal closed for select audit' });
+    for (const view of ['home', 'library', 'tracker']) {
+      await page.run(`window.location.hash = "#${view}";`);
+      await page.waitFor(readyFor(view), { label: view + ' for select audit' });
+      selectAudit.push(...await page.evaluate(`Array.from(document.querySelectorAll('section[data-view="${view}"] select')).map(s => ({ view: '${view}', id: s.id, appearance: getComputedStyle(s).appearance, webkit: getComputedStyle(s).webkitAppearance, image: getComputedStyle(s).backgroundImage, repeat: getComputedStyle(s).backgroundRepeat }))`));
+    }
+    assert.ok(selectAudit.some(s => s.id === 'calc-pick'), 'calculator select audited');
+    assert.ok(selectAudit.some(s => s.id === 'filter-equipment'), 'library select audited');
+    assert.ok(selectAudit.some(s => s.id === 'track-select') || selectAudit.some(s => s.view === 'tracker'), 'tracker select audited');
+    for (const s of selectAudit) {
+      assert.equal(s.appearance, 'none', s.view + ' #' + s.id + ' has no native appearance');
+      assert.equal(s.webkit, 'none', s.view + ' #' + s.id + ' has no webkit native appearance');
+      assert.equal((s.image.match(/url\(/g) || []).length, 1, s.view + ' #' + s.id + ' has one custom chevron');
+      assert.equal(s.repeat, 'no-repeat', s.view + ' #' + s.id + ' chevron is not tiled');
+    }
+    await page.run('window.location.hash = "#home";');
+    await page.waitFor(readyFor('home'), { label: 'home back for select audit' });
 
     /* Library guide typography, component filter visibility, equipment groups, aligned links */
     await page.run('document.querySelector(\'.bottom-nav-btn[data-view="library"]\').click();');
@@ -224,6 +249,15 @@ describe('UX audit fixes: routing, validation, modals, selects, copy, drawers an
     const progressCursors = await page.evaluate(`Array.from(document.querySelectorAll('section[data-view="progress"] [role="tabpanel"]')).map(p => getComputedStyle(p).cursor)`);
     assert.ok(progressCursors.length >= 4);
     assert.ok(progressCursors.every(c => c === 'default'), 'every progress tab panel uses the default cursor');
+    const progressDescendantCursors = await page.evaluate(`
+      (() => {
+        const panel = document.querySelector('#progress-panel-overview');
+        const nonControls = Array.from(panel.querySelectorAll('.card, .section-head, .section-title, .section-sub, p, h2, h3, td, th'));
+        return nonControls.map(el => getComputedStyle(el).cursor);
+      })()
+    `);
+    assert.ok(progressDescendantCursors.length > 0);
+    assert.ok(progressDescendantCursors.every(c => c === 'default'), 'progress panel content does not pretend to be clickable');
 
     await page.run('document.querySelector(\'.nav-btn[data-view="tracker"]\').click();');
     await page.waitFor(readyFor('tracker'), { label: 'tracker polish' });

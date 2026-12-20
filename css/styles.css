@@ -4453,14 +4453,15 @@ select.select,
 :root[data-theme="light"] select,
 :root[data-theme="light"] .select,
 :root[data-theme="light"] .select:focus {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  background-image: var(--select-chevron);
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  background-size: 11px 7px;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: var(--select-chevron) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 11px 7px !important;
 }
+select::-ms-expand { display: none !important; }
 .select:focus { background-color: #0b121a; }
 :root[data-theme="light"] select,
 :root[data-theme="light"] .select,
@@ -4474,9 +4475,20 @@ select.select,
 .picker-cats::-webkit-scrollbar-track { background: transparent; }
 .picker-cats::-webkit-scrollbar-thumb { background: var(--border-strong); border: 0; border-radius: 999px; }
 
-/* Progress tab panels are read-only surfaces, not clickable cards. */
+/* Progress tab panels are read-only surfaces, not clickable cards.
+ * Keep every non-interactive descendant on the default cursor and restore
+ * pointer affordance only on the controls themselves. */
 section.view[data-view="progress"] .progress-panel,
-.progress-panel[role="tabpanel"] { cursor: default; }
+.progress-panel,
+.progress-panel[role="tabpanel"] { cursor: default !important; }
+.progress-panel * { cursor: default; }
+.progress-panel button,
+.progress-panel a,
+.progress-panel select,
+.progress-panel input,
+.progress-panel label,
+.progress-panel summary,
+.progress-panel [role="button"] { cursor: pointer; }
 
 /* Numbered coaching steps: only the step list items advance the counter. */
 .coach-steps > strong,
